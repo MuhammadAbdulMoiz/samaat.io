@@ -6,7 +6,7 @@
   <!-- Nothing connected yet: the stage is set, the rings on the floor are unlit -->
   <Border CornerRadius="{StaticResource Samaat.Radius.Panel}" ClipToBounds="True">
     <Panel Width="520" Height="240">
-      <ui:LitStage Anchor="{Binding #Pair}" Floor="30" InnerRing="230" Reach="0" />
+      <ui:LitStage Anchor="{Binding #Pair}" Floor="30" InnerRing="230" Reach="0.6" />
       <StackPanel x:Name="Pair" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,24">
         <Panel Classes="standing" Width="152" Height="180">
           <ui:BatteryRing Classes="floor" HasValue="False" Thickness="5" />

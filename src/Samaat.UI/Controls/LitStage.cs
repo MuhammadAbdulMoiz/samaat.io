@@ -35,12 +35,15 @@ public sealed class LitStage : Control
 
     public static readonly StyledProperty<double> PulseProperty = AvaloniaProperty.Register<LitStage, double>(nameof(Pulse));
 
+    /// <summary>How flat the ring that Cancelling closes is: a little rounder where the pieces' levels are written inside it.</summary>
+    public static readonly StyledProperty<double> ShieldTiltProperty = AvaloniaProperty.Register<LitStage, double>(nameof(ShieldTilt), FloorTilt);
+
     /// <summary>1 with the lights up, 0 with them turned down: the device isn't connected here.</summary>
     public static readonly StyledProperty<double> LightProperty = AvaloniaProperty.Register<LitStage, double>(nameof(Light), 1);
 
     private const int Rings = 7;
 
-    static LitStage() => AffectsRender<LitStage>(ToneProperty, AnchorProperty, FloorProperty, InnerRingProperty, ReachProperty, PulseProperty, LightProperty);
+    static LitStage() => AffectsRender<LitStage>(ToneProperty, AnchorProperty, FloorProperty, InnerRingProperty, ReachProperty, PulseProperty, LightProperty, ShieldTiltProperty);
 
     private Rect? _drawnAt;
 
@@ -103,6 +106,12 @@ public sealed class LitStage : Control
         set => SetValue(PulseProperty, value);
     }
 
+    public double ShieldTilt
+    {
+        get => GetValue(ShieldTiltProperty);
+        set => SetValue(ShieldTiltProperty, value);
+    }
+
     public double Light
     {
         get => GetValue(LightProperty);
@@ -145,7 +154,7 @@ public sealed class LitStage : Control
         if (box is null)
         {
             // A page's short header: the same light from further away.
-            Glow(new Point(width * 0.72, height * 1.1), width * 0.5, height * 1.5, shades.Pool, 0.75);
+            Glow(new Point(width * 0.72, height * 0.3), width * 0.55, height * 0.7, shades.Pool, 0.8);
             return;
         }
 
@@ -153,6 +162,15 @@ public sealed class LitStage : Control
         Glow(new Point(center.X, center.Y - (inner * 0.32)), inner * 1.5, inner * 0.95, shades.Halo, 1);
         Glow(center, inner * 1.55, Math.Max(130 * scale, 90), shades.Pool, 1);
         Glow(new Point(center.X, center.Y - (14 * scale)), inner * 1.02, inner * 0.3, shades.Core, 0.9);
+
+        // Everything is out by the front edge, where the page goes on (StageGlow).
+        var fade = Math.Min(72, height / 3);
+        context.FillRectangle(new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+            GradientStops = [new GradientStop(Color.FromArgb(0, shades.Front.R, shades.Front.G, shades.Front.B), 0), new GradientStop(shades.Front, 1)],
+        }, new Rect(0, height - fade, width, fade));
 
         void Glow(Point middle, double across, double down, Color color, double strength)
         {
@@ -175,7 +193,7 @@ public sealed class LitStage : Control
 
         var ink = dark ? Colors.White : Color.FromRgb(0x12, 0x16, 0x1B);
         var step = Math.Max(44, (Math.Max(center.X, width - center.X) - inner) / (Rings - 1.5));
-        void Ring(double radius, double opacity, double thickness)
+        void Ring(double radius, double opacity, double thickness, double tilt = FloorTilt)
         {
             if (opacity > 0.004)
             {
@@ -188,7 +206,7 @@ public sealed class LitStage : Control
                     EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
                     GradientStops = [new GradientStop(back, 0.45), new GradientStop(front, 0.7)],
                 };
-                context.DrawEllipse(null, new Pen(line, thickness), center, radius, radius * FloorTilt);
+                context.DrawEllipse(null, new Pen(line, thickness), center, radius, radius * tilt);
             }
         }
 
@@ -200,10 +218,11 @@ public sealed class LitStage : Control
         // Cancelling closes a ring of light around the device; Adaptive closes it part of the way.
         if (Shield(Reach) * Light is > 0.01 and var shield)
         {
-            var around = inner * (1.14 - (0.14 * shield));
-            Ring(around, 0.10 * shield, 14 * scale);
-            Ring(around, 0.16 * shield, 7 * scale);
-            Ring(around, 0.85 * shield, 2);
+            var closed = Math.Min(inner, Math.Min(center.X, width - center.X) - (10 * scale)); // whole, also on a narrow stage
+            var around = closed * (1.14 - (0.14 * shield));
+            Ring(around, 0.10 * shield, 14 * scale, ShieldTilt);
+            Ring(around, 0.16 * shield, 7 * scale, ShieldTilt);
+            Ring(around, 0.85 * shield, 2, ShieldTilt);
         }
 
         if (Pulse is > 0 and < 1)

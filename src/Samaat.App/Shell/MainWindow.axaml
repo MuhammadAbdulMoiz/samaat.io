@@ -231,7 +231,7 @@
           <!-- Device page: the stage across the whole width, with who it is, the tabs and, on Overview, the earbuds; then the page -->
           <StackPanel x:Name="DeviceLayout" IsVisible="{Binding ShowStudio}" AutomationProperties.Name="Studio layout" Spacing="20">
             <Panel x:Name="Stage" Margin="-24,-24,-24,0" Classes="stage" Classes.low="{Binding !IsOverview}">
-              <ui:LitStage Tone="{Binding SelectedDevice.Tone}" Reach="{Binding SelectedDevice.NoiseControl.OutsideSound, FallbackValue=1}"
+              <ui:LitStage ShieldTilt="0.335" Tone="{Binding SelectedDevice.Tone}" Reach="{Binding SelectedDevice.NoiseControl.OutsideSound, FallbackValue=1}"
                            Classes.linked="{Binding SelectedDevice.IsConnected, FallbackValue=False}" Classes.away="{Binding !SelectedDevice.IsConnected, FallbackValue=False}" />
               <StackPanel Classes="onStage" Margin="28,24,28,16" Spacing="16" MaxWidth="1360">
                 <c:SplitPanel x:Name="DeviceHeader" MinPrimaryWidth="220" Spacing="16">

@@ -26,7 +26,7 @@
             <StackPanel>
               <!-- The device on its own small stage, or the one level a headset reports -->
               <Panel>
-                <ui:LitStage Tone="{Binding Tone}" Reach="{Binding NoiseControl.OutsideSound}" Classes.away="{Binding !IsConnected}" Anchor="{Binding #CardFloor}" InnerRing="350" />
+                <ui:LitStage Tone="{Binding Tone}" Reach="{Binding NoiseControl.OutsideSound}" Classes.away="{Binding !IsConnected}" Anchor="{Binding #CardFloor}" InnerRing="340" ShieldTilt="0.3" />
                 <StackPanel Classes="onStage" Margin="16,12,8,16" Spacing="4">
                   <Grid ColumnDefinitions="*,Auto">
                     <StackPanel Margin="4,4,8,0" Spacing="4">
