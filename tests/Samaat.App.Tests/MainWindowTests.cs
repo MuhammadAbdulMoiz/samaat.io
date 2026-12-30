@@ -222,6 +222,8 @@ public class MainWindowTests
     {
         var (window, viewModel) = await ShowForScreenshotsAsync();
         var directory = Environment.GetEnvironmentVariable("SAMAAT_SCREENSHOTS");
+        // Still pictures: the connect ring runs for longer than a frame waits. Settings itself is shown with its default.
+        viewModel.Settings.ReduceMotion = true;
         // The docs know the simulated devices without their "sim-" prefix.
         static string FileName(DeviceViewModel d) => d.Device.Identity.Id.Replace("sim-", "");
 
@@ -265,7 +267,9 @@ public class MainWindowTests
             Dispatcher.UIThread.RunJobs();
 
             viewModel.NavigateCommand.Execute(AppSection.Settings);
+            viewModel.Settings.ReduceMotion = false;
             Capture("settings");
+            viewModel.Settings.ReduceMotion = true;
 
             // The other layouts: Focus for each device (and one "More" page), then Glance.
             viewModel.SetDashboardCommand.Execute(DashboardView.Focus);
