@@ -5,7 +5,11 @@ using Samaat.Core.Devices;
 namespace Samaat.Core.Equalizer;
 
 /// <summary>One of the device's built-in EQ presets. <see cref="Id"/> is the device's own number for it.</summary>
-public sealed record EqPreset(int Id, string Name);
+public sealed record EqPreset(int Id, string Name)
+{
+    /// <summary>The gain of each band in dB, low notes first, as the device reported them; empty when it didn't.</summary>
+    public IReadOnlyList<int> Gains { get; init; } = [];
+}
 
 /// <summary>Device EQ stored on the buds. Presets only; custom bands aren't editable yet.</summary>
 public interface IEqualizerFeature : IFeature

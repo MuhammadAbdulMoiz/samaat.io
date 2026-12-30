@@ -13,7 +13,8 @@ public delegate Task<ReplyMessage?> PeerMessageHandler(PeerMessage message, Canc
 
 /// <summary>
 /// An open, encrypted session between the two apps: typed messages, request/reply matching and a keep-alive.
-/// Incoming requests run concurrently, so a long request (a 60 s connect) doesn't hold up progress messages.
+/// Incoming requests run concurrently, so a long request (a 60 s connect) doesn't hold up progress messages; everything
+/// else is handled in order, so a handler for news must return quickly.
 /// </summary>
 public sealed class PeerChannel : IAsyncDisposable
 {
@@ -138,7 +139,8 @@ public sealed class PeerChannel : IAsyncDisposable
         {
             ObjectDisposedException.ThrowIf(IsClosed, this);
             // Sealing and writing under one lock keeps the counter nonces in the order the peer reads them.
-            await _frames.WriteAsync(_send.Seal(MessageCodec.Encode(message)), ct);
+            // Not cancellable: abandoning a sealed frame would leave the counter ahead of what the peer has read.
+            await _frames.WriteAsync(_send.Seal(MessageCodec.Encode(message)), CancellationToken.None);
         }
         catch (Exception ex) when (ex is IOException or System.Net.Sockets.SocketException)
         {
@@ -179,8 +181,14 @@ public sealed class PeerChannel : IAsyncDisposable
                     case PingMessage ping:
                         _ = ReplySafelyAsync(new ReplyMessage(ping.Id, CommandStatus.Confirmed));
                         break;
-                    default:
+                    case { ExpectsReply: true }:
+                        // Requests can take a minute (a connect that waits for a tap), so they never hold up the next message.
                         _ = Task.Run(() => DispatchAsync(handler, message, ct), ct);
+                        break;
+                    default:
+                        // News is handled one at a time, in the order it was sent: a list or a progress line that
+                        // overtook a newer one would leave the screen showing the past.
+                        await DispatchAsync(handler, message, ct);
                         break;
                 }
             }
@@ -213,7 +221,8 @@ public sealed class PeerChannel : IAsyncDisposable
         }
         catch (Exception ex)
         {
-            reply = new ReplyMessage(message.Id, CommandStatus.Failed, ex.Message);
+            SamaatLog.Warn("Phone link", "A request from the other device failed", ex);
+            reply = new ReplyMessage(message.Id, CommandStatus.Failed, "The other device couldn't complete that request.");
         }
 
         if (message.ExpectsReply)

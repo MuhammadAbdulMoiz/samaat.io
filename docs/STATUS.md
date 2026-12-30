@@ -1,13 +1,13 @@
 # Samaat: status, remaining work and getting started
 
-Last updated: 2026-11-06
+Last updated: 2026-12-30
 
 ## TL;DR
 
 - **Done:** project foundation, the capability engine, the first three modules (battery, noise control, multipoint), the driver registry and device catalog, and **Settings, Bluetooth details, the device profile DB, and the tray with system notifications**. Real Bluetooth on Windows has now **run on hardware** (Zero Lifestyle Quantum Zbuds, [test notes](hardware-tests/2026-11-02-quantum.md)): discovery, the Windows battery level, device details and profile matching work. The **first vendor adapter** (Jieli RCSP over BLE) reads per-bud battery and switches noise control (off, noise cancelling, transparency) and EQ presets on the Audionic ParadoX-E ([test notes](hardware-tests/2026-11-03-audionic-paradox-e.md), [protocol](protocols/jieli-rcsp.md)). Fast Pair reads battery and firmware on the realme Buds T200 Lite, and the **Bose QC Headphones** show the Windows battery and their current noise mode (Quiet or Aware), read-only over BMAP ([test notes](hardware-tests/2026-11-05-bose-qc-headphones.md), [protocol](protocols/bose-bmap.md)). Everything else runs against **simulated devices**.
 - **New: move earbuds between this computer and a phone, and the Android app** ([details](modules/phone-handoff.md)). Works with single-connection earbuds: the computer checks the phone, disconnects here, the phone connects, and the computer reconnects if the phone doesn't. Pairing by a 6-digit code, encrypted link over the local network. The Android app (Avalonia, sharing Core and the drivers) has battery, noise control, EQ and the move card. **Not run on a phone yet**; CI builds the APK. One switch, `AppOptions.PhoneHandoff`, turns it on or off: on by default, off in the Microsoft Store (MSIX) build.
 - **Not done:** multipoint and custom EQ bands on real earbuds, switching noise modes on the Bose, and any write on real devices other than the ParadoX-E. The Quantum Zbuds have no usable vendor protocol.
-- **Tests:** 1,085 automated tests here (Core 320, Protocols 215, App 408, Handoff 117, and Platform.Windows 25, which runs on Windows only), plus 18 phone tests in [samaat-mobile](https://github.com/MuhammadAbdulMoiz/samaat-mobile). CI runs them on Linux and Windows and reports line coverage; samaat-mobile's CI builds the Android APK. The UI tests render dark and light screenshots of every page, on a fixed clock so the images only change when the UI does.
+- **Tests:** 1,480 automated tests here (Core 349, Protocols 442, App 477, Handoff 183, and Platform.Windows 29, which runs on Windows only), plus 269 phone tests in [samaat-mobile](https://github.com/MuhammadAbdulMoiz/samaat-mobile). CI runs them on Linux and Windows and reports line coverage; samaat-mobile's CI builds the Android APK. The UI tests render dark and light screenshots of every page, on a fixed clock so the images only change when the UI does.
 
 | Overview | Sound | Links |
 |---|---|---|
@@ -85,6 +85,8 @@ Tray icon with battery tooltip and menu, close to tray, `--minimized`, and Windo
 3. ~~**License / open source** (§13 Q4)~~ **Settled 2026-11-06:** GPL-3.0-or-later for both repos ([decision](decisions/2026-11-06-settled-decisions.md)).
 
 ### Next engineering steps
+
+*Proposed, waiting for review: [the device platform plan](plans/2026-11-10-device-platform.md) (driver lifecycle in Core, one RFCOMM session core, one catalog with a support status, better diagnostics, a driver conformance kit).*
 | # | Item | Notes |
 |---|---|---|
 | 1 | **Run on real Windows hardware** | Done once with the Quantum Zbuds. Re-check Samaat's battery refresh after a reconnect (`--watch` during a case-lid test), the Start with Windows toggle, and a notification on a clean Windows profile. |
@@ -97,7 +99,7 @@ Tray icon with battery tooltip and menu, close to tray, `--minimized`, and Windo
 | 3f | **Sony headphones, protocol v1** (ported + clean-room) | **Battery and current noise mode, read-only, untested on hardware** for WH-1000XM3, WH-1000XM4, WF-1000XM3 and MDR-XB950BT (`Samaat.Protocols.Sony`, `devices/sony/`): framing and the set command ported from SonyHeadphonesClient (MIT), reads written clean-room from [the protocol note](protocols/sony.md) (Gadgetbridge behaviour only); v2 models get nothing; every entry `verified: false` ([decision](decisions/2026-11-06-sony-port.md)). Next: captures, then writes and v2. |
 | 3g | **Nothing / CMF Buds** (ported, run on hardware) | **Battery (left, right, case), noise control and EQ presets, with writes** for the CMF Buds (`Samaat.Protocols.Nothing`, `devices/nothing/cmf-buds.json`): protocol ported from BudsLink (GPL-3.0) and corrected from our own captures on firmware 1.0.5.050 ([protocol](protocols/nothing.md), [test notes](hardware-tests/2026-11-06-cmf-buds.md), [decision](decisions/2026-11-06-nothing-cmf-port.md)). Next: other Nothing models. |
 | 4 | **First catalog entries** | Matching and loading are done; add real entries from hardware reports (Info → Copy report). |
-| 5 | **Reconnect handling** | Re-handshake after the earbuds drop and return. |
+| 5 | **Reconnect handling** | **Built, not yet checked on hardware.** Jieli and Fast Pair re-handshake inside their battery refresh; every other driver's device is rebuilt when the earbuds return (`IEarbudDriver.ReconnectsItself`, `DriverRetry.NeedsRebuildOnReconnect`). Next: the case-lid test on the CMF Buds. |
 | 5b | **Phone handoff on hardware** | Install the CI APK on an Android phone, pair, and run the checklist in [the plan](plans/2026-11-04-phone-handoff.md#hardware-check-not-doable-in-ci). Record which connect strategy each phone needs. |
 | 6 | **Unify the device databases** | Fold `DeviceProfileDb` into `DeviceCatalog` so one `devices/**/*.json` schema and loader serves driver resolution and the Details page. |
 
@@ -109,9 +111,11 @@ Tray icon with battery tooltip and menu, close to tray, `--minimized`, and Windo
 
 ### Known limitations today
 - Windows gives a single combined battery level only. L/R/case needs a vendor adapter.
-- A disconnected device still shows the last battery level Windows stored (Windows Settings hides it).
+- A disconnected device still shows the last battery level Windows stored (Windows Settings hides it). It no longer raises low-battery alerts while disconnected.
+- After earbuds drop and come back, the Nothing, Sony, Soundcore, Samsung and Bose drivers are reopened (Jieli and Fast Pair re-handshake on their own). **Not yet checked on hardware**: see [the 2026-11-10 audit](decisions/2026-11-10-audit.md#reconnect-handling-added-after-the-audit) for what to try.
+- While a phone is paired, the computer listens on every network interface but only accepts connections from its own local network. Not yet checked with a real phone.
 - Connect / Disconnect for this computer (Links page, overview, tray) uses the same Bluetooth audio KS property as Windows Settings. Built and checked against the real filters read-only; **not yet run on hardware** (undocumented API, fallback is `ms-settings:bluetooth`).
-- A device that starts reporting battery after launch appears on the next **Refresh**.
+- A device with no battery level yet is checked again 10 seconds after it connects (not yet checked on hardware). One that is already connected and starts reporting later still needs **Refresh**.
 - System notifications are verified on one PC only.
 - Moving earbuds to a phone needs both on the same network, and Android usually needs one tap from the user to connect. Not run on a phone yet.
 
@@ -140,7 +144,7 @@ dotnet run --project src/Samaat.App -f net10.0-windows10.0.19041.0
 # Windows: real devices plus the simulated ones
 dotnet run --project src/Samaat.App -f net10.0-windows10.0.19041.0 -- --simulate
 ```
-Options: `--simulate` adds simulated devices; `--all-devices` also lists paired non-audio devices; `--minimized` starts in the tray; `--test-notification` shows one system notification.
+Options: `--simulate` adds simulated devices; `--all-devices` also lists paired non-audio devices; `--minimized` starts in the tray; `--test-notification` shows one system notification; `--multi-instance` runs beside a copy that is already open (otherwise a second launch brings the running window forward and exits).
 
 In the simulator, try:
 - **Overview**: batteries drain and recharge live, and the right bud of *Buds Lite* triggers a low-battery alert.

@@ -19,6 +19,9 @@ public sealed partial class PhoneLinkViewModel : ObservableObject, IAsyncDisposa
     private readonly List<IEarbudDevice> _tracked = [];
     private IReadOnlyList<IEarbudDevice> _devices = [];
 
+    // Kept here, not on the row: the rows are rebuilt whenever a phone comes or goes, and the question must survive that.
+    private string? _confirmingForget;
+
     /// <param name="createHost">Builds the host around a function that returns this computer's current devices.</param>
     public PhoneLinkViewModel(Func<Func<IReadOnlyList<IEarbudDevice>>, PhoneLinkHost> createHost, Action<Action>? post = null, Action<string>? onMessage = null)
     {
@@ -117,7 +120,8 @@ public sealed partial class PhoneLinkViewModel : ObservableObject, IAsyncDisposa
 
     private void ShowRequest(PairingRequest request)
     {
-        var prompt = new PairingPromptViewModel(request, async paired =>
+        ErrorText = null;
+        var prompt = new PairingPromptViewModel(request, async (accepted, paired) =>
         {
             if (ReferenceEquals(Request?.Source, request))
             {
@@ -127,6 +131,10 @@ public sealed partial class PhoneLinkViewModel : ObservableObject, IAsyncDisposa
             if (paired)
             {
                 _onMessage?.Invoke($"{request.PhoneName} is paired. You can now move earbuds between it and this computer.");
+            }
+            else if (accepted)
+            {
+                ErrorText = $"Pairing with {request.PhoneName} didn't finish. It was cancelled there, or the phone didn't answer.";
             }
 
             Refresh();
@@ -142,7 +150,9 @@ public sealed partial class PhoneLinkViewModel : ObservableObject, IAsyncDisposa
                     if (ReferenceEquals(Request, prompt) && !prompt.IsAnswering)
                     {
                         Request = null;
-                        ErrorText = $"{request.PhoneName} cancelled pairing.";
+                        ErrorText = request.HasExpired
+                            ? $"Nobody answered {request.PhoneName} in time. Choose Pair a phone to try again."
+                            : $"{request.PhoneName} cancelled pairing.";
                     }
                 });
             }
@@ -156,8 +166,9 @@ public sealed partial class PhoneLinkViewModel : ObservableObject, IAsyncDisposa
         Phones.Clear();
         foreach (var phone in phones)
         {
-            Phones.Add(new PairedPhoneViewModel(phone, id =>
+            Phones.Add(new PairedPhoneViewModel(phone, phone.Id == _confirmingForget, ConfirmForget, id =>
             {
+                _confirmingForget = null;
                 _host.Forget(id);
                 Refresh();
             }));
@@ -165,6 +176,16 @@ public sealed partial class PhoneLinkViewModel : ObservableObject, IAsyncDisposa
 
         OnPropertyChanged(nameof(HasPhones));
         PhonesChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>One question at a time: asking about another phone withdraws the first.</summary>
+    private void ConfirmForget(string? id)
+    {
+        _confirmingForget = id;
+        foreach (var phone in Phones)
+        {
+            phone.IsConfirming = phone.Id == id;
+        }
     }
 
     public async ValueTask DisposeAsync()
@@ -178,14 +199,19 @@ public sealed partial class PhoneLinkViewModel : ObservableObject, IAsyncDisposa
     }
 }
 
-public sealed class PairedPhoneViewModel
+/// <summary>A paired phone in Settings. Forgetting it means pairing again, so it asks first.</summary>
+public sealed partial class PairedPhoneViewModel : ObservableObject
 {
-    public PairedPhoneViewModel(PhoneStatus phone, Action<string> forget)
+    /// <param name="confirm">Called with this phone's id to ask the question, and with null to withdraw it.</param>
+    public PairedPhoneViewModel(PhoneStatus phone, bool confirming, Action<string?> confirm, Action<string> forget)
     {
         Id = phone.Id;
         Name = phone.Name;
         IsOnline = phone.Online;
         StatusText = phone.Online ? "Connected" : "Not connected · open Samaat on the phone";
+        IsConfirming = confirming;
+        AskForgetCommand = new RelayCommand(() => confirm(Id));
+        KeepCommand = new RelayCommand(() => confirm(null));
         ForgetCommand = new RelayCommand(() => forget(Id));
     }
 
@@ -197,7 +223,20 @@ public sealed class PairedPhoneViewModel
 
     public string StatusText { get; }
 
+    [ObservableProperty]
+    public partial bool IsConfirming { get; set; }
+
     public string ForgetAccessibleName => $"Forget {Name}";
+
+    public string ConfirmText => $"Forget {Name}? To move earbuds again, you'd pair the two from scratch.";
+
+    public string KeepAccessibleName => $"Keep {Name}";
+
+    public string ConfirmAccessibleName => $"Forget {Name} and end the pairing";
+
+    public IRelayCommand AskForgetCommand { get; }
+
+    public IRelayCommand KeepCommand { get; }
 
     public IRelayCommand ForgetCommand { get; }
 }
@@ -205,9 +244,10 @@ public sealed class PairedPhoneViewModel
 /// <summary>A phone asking to pair: both screens show <see cref="Code"/>.</summary>
 public sealed partial class PairingPromptViewModel : ObservableObject
 {
-    private readonly Func<bool, Task> _done;
+    private readonly Func<bool, bool, Task> _done;
 
-    public PairingPromptViewModel(PairingRequest request, Func<bool, Task> done)
+    /// <param name="done">Called with this side's answer and whether the two ended up paired.</param>
+    public PairingPromptViewModel(PairingRequest request, Func<bool, bool, Task> done)
     {
         Source = request;
         _done = done;
@@ -232,7 +272,7 @@ public sealed partial class PairingPromptViewModel : ObservableObject
     {
         IsAnswering = true;
         var paired = await Source.AcceptAsync();
-        await _done(paired);
+        await _done(true, paired);
     }
 
     [RelayCommand]
@@ -240,6 +280,6 @@ public sealed partial class PairingPromptViewModel : ObservableObject
     {
         IsAnswering = true;
         await Source.DeclineAsync();
-        await _done(false);
+        await _done(false, false);
     }
 }

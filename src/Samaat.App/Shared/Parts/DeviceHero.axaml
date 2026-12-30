@@ -1,0 +1,140 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:overview="using:Samaat.App.Features.Overview"
+             xmlns:ui="using:Samaat.UI.Controls"
+             x:Class="Samaat.App.Shared.Parts.DeviceHero"
+             x:DataType="overview:DeviceViewModel">
+  <!-- The earbuds, big: each piece inside its own battery ring, on the rings that open and close with the noise mode.
+       Overview and Focus both use it, so the two can't drift apart. -->
+  <Border Classes="hero" Classes.away="{Binding !IsConnected}" AutomationProperties.Name="{Binding ArtworkLabel}">
+    <Panel>
+      <ui:SoundWaves Classes="heroRings" Classes.linked="{Binding IsConnected}" Classes.pieces="{Binding ArtworkShowsLevels}" Count="7"
+                     Reach="{Binding NoiseControl.OutsideSound}" />
+
+      <DockPanel Margin="16">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" MinHeight="32">
+          <TextBlock Text="{Binding Subtitle}" Classes="meta" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding !HasAlert}" />
+          <Border Classes="alert" Classes.critical="{Binding AlertIsCritical}" IsVisible="{Binding HasAlert}" HorizontalAlignment="Left">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+              <PathIcon Data="{StaticResource Icon.Warning}" Width="14" Height="14" />
+              <TextBlock Grid.Column="1" Text="{Binding AlertText}" TextWrapping="Wrap" />
+            </Grid>
+          </Border>
+          <TextBlock Grid.Column="1" Classes="meta" Text="{Binding LastUpdatedText, StringFormat='Updated {0}'}" IsVisible="{Binding HasLastUpdate}"
+                     VerticalAlignment="Center" Margin="12,0,8,0" />
+          <Button Grid.Column="2" Classes="icon" Classes.working="{Binding RefreshCommand.IsRunning}" Command="{Binding RefreshCommand}" VerticalAlignment="Center"
+                  ToolTip.Tip="Ask the device for fresh battery levels" AutomationProperties.Name="Refresh battery">
+            <PathIcon Classes="turns" Data="{StaticResource Icon.Refresh}" />
+          </Button>
+        </Grid>
+
+        <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" MinHeight="32">
+          <TextBlock Text="{Binding BatteryReasonText}" Classes="meta" TextWrapping="Wrap" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Classes="ghost" Content="Change look" VerticalAlignment="Center" FontSize="{StaticResource Samaat.FontSize.Meta}"
+                  Foreground="{DynamicResource Samaat.Muted}" AutomationProperties.Name="Change look" ToolTip.Tip="Change the picture of this device">
+            <Button.Flyout>
+              <MenuFlyout Placement="Bottom" ItemsSource="{Binding LookOptions}">
+                <MenuFlyout.ItemContainerTheme>
+                  <ControlTheme x:DataType="overview:LookOptionViewModel" TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                    <Setter Property="Header" Value="{Binding Label}" />
+                    <Setter Property="Command" Value="{Binding Select}" />
+                    <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
+                    <Setter Property="Icon">
+                      <Template>
+                        <PathIcon Data="{StaticResource Icon.Check}" Width="12" Height="12" Foreground="{DynamicResource Samaat.Accent}"
+                                  IsVisible="{Binding IsSelected}" />
+                      </Template>
+                    </Setter>
+                  </ControlTheme>
+                </MenuFlyout.ItemContainerTheme>
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+        </Grid>
+
+        <Panel>
+          <!-- Left bud, case, right bud: the model's own photos, or Samaat's drawing -->
+          <ItemsControl x:Name="HeroPieces" ItemsSource="{Binding HeroPieces}" IsVisible="{Binding ArtworkShowsLevels}"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,4">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="24" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="overview:BatteryFigureViewModel">
+                <StackPanel Classes="heroPiece" Classes.missing="{Binding !HasLevel}" Spacing="4"
+                            AutomationProperties.Name="{Binding AccessibleText}" ToolTip.Tip="{Binding AccessibleText}">
+                  <Panel Classes="ringed">
+                    <Ellipse Classes="ringBack" />
+                    <ui:BatteryRing Value="{Binding Percent}" HasValue="{Binding HasLevel}" Thickness="7"
+                                    Classes.low="{Binding IsLow}" Classes.critical="{Binding IsCritical}" />
+                    <Image Classes="heroPhoto" Source="{Binding Photo}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                    <ui:BudArt Classes.case="{Binding IsCase}" Piece="{Binding Piece}" IsVisible="{Binding IsDrawn}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Panel>
+                  <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <PathIcon Data="{StaticResource Icon.BatteryCharge}" Width="16" Height="16" Margin="0,0,4,0" VerticalAlignment="Center"
+                              Foreground="{DynamicResource Samaat.Accent}" IsVisible="{Binding IsCharging}" />
+                    <TextBlock Classes="figure" Classes.low="{Binding IsLow}" Classes.critical="{Binding IsCritical}" Text="{Binding Value}" />
+                    <TextBlock Classes="unit" Text="{Binding Unit}" />
+                  </StackPanel>
+                  <TextBlock Text="{Binding Label}" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                  <TextBlock Text="{Binding Meta}" Classes="meta" HorizontalAlignment="Center" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <!-- One picture of the whole device: its ring, and the numbers beside it -->
+          <Grid x:Name="HeroSingle" ColumnDefinitions="*,Auto,*" ColumnSpacing="28" IsVisible="{Binding !ArtworkShowsLevels}"
+                VerticalAlignment="Center" Margin="0,8">
+            <Panel Grid.Column="1" Classes="ringed big">
+              <Ellipse Classes="ringBack" />
+              <ui:BatteryRing Value="{Binding SummaryPercent}" HasValue="{Binding HasSummary}" Thickness="9"
+                              Classes.low="{Binding SummaryIsLow}" Classes.critical="{Binding Figures[0].IsCritical}" />
+              <Image IsVisible="{Binding HasArtworkImage}" Source="{Binding ArtworkImage}" Width="138" Height="138"
+                     Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+              <!-- Unknown look, single: the mystery earbuds, or a headset with a "?" badge -->
+              <Image Source="avares://Samaat.UI/Assets/Unknown/unknown-buds.png" Width="138" Height="138" Stretch="Uniform"
+                     RenderOptions.BitmapInterpolationMode="HighQuality">
+                <Image.IsVisible>
+                  <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="ShowUnknownSingle" />
+                    <Binding Path="HasBuds" />
+                  </MultiBinding>
+                </Image.IsVisible>
+              </Image>
+              <Panel Width="112" Height="112" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Panel.IsVisible>
+                  <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="ShowUnknownSingle" />
+                    <Binding Path="!HasBuds" />
+                  </MultiBinding>
+                </Panel.IsVisible>
+                <PathIcon Data="{StaticResource Icon.Headphones}" Width="96" Height="96" Foreground="{DynamicResource Samaat.Muted}"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <Border Classes="unknownBadge" HorizontalAlignment="Right" VerticalAlignment="Bottom"><TextBlock Text="?" /></Border>
+              </Panel>
+            </Panel>
+            <Border Grid.Column="2" Classes="heroNumbers" VerticalAlignment="Center" HorizontalAlignment="Left">
+            <ItemsControl ItemsSource="{Binding ShownFigures}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="overview:BatteryFigureViewModel">
+                  <StackPanel Classes="heroFigure" AutomationProperties.Name="{Binding AccessibleText}">
+                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Classes="figure" Classes.low="{Binding IsLow}" Classes.critical="{Binding IsCritical}" Text="{Binding Value}" />
+                      <TextBlock Classes="unit" Text="{Binding Unit}" />
+                      <PathIcon Data="{StaticResource Icon.BatteryCharge}" Width="14" Height="14" Margin="6,0,0,0" VerticalAlignment="Center"
+                                Foreground="{DynamicResource Samaat.Accent}" IsVisible="{Binding IsCharging}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Meta}" Classes="meta" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            </Border>
+          </Grid>
+        </Panel>
+      </DockPanel>
+    </Panel>
+  </Border>
+</UserControl>

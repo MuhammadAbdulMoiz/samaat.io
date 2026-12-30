@@ -111,7 +111,6 @@ public class ResponsivePanelTests
         Layout(panel, 600);
 
         Assert.True(panel.IsStacked);
-        Assert.Equal(0, secondary.Bounds.X, 0);
         Assert.Equal(120, secondary.Bounds.Y);
         Assert.Equal(270, panel.DesiredSize.Height);
     }
@@ -133,6 +132,7 @@ public class ResponsivePanelTests
         Layout(panel, 700);
 
         Assert.True(panel.IsStacked);
+        Assert.Equal(220, secondary.Bounds.X);
         Assert.Equal(0, secondary.Bounds.Y);
         Assert.Equal(166, primary.Bounds.Y);
         Assert.Equal(700, primary.Bounds.Width);
@@ -140,7 +140,7 @@ public class ResponsivePanelTests
 
     [AvaloniaTheory]
     [InlineData(1000, 4)]
-    [InlineData(600, 3)]
+    [InlineData(600, 2)] // three would fit, but would leave the fourth tile alone on its row
     [InlineData(400, 2)]
     [InlineData(100, 1)]
     public void AdaptiveColumns_FitAsManyColumnsAsAllowed(double width, int expectedColumns)

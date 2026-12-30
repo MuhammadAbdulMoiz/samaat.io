@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Samaat.UI.Controls"
+             x:Class="Samaat.App.Shared.Parts.EmptyPicture"
+             AutomationProperties.AccessibilityView="Raw">
+  <!-- Nothing connected yet: a pair of earbuds with all their rings still quiet -->
+  <Panel Width="420" Height="180" ClipToBounds="True">
+    <ui:SoundWaves Classes="heroRings" Count="7" Reach="0" />
+    <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center">
+      <ui:BudArt Piece="LeftBud" Height="112" />
+      <ui:BudArt Piece="RightBud" Height="112" />
+    </StackPanel>
+  </Panel>
+</UserControl>

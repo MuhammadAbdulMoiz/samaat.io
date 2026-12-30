@@ -57,13 +57,17 @@ public sealed class PhoneLinkClient : IAsyncDisposable
     private readonly IBeaconListener _beacons;
     private readonly TimeProvider _time;
     private readonly PhoneLinkClientOptions _options;
+    private const int MaxHeard = 64;
     private readonly ConcurrentDictionary<string, HeardBeacon> _heard = new();
+    private readonly Lock _heardGate = new();
     private readonly SemaphoreSlim _wake = new(0);
     private readonly CancellationTokenSource _cts = new();
     private Task _loop = Task.CompletedTask;
     private PeerChannel? _channel;
     private volatile IReadOnlyList<PeerDevice> _computerDevices = [];
     private ComputerLinkState _state;
+    // Where the last attempt failed; the next one tries another address it knows, if there is one.
+    private IPEndPoint? _failedEndpoint;
 
     public PhoneLinkClient(PeerStore store, string phoneName, PhoneAgent agent, IBeaconListener beacons, TimeProvider? time = null, PhoneLinkClientOptions? options = null)
     {
@@ -89,6 +93,8 @@ public sealed class PhoneLinkClient : IAsyncDisposable
 
     /// <summary>Why the last connection attempt failed, in words for the screen; null once online.</summary>
     public string? LastError { get; private set; }
+
+    internal int HeardCount => _heard.Count;
 
     /// <summary>Computers heard recently that have pairing open.</summary>
     public IReadOnlyList<NearbyComputer> PairableComputers
@@ -242,6 +248,7 @@ public sealed class PhoneLinkClient : IAsyncDisposable
 
             if (channel is null)
             {
+                _failedEndpoint = endpoint;
                 SetState(ComputerLinkState.Searching);
                 await WaitAsync(retry, ct);
                 retry = TimeSpan.FromTicks(Math.Min(retry.Ticks * 2, _options.RetryMax.Ticks));
@@ -250,6 +257,7 @@ public sealed class PhoneLinkClient : IAsyncDisposable
 
             retry = _options.RetryMin;
             LastError = null;
+            _failedEndpoint = null;
             _store.UpdateEndpoint(computer.Id, endpoint.ToString());
             await RunSessionAsync(channel, ct);
         }
@@ -316,20 +324,34 @@ public sealed class PhoneLinkClient : IAsyncDisposable
 
     private void OnAudioChanged(object? sender, EventArgs e) => _ = SendDevicesAsync();
 
+    /// <summary>
+    /// The newest beacon first, then the address that last worked, then an old beacon. A beacon isn't signed, so one with
+    /// the computer's id and a wrong address must not lock the phone out: after a failure the next known address gets its turn.
+    /// </summary>
     private IPEndPoint? FindEndpoint(PairedPeer computer)
     {
-        if (_heard.TryGetValue(computer.Id, out var heard) && heard.HeardAt >= _time.GetUtcNow() - _options.BeaconFreshness)
-        {
-            return heard.Endpoint;
-        }
-
-        return computer.Endpoint is { } stored && IPEndPoint.TryParse(stored, out var endpoint) ? endpoint : heard?.Endpoint;
+        _heard.TryGetValue(computer.Id, out var heard);
+        var isFresh = heard is not null && heard.HeardAt >= _time.GetUtcNow() - _options.BeaconFreshness;
+        var stored = IPEndPoint.TryParse(computer.Endpoint ?? "", out var parsed) ? parsed : null;
+        IPEndPoint?[] known = isFresh ? [heard!.Endpoint, stored] : [stored, heard?.Endpoint];
+        return known.FirstOrDefault(e => e is not null && !e.Equals(_failedEndpoint)) ?? known.FirstOrDefault(e => e is not null);
     }
 
     private void OnBeacon(object? sender, HeardBeacon heard)
     {
-        var previous = _heard.TryGetValue(heard.Beacon.Id, out var old) ? old : null;
-        _heard[heard.Beacon.Id] = heard;
+        HeardBeacon? previous;
+        lock (_heardGate)
+        {
+            previous = _heard.TryGetValue(heard.Beacon.Id, out var old) ? old : null;
+            if (previous is null && _heard.Count >= MaxHeard)
+            {
+                // Beacons are unauthenticated: random ids from the LAN must not grow this forever.
+                _heard.TryRemove(_heard.MinBy(h => h.Value.HeardAt).Key, out _);
+            }
+
+            _heard[heard.Beacon.Id] = heard;
+        }
+
         if (previous is null || (heard.Beacon.Id == Computer?.Id && _state != ComputerLinkState.Online && !Equals(previous.Endpoint, heard.Endpoint)))
         {
             Wake();

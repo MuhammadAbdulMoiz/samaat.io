@@ -28,6 +28,8 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
     private readonly Action<DeviceViewModel, BatteryAlert> _onAlert;
     private readonly Action<string>? _onMessage;
     private readonly IPcLinkFeature? _pcLink;
+    private readonly BatteryHistory? _history;
+    private DateTimeOffset _trendAt;
 
     private readonly DeviceProfile? _profile;
     private readonly IReadOnlyList<DeviceProfile> _profiles;
@@ -37,9 +39,10 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
 
     public DeviceViewModel(IEarbudDevice device, LowBatteryDetector alerts, TimeProvider time, Action<DeviceViewModel, BatteryAlert> onAlert,
         DeviceProfile? profile = null, IReadOnlyList<DeviceProfile>? profiles = null, Settings.SettingsViewModel? settings = null,
-        Action<string>? onMessage = null)
+        Action<string>? onMessage = null, BatteryHistory? history = null)
     {
         _device = device;
+        _history = history;
         _profile = profile;
         _profiles = profiles ?? [];
         _settings = settings;
@@ -85,7 +88,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
         ContainsWords(_device.Identity.Model, _device.Identity.Manufacturer) ? null : _device.Identity.Manufacturer,
         // The profile names the model when Windows didn't report maker or model.
         _device.Identity.Manufacturer is null && _device.Identity.Model is null ? _profile?.DisplayName : _device.Identity.Model,
-        _device.Identity.FirmwareVersion is { } fw ? $"Firmware {fw}" : null,
+        _device.Identity.FirmwareVersion is { } fw ? $"Firmware\u00A0{fw}" : null,
     }.Where(s => !string.IsNullOrWhiteSpace(s) && !ContainsWords(Name, s))); // don't repeat the title
 
     // Whole words only: "HP" must not match inside "SHP-9500".
@@ -164,15 +167,20 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
 
     /// <summary>The rail shows the split photo: all three parts exist and the device reports each bud.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ArtworkShowsLevels))]
     public partial bool ShowArtworkParts { get; set; }
 
-    /// <summary>One faint silhouette with a "?" badge: no photo, and the device reports a combined level.</summary>
+    /// <summary>One picture with a "?": no photo, and the device reports a combined level.</summary>
     [ObservableProperty]
     public partial bool ShowUnknownSingle { get; set; }
 
-    /// <summary>Faint left bud, right bud and case with "?" badges, each with its own figure.</summary>
+    /// <summary>The drawn left bud, right bud and case, with one "?" badge, each with its own figure.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ArtworkShowsLevels))]
     public partial bool ShowUnknownPieces { get; set; }
+
+    /// <summary>The artwork gives each piece its own level, so the rail doesn't repeat one of them in large type.</summary>
+    public bool ArtworkShowsLevels => ShowArtworkParts || ShowUnknownPieces;
 
     /// <summary>The "Change look" menu: Automatic, the two unknown looks, then every model that has a photo.</summary>
     [ObservableProperty]
@@ -270,19 +278,27 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
 
     public string ArtworkLabel =>$"{Name} {(HasBuds ? "earbuds" : "headset")}";
 
-    // shortcut: name keywords decide the form factor; add a formFactor field to device profiles when a model is misdrawn.
-    private bool LooksLikeEarbuds =>
-        new[] { "bud", "pods", "earphone", "tws" }.Any(k => $"{Name} {Subtitle}".Contains(k, StringComparison.OrdinalIgnoreCase));
+    private bool LooksLikeEarbuds => DeviceNames.LooksLikeEarbuds($"{Name} {Subtitle}");
 
     /// <summary>The four numbers of the battery panel: overall, left, right, case.</summary>
     public ObservableCollection<BatteryFigureViewModel> Figures { get; } =
         [new("Lowest bud"), new("Left bud"), new("Right bud"), new("Case")];
+
+    /// <summary>The pieces in the hero, laid out as in the hand: left bud, case, right bud.</summary>
+    public IReadOnlyList<BatteryFigureViewModel> HeroPieces => [Figures[1], Figures[3], Figures[2]];
+
+    /// <summary>What a Glance card shows: the pieces, or the one level of a device without them.</summary>
+    public IReadOnlyList<BatteryFigureViewModel> GlancePieces => ShowsComponentFigures ? HeroPieces : [Figures[0]];
+
+    /// <summary>The battery over the last day.</summary>
+    public BatteryTrendViewModel Trend { get; } = new();
 
     /// <summary>The figures the battery panel shows: all four for earbuds, only the overall level otherwise.</summary>
     public ObservableCollection<BatteryFigureViewModel> ShownFigures { get; } = [];
 
     /// <summary>True when left, right or case is reported, so the battery panel shows four tiles instead of one.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(GlancePieces))]
     public partial bool ShowsComponentFigures { get; set; }
 
     /// <summary>True when this device is the one shown in the workspace (false in Settings).</summary>
@@ -483,6 +499,25 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
         var updated = HeroTiles.FirstOrDefault(t => t.UpdatedText != "")?.UpdatedText.Replace("Updated ", "");
         LastUpdatedText = updated ?? "–";
         HasLastUpdate = updated is not null;
+        if ((now - _trendAt).Duration() >= TrendInterval)
+        {
+            UpdateTrend(now);
+        }
+    }
+
+    // A level that stays the same is still a reading, or a slow battery would look like a time nobody was watching.
+    private static readonly TimeSpan TrendInterval = TimeSpan.FromSeconds(30);
+
+    private void UpdateTrend(DateTimeOffset now)
+    {
+        _trendAt = now;
+        var id = _device.Identity.Id;
+        if (IsConnected && HasSummary)
+        {
+            _history?.Add(id, (int)SummaryPercent, HeroTiles.Any(t => t.IsCharging && t.Component != BatteryComponent.Case));
+        }
+
+        Trend.Update(_history?.For(id) ?? [], now, _time.LocalTimeZone, IsConnected, HasSummary);
     }
 
     private BatteryTileViewModel Tile(BatteryComponent component) => Tiles.Single(t => t.Component == component);
@@ -517,8 +552,9 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
             figure.AccessibleText = !tile.IsReported ? $"{figure.Label}, not reported"
                 : !tile.HasLevel ? $"{figure.Label}, no reading"
                 : $"{figure.Label}, {(int)tile.Percent} percent{(tile.IsCharging ? ", charging" : tile.StateText == "Full" ? ", fully charged" : "")}";
-            figure.Meta = !tile.IsReported
-                ? "Not reported"
+            // Nobody listens through a case, so "In use" is for the buds only.
+            figure.Meta = !tile.IsReported ? "Not reported"
+                : component == BatteryComponent.Case && tile.DetailText == "In use" ? (tile.IsLow || tile.IsCritical ? tile.StateText : "")
                 : string.Join(" · ", new[] { tile.IsLow || tile.IsCritical ? tile.StateText : "", tile.DetailText }.Where(t => t.Length > 0));
         }
 
@@ -526,6 +562,8 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
         var components = Figures.Skip(1).Any(f => f.IsReported);
         var shown = components ? Figures.ToList() : [overall];
         ShowsComponentFigures = components;
+        // A headset, or buds that share one level, have no "lowest bud"; the phone app words it the same way.
+        Figures[0].Label = components ? "Lowest bud" : "Battery";
         if (!ShownFigures.SequenceEqual(shown))
         {
             ShownFigures.Clear();
@@ -619,8 +657,16 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(TierText));
         OnPropertyChanged(nameof(TierDescription));
         UpdateFigures(summary, buds);
+        UpdateTrend(now);
 
         UpdateAges();
+
+        // Windows keeps the last level of disconnected earbuds; a stale one must not alert. The detector keeps
+        // its state while skipped, so a still-low level alerts once the device connects.
+        if (!IsConnected)
+        {
+            return;
+        }
 
         foreach (var alert in _alerts.Evaluate(_device.Identity.Id, state))
         {

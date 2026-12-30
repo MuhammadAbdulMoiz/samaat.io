@@ -218,3 +218,34 @@ A review against Emil Kowalski's animation bar (the `review-animations` skill) b
 | No press feedback | Buttons shrink to 0.97 while held, 160 ms on the same ease-out; none under Reduce motion | A press should feel received |
 
 Held up: layout switching (Ctrl+Shift+1–3) and switches never animate, the disclosure chevron rotates instantly, nothing animates size or position, and the only loop is the busy bar during a real wait.
+
+## Movement (2026-12-30)
+
+The owner asked for more animation in both apps. Each movement below answers a question; nothing loops unless something is really under way. All of it lives in `Samaat.UI/Styles/Motion.axaml` under the class `motion`, which each app's root carries only while "Reduce motion" is off.
+
+| What moves | How | What it answers |
+|---|---|---|
+| A page's panels | Rise 6 px and fade in, 180 ms, the second and later ones 40 to 80 ms behind. Nothing fades out, so two pages never overlap | What is new here? |
+| Questions, warnings, the pairing code | The same rise | What just appeared? |
+| A toast | Slides up 24 px from its edge, 220 ms | Where did that come from? |
+| Switches | The knob slides across, 180 ms, while the track fills | Did it change, and which way? |
+| A section's arrow | Turns to point the way it opened, 180 ms | Is this open? |
+| The refresh icon | Turns while Samaat is asking, and only then | Is it working? |
+| The rings behind the earbuds | Pull in or open up with the noise mode, 420 ms; one bright ring runs outwards on connect, once | How much do I hear? Did it connect? |
+| The earbuds on the move card | Travel between the computer and the phone, 420 ms per step | Where are they now? |
+| Pages on the phone | In from the right, back from the left (220 ms); tabs rise in place | Where am I? |
+
+This replaces "switches never animate, the disclosure chevron rotates instantly" above. Unchanged: layout switches don't animate, levels glide only for the same device, presses shrink to 0.97.
+
+## Second look (2026-12-30)
+
+The owner didn't see enough change after the first pass. Each row is what a picture of the screen showed, and what replaced it. The reasons are in the [decision record](../decisions/2026-12-30-second-look.md).
+
+| Before | After |
+|---|---|
+| Narrow device rail beside tiles that repeated its numbers; a third of the window empty | One hero across the page: every piece in its own battery ring |
+| Noise modes as four small text buttons | Four pictures in a row; an icon and a word on Glance |
+| The battery now, and nothing about before | The last day as a line, and a guess at the time left that says it is one |
+| Equalizer presets as names | Names with the curve the earbuds report |
+| One long Settings page | Five groups; a row on top in a narrow window |
+| "No devices found" | Three steps and the button for the next one |

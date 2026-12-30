@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:overview="using:Samaat.App.Features.Overview"
+             xmlns:ui="using:Samaat.UI.Controls"
+             x:Class="Samaat.App.Shared.Parts.BatteryToday"
+             x:DataType="overview:DeviceViewModel">
+  <!-- The level over the last day and a guess at the time left; both only from levels Samaat saw itself -->
+  <Border Classes="panel">
+    <DockPanel DataContext="{Binding Trend}" x:DataType="overview:BatteryTrendViewModel">
+      <StackPanel DockPanel.Dock="Top" Spacing="2">
+        <TextBlock Text="Battery over time" Classes="panelTitle" />
+        <TextBlock Text="{Binding Headline}" Classes="trendHeadline" TextWrapping="Wrap" Margin="0,8,0,0" />
+        <TextBlock Text="{Binding Note}" Classes="meta" TextWrapping="Wrap" />
+      </StackPanel>
+      <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" IsVisible="{Binding HasLine}" Margin="0,4,0,0">
+        <TextBlock Text="{Binding StartText}" Classes="meta" />
+        <TextBlock Grid.Column="1" Text="Now" Classes="meta" />
+      </Grid>
+      <ui:TrendLine MinHeight="88" Margin="0,12,0,0" Runs="{Binding Runs}" AutomationProperties.Name="{Binding AccessibleText}" />
+    </DockPanel>
+  </Border>
+</UserControl>

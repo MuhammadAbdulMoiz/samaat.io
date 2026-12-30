@@ -26,7 +26,12 @@ public sealed record HandoffResult(HandoffOutcome Outcome, string Message)
     public bool Succeeded => Outcome == HandoffOutcome.Moved;
 }
 
-public sealed record HandoffProgress(HandoffStage Stage, string Text);
+/// <param name="Outcome">How the move ended; only on the last report (<see cref="HandoffStage.Done"/>).</param>
+public sealed record HandoffProgress(HandoffStage Stage, string Text, HandoffOutcome? Outcome = null)
+{
+    /// <summary>The move is over and the earbuds aren't where the user asked for them to be.</summary>
+    public bool Failed => Outcome is { } outcome and not HandoffOutcome.Moved;
+}
 
 /// <summary>How long each step may take. The phone's steps are long because it may need one tap from the user.</summary>
 public sealed record HandoffTimeouts(TimeSpan Prepare, TimeSpan ComputerLink, TimeSpan PhoneLink)
@@ -69,6 +74,8 @@ public sealed class HandoffCoordinator(TimeProvider? time = null, HandoffTimeout
         catch (OperationCanceledException)
         {
             SamaatLog.Info(Log, $"{buds}: move cancelled before anything changed");
+            // Both screens may be showing "Checking…": tell them it's over.
+            progress?.Report(new HandoffProgress(HandoffStage.Done, "The move was cancelled.", HandoffOutcome.NotStarted));
             throw;
         }
     }
@@ -105,7 +112,7 @@ public sealed class HandoffCoordinator(TimeProvider? time = null, HandoffTimeout
         var ready = await Step(buds, "prepare on the phone", c => phone.PrepareAsync(address, direction, _timeouts.Prepare, c), _timeouts.Prepare, ct);
         if (!ready.Succeeded)
         {
-            return NotStarted($"{phone.Name} can't take part: {Reason(ready)}");
+            return Finish(progress, HandoffOutcome.NotStarted, $"{phone.Name} can't take part: {Reason(ready)}");
         }
 
         ct.ThrowIfCancellationRequested();
@@ -124,7 +131,7 @@ public sealed class HandoffCoordinator(TimeProvider? time = null, HandoffTimeout
             var released = await Step(buds, "disconnect here", pcLink.DisconnectAsync, _timeouts.ComputerLink, CancellationToken.None);
             if (!released.Succeeded)
             {
-                return NotStarted($"Couldn't disconnect {buds} from this computer: {Reason(released)}");
+                return Finish(progress, HandoffOutcome.NotStarted, $"Couldn't disconnect {buds} from this computer: {Reason(released)}");
             }
         }
 
@@ -166,7 +173,7 @@ public sealed class HandoffCoordinator(TimeProvider? time = null, HandoffTimeout
                 CancellationToken.None);
             if (!released.Succeeded)
             {
-                return NotStarted($"{phone.Name} couldn't disconnect {buds}: {Reason(released)}");
+                return Finish(progress, HandoffOutcome.NotStarted, $"{phone.Name} couldn't disconnect {buds}: {Reason(released)}");
             }
         }
 
@@ -226,7 +233,7 @@ public sealed class HandoffCoordinator(TimeProvider? time = null, HandoffTimeout
 
     private static HandoffResult Finish(IProgress<HandoffProgress> progress, HandoffOutcome outcome, string message)
     {
-        progress.Report(new HandoffProgress(HandoffStage.Done, message));
+        progress.Report(new HandoffProgress(HandoffStage.Done, message, outcome));
         return new HandoffResult(outcome, message);
     }
 

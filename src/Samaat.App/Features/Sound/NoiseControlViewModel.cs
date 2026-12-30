@@ -94,8 +94,12 @@ public sealed partial class NoiseControlViewModel : ObservableObject, IDisposabl
     public Task PendingCommand { get; private set; } = Task.CompletedTask;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SelectedModeLabel))]
+    [NotifyPropertyChangedFor(nameof(SelectedModeLabel), nameof(OutsideSound))]
     public partial NoiseMode SelectedMode { get; set; }
+
+    /// <summary>How much of the outside world the earbuds let in (0 to 1), for the rings behind them.</summary>
+    public double OutsideSound => NoiseControlPresentation.OutsideSound(
+        _feature is not null && _device.Connection == ConnectionState.Connected ? SelectedMode : null);
 
     public string SelectedModeLabel => NoiseControlPresentation.Label(SelectedMode);
 
@@ -231,6 +235,7 @@ public sealed partial class NoiseControlViewModel : ObservableObject, IDisposabl
             CanControl = _device.Connection == ConnectionState.Connected && Layout != NoiseControlLayout.None
                 && _feature?.Access != CapabilityAccess.ReadOnly;
         });
+        OnPropertyChanged(nameof(OutsideSound));
         OnPropertyChanged(nameof(UnavailableTitle));
         OnPropertyChanged(nameof(UnavailableText));
         UpdateStatus();
@@ -298,6 +303,11 @@ public sealed partial class NoiseModeOptionViewModel : ObservableObject
     public string Label => NoiseControlPresentation.Label(Mode);
 
     public string Description => NoiseControlPresentation.Description(Mode);
+
+    /// <summary>How much of the outside this mode lets in, for the rings on its tile.</summary>
+    public double OutsideSound => NoiseControlPresentation.OutsideSound(Mode);
+
+    public string ShortLabel => NoiseControlPresentation.ShortLabel(Mode);
 
     public string IconKey => Mode switch
     {

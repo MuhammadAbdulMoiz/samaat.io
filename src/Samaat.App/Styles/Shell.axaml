@@ -1,9 +1,10 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="using:Samaat.App.Shared.Controls"
+        xmlns:ui="using:Samaat.UI.Controls"
         xmlns:overview="using:Samaat.App.Features.Overview">
   <Styles.Resources>
-    <!-- A device's own picture when there is one; otherwise a pair of buds, or headphones for a headset -->
+    <!-- A device's own picture when there is one; otherwise Samaat's drawing of a pair of buds, or headphones for a headset -->
     <DataTemplate x:Key="DeviceThumb" x:DataType="overview:DeviceViewModel">
       <Border Classes="deviceThumb">
         <Panel>
@@ -16,8 +17,8 @@
                 <Binding Path="!HasArtworkImage" />
               </MultiBinding>
             </StackPanel.IsVisible>
-            <Viewbox Height="18"><Canvas Width="40" Height="56"><Path Classes="thumbGlyph" Data="{StaticResource Glyph.Bud}" /></Canvas></Viewbox>
-            <Viewbox Height="18" RenderTransform="scaleX(-1)"><Canvas Width="40" Height="56"><Path Classes="thumbGlyph" Data="{StaticResource Glyph.Bud}" /></Canvas></Viewbox>
+            <ui:BudArt Piece="LeftBud" Height="22" />
+            <ui:BudArt Piece="RightBud" Height="22" />
           </StackPanel>
           <PathIcon Classes="thumbGlyph" Data="{StaticResource Icon.Headphones}" Width="18" Height="18">
             <PathIcon.IsVisible>
@@ -73,14 +74,21 @@
   <Style Selector="Button.deviceRow.current Border.deviceThumb">
     <Setter Property="BorderBrush" Value="{DynamicResource Samaat.Accent}" />
   </Style>
-  <Style Selector="Path.thumbGlyph">
+  <!-- The drawing is small here, so it's lit: the current device's in the accent, as its glyph always was -->
+  <Style Selector="Border.deviceThumb ui|BudArt">
     <Setter Property="Fill" Value="{DynamicResource Samaat.Muted}" />
+    <Setter Property="Face" Value="{DynamicResource Samaat.Text}" />
+    <Setter Property="Tip" Value="{DynamicResource Samaat.Faint}" />
+    <Setter Property="Edge" Value="{x:Null}" />
+  </Style>
+  <Style Selector="Button.deviceRow.current Border.deviceThumb ui|BudArt">
+    <Setter Property="Fill" Value="{DynamicResource Samaat.Accent}" />
+    <Setter Property="Face" Value="{DynamicResource Samaat.Accent}" />
+    <Setter Property="Tip" Value="{DynamicResource Samaat.Accent}" />
+    <Setter Property="Detail" Value="{DynamicResource Samaat.OnAccent}" />
   </Style>
   <Style Selector="PathIcon.thumbGlyph">
     <Setter Property="Foreground" Value="{DynamicResource Samaat.Muted}" />
-  </Style>
-  <Style Selector="Button.deviceRow.current Path.thumbGlyph">
-    <Setter Property="Fill" Value="{DynamicResource Samaat.Accent}" />
   </Style>
   <Style Selector="Button.deviceRow.current PathIcon.thumbGlyph">
     <Setter Property="Foreground" Value="{DynamicResource Samaat.Accent}" />
@@ -108,7 +116,8 @@
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
   </Style>
   <Style Selector="Border.sidebar.compact Button.deviceRow">
-    <Setter Property="Padding" Value="4,6" />
+    <!-- 3 px: the 36 px thumbnail needs all of the 44 px row less its border, or its edge is cut off -->
+    <Setter Property="Padding" Value="3,6" />
   </Style>
   <Style Selector="Button.nav /template/ ContentPresenter#PART_ContentPresenter, Button.deviceRow /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="Transparent" />
@@ -205,21 +214,33 @@
 
   <!-- Focus: one centred column; More pages get a wider one -->
   <Style Selector="StackPanel.focusColumn">
-    <Setter Property="MaxWidth" Value="640" />
+    <Setter Property="MaxWidth" Value="720" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
   </Style>
   <Style Selector="StackPanel.focusColumn.wide">
     <Setter Property="MaxWidth" Value="960" />
   </Style>
-  <Style Selector="Viewbox.focusStage">
-    <Setter Property="MaxHeight" Value="320" />
-  </Style>
   <Style Selector="Button.focusMore">
     <Setter Property="Margin" Value="4" />
   </Style>
 
-  <!-- Glance cards -->
-  <Style Selector="StackPanel.glanceFigure.unreported TextBlock.number">
-    <Setter Property="Foreground" Value="{DynamicResource Samaat.Muted}" />
+  <!-- Settings: the groups beside the settings, or above them in a narrow window -->
+  <Style Selector="WrapPanel.groupList">
+    <Setter Property="DockPanel.Dock" Value="Left" />
+    <Setter Property="Width" Value="184" />
+    <Setter Property="Margin" Value="0,0,24,0" />
+  </Style>
+  <Style Selector="WrapPanel.groupList Button.group">
+    <Setter Property="Width" Value="184" />
+    <Setter Property="Margin" Value="0,0,0,4" />
+  </Style>
+  <Style Selector="DockPanel.settingsGroups.narrow WrapPanel.groupList">
+    <Setter Property="DockPanel.Dock" Value="Top" />
+    <Setter Property="Width" Value="NaN" />
+    <Setter Property="Margin" Value="0,0,0,12" />
+  </Style>
+  <Style Selector="DockPanel.settingsGroups.narrow Button.group">
+    <Setter Property="Width" Value="NaN" />
+    <Setter Property="Margin" Value="0,0,4,4" />
   </Style>
 </Styles>

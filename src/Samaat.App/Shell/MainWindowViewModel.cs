@@ -1,3 +1,4 @@
+using Samaat.Core.Diagnostics;
 using Samaat.App.Features.Overview;
 using Samaat.App.Features.Phone;
 using Samaat.App.Features.Settings;
@@ -59,6 +60,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     private readonly DispatcherTimer _ageTimer;
 
     private readonly DeviceProfileDb _profiles;
+    private readonly BatteryHistory _history;
     private readonly INotifier _notifier;
 
     /// <param name="settings">Defaults to %APPDATA%/Samaat/settings.json; tests pass a temp-directory store.</param>
@@ -80,6 +82,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         _notifier = notifier ?? options.CreateNotifier();
         settings ??= new SettingsStore(SettingsStore.DefaultPath);
         _profiles = profiles ?? DeviceProfileDb.Load(Path.Combine(AppContext.BaseDirectory, "devices"));
+        _history = new BatteryHistory(Path.Combine(Path.GetDirectoryName(settings.Path) ?? ".", "battery-history.json"), _time);
         Settings = new SettingsViewModel(
             settings, _alerts, startup ?? options.CreateStartupRegistration(),
             motion ?? options.CreateMotionPreference());
@@ -303,6 +306,26 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     [RelayCommand]
     private void Navigate(AppSection section) => Section = section;
 
+    private void OpenPhoneSettings()
+    {
+        Settings.Group = SettingsGroup.Phone;
+        Section = AppSection.Settings;
+    }
+
+    /// <summary>The empty page's way out: earbuds are paired in Windows, not in Samaat.</summary>
+    [RelayCommand]
+    private void OpenBluetoothSettings()
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:bluetooth") { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            ShowMessage("Couldn't open Windows Bluetooth settings.");
+        }
+    }
+
     [RelayCommand]
     private void SelectDevice(DeviceViewModel device)
     {
@@ -336,9 +359,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         var added = new List<DeviceViewModel>();
         foreach (var device in current.Where(d => Devices.All(vm => vm.Device != d)))
         {
-            var vm = new DeviceViewModel(device, _alerts, _time, OnAlert, _profiles.Match(device.Identity), _profiles.Profiles, Settings, ShowMessage);
+            var vm = new DeviceViewModel(device, _alerts, _time, OnAlert, _profiles.Match(device.Identity), _profiles.Profiles, Settings, ShowMessage, _history);
             vm.Share = AudioShare;
-            vm.PhoneMove = PhoneLink?.CreateMove(device, () => Section = AppSection.Settings);
+            vm.PhoneMove = PhoneLink?.CreateMove(device, OpenPhoneSettings);
             vm.ShowPhoneComingSoon = !PhoneHandoff;
             vm.PropertyChanged += OnDevicePropertyChanged;
             Devices.Add(vm);
@@ -358,7 +381,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         UpdateCurrent();
         IsEmpty = Devices.Count == 0;
         StatusText = IsEmpty
-            ? "No paired Bluetooth audio devices found. Pair your earbuds in system settings, then refresh."
+            ? "No paired Bluetooth audio devices found."
             : $"{Devices.Count} device{(Devices.Count == 1 ? "" : "s")}";
     }
 
@@ -384,7 +407,30 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     }
 
     /// <summary>A short message from anywhere in the app (a failed connect, say), shown on the toast list.</summary>
-    public void ShowMessage(string text) => PushToast(text);
+    public void ShowMessage(string text)
+    {
+        PushToast(text);
+        // Nobody sees the toast while the window is hidden in the tray.
+        if (IsWindowHidden?.Invoke() == true && Settings.SystemNotifications)
+        {
+            _notifier.Show("Samaat", text);
+        }
+    }
+
+    /// <summary>Set by the app: true while the window is hidden, so messages go to a system notification too.</summary>
+    public Func<bool>? IsWindowHidden { get; set; }
+
+    /// <summary>Called when the window hides to the tray; explains it once.</summary>
+    public void OnHiddenToTray()
+    {
+        if (Settings.TrayHintShown || !Settings.SystemNotifications)
+        {
+            return;
+        }
+
+        _notifier.Show("Samaat is still running", "It's in the notification area. Open it from the icon there, or turn off 'Keep running in the tray' in Settings.");
+        Settings.MarkTrayHintShown();
+    }
 
     private void PushToast(string text)
     {
@@ -403,10 +449,44 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         }
     }
 
+    private int _uiDisposed, _servicesDisposed;
+
     public async ValueTask DisposeAsync()
     {
-        await AudioShare.DisposeAsync();
+        DisposeUiParts();
+        await DisposeServicesAsync();
+    }
+
+    /// <summary>
+    /// Exit path: the dispatcher is blocked here, so the async disposals run on the pool and are waited for at most
+    /// <paramref name="timeout"/>. Never throws; a second call does nothing.
+    /// </summary>
+    public void Shutdown(TimeSpan timeout)
+    {
+        DisposeUiParts();
+        try
+        {
+            if (!Task.Run(() => DisposeServicesAsync().AsTask()).Wait(timeout))
+            {
+                SamaatLog.Warn("App", $"Shutdown didn't finish within {timeout.TotalSeconds:0.#}s; exiting anyway");
+            }
+        }
+        catch (Exception e)
+        {
+            SamaatLog.Warn("App", "Shutdown failed", e);
+        }
+    }
+
+    // The UI-affine part: timers and the per-device view models.
+    private void DisposeUiParts()
+    {
+        if (Interlocked.Exchange(ref _uiDisposed, 1) == 1)
+        {
+            return;
+        }
+
         _ageTimer.Stop();
+        _history.Save();
         MarkConnectedNow(Devices);
         foreach (var timer in _toastTimers)
         {
@@ -418,12 +498,23 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         {
             device.Dispose();
         }
+    }
 
-        if (PhoneLink is not null)
+    // The async part; it must not need the UI thread, because Shutdown runs it while the dispatcher is blocked.
+    private async ValueTask DisposeServicesAsync()
+    {
+        if (Interlocked.Exchange(ref _servicesDisposed, 1) == 1)
         {
-            await PhoneLink.DisposeAsync();
+            return;
         }
 
-        await _registry.DisposeAsync();
+        // Each on its own: one failing must not leave the others (Bluetooth, the phone listener) open.
+        await SamaatLog.Guard("App", "Stopping audio sharing", async () => await AudioShare.DisposeAsync());
+        if (PhoneLink is { } phoneLink)
+        {
+            await SamaatLog.Guard("App", "Closing the phone link", async () => await phoneLink.DisposeAsync());
+        }
+
+        await SamaatLog.Guard("App", "Releasing devices", async () => await _registry.DisposeAsync());
     }
 }

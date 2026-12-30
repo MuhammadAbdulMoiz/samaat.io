@@ -1,6 +1,6 @@
 # Samaat privacy policy
 
-_Last updated: 5 November 2026_
+_Last updated: 30 December 2026_
 
 Samaat is a Windows app that shows battery, noise control and other settings for your wireless earbuds and headphones.
 
@@ -12,6 +12,7 @@ Nothing. Samaat has no accounts, ads, analytics or telemetry, and it does not se
 
 - **Bluetooth**: Samaat talks to your earbuds over Bluetooth to read their battery and change their settings. That information is only shown in the app.
 - **Settings**: your preferences (theme, notifications, start with Windows and so on) are saved in a file on your computer and never leave it.
+- **Battery history**: the battery levels of the last 24 hours are saved in a file next to your settings, so Samaat can draw them and guess the time left. Older levels are deleted, and the file never leaves your computer.
 - **Diagnostics log**: Samaat writes errors it handles (for example a device that didn't answer) to a small log file next to your settings, capped at about half a megabyte. It may contain device names and Bluetooth addresses. It never leaves your computer unless you choose Diagnostics → Copy report and paste the report somewhere yourself.
 
 ## Local network (phone handoff)

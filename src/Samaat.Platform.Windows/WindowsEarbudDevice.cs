@@ -23,6 +23,9 @@ internal sealed class WindowsEarbudDevice : IEarbudDevice, IAsyncDisposable
 
     public DeviceIdentity Identity { get; }
 
+    /// <summary>The driver's session died with the connection; the next discovery rebuilds this device. Lives on the device so it can never mark its replacement.</summary>
+    internal volatile bool SessionStale;
+
     public ConnectionState Connection => _bluetooth.ConnectionStatus == BluetoothConnectionStatus.Connected
         ? ConnectionState.Connected
         : ConnectionState.Disconnected;
@@ -47,7 +50,19 @@ internal sealed class WindowsEarbudDevice : IEarbudDevice, IAsyncDisposable
         _bluetooth.ConnectionStatusChanged -= OnConnectionStatusChanged;
         foreach (var feature in Features)
         {
-            switch (feature)
+            await DisposeQuietlyAsync(feature);
+        }
+
+        _gatt?.Dispose();
+        _bluetooth.Dispose();
+    }
+
+    /// <summary>Disposes whichever dispose interface the resource has; a failure is logged, never thrown.</summary>
+    internal static async ValueTask DisposeQuietlyAsync(object? resource)
+    {
+        try
+        {
+            switch (resource)
             {
                 case IAsyncDisposable asyncDisposable:
                     await asyncDisposable.DisposeAsync();
@@ -57,8 +72,9 @@ internal sealed class WindowsEarbudDevice : IEarbudDevice, IAsyncDisposable
                     break;
             }
         }
-
-        _gatt?.Dispose();
-        _bluetooth.Dispose();
+        catch (Exception ex)
+        {
+            SamaatLog.Warn("Windows Bluetooth", $"Couldn't release {resource?.GetType().Name}", ex);
+        }
     }
 }

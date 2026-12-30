@@ -1,0 +1,243 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:Samaat.UI.Controls"
+        xmlns:c="using:Samaat.App.Shared.Controls"
+        xmlns:parts="using:Samaat.App.Shared.Parts">
+  <!-- The device hero, the noise control tiles and the battery-over-time card: the three big things on Overview -->
+
+  <Style Selector="Border.hero">
+    <Setter Property="Background" Value="{DynamicResource Samaat.HeroBg}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Samaat.PanelEdge}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Samaat.Radius.Panel}" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="ui|SoundWaves.heroRings">
+    <Setter Property="Stroke" Value="{DynamicResource Samaat.Wave}" />
+    <Setter Property="RingOpacity" Value="0.5" />
+    <Setter Property="RingThickness" Value="1.5" />
+    <!-- They fade out before they reach the numbers under the pieces -->
+    <Setter Property="OpacityMask">
+      <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0" Color="White" />
+        <GradientStop Offset="0.42" Color="White" />
+        <GradientStop Offset="0.62" Color="Transparent" />
+      </LinearGradientBrush>
+    </Setter>
+  </Style>
+  <!-- Centred on what they come from: the one ring in the middle, or the row of pieces above its numbers -->
+  <Style Selector="ui|SoundWaves.heroRings">
+    <Setter Property="Origin" Value="50%,50%" />
+  </Style>
+  <Style Selector="ui|SoundWaves.heroRings.pieces">
+    <Setter Property="Origin" Value="50%,38%" />
+  </Style>
+  <!-- Not connected here: the levels are the last ones seen, so nothing is lit -->
+  <Style Selector="Border.hero.away ui|BatteryRing, Border.away ui|BatteryRing">
+    <Setter Property="ValueBrush" Value="{DynamicResource Samaat.Faint}" />
+  </Style>
+  <Style Selector="Border.heroNumbers">
+    <Setter Property="Background" Value="{DynamicResource Samaat.HeroBase}" />
+    <Setter Property="CornerRadius" Value="{StaticResource Samaat.Radius.Tile}" />
+    <Setter Property="Padding" Value="12" />
+  </Style>
+
+  <!-- A piece inside its battery ring -->
+  <Style Selector="Panel.ringed">
+    <Setter Property="Width" Value="140" />
+    <Setter Property="Height" Value="140" />
+  </Style>
+  <Style Selector="Panel.ringed.big">
+    <Setter Property="Width" Value="196" />
+    <Setter Property="Height" Value="196" />
+  </Style>
+  <Style Selector="Ellipse.ringBack">
+    <Setter Property="Fill" Value="{DynamicResource Samaat.HeroBase}" />
+  </Style>
+  <Style Selector="Panel.ringed ui|BudArt">
+    <Setter Property="Height" Value="88" />
+  </Style>
+  <Style Selector="Panel.ringed ui|BudArt.case">
+    <Setter Property="Height" Value="66" />
+  </Style>
+  <Style Selector="Image.heroPhoto">
+    <Setter Property="Width" Value="92" />
+    <Setter Property="Height" Value="92" />
+  </Style>
+  <Style Selector="StackPanel.heroPiece.missing Panel.ringed ui|BudArt, StackPanel.heroPiece.missing Image.heroPhoto">
+    <Setter Property="Opacity" Value="0.4" />
+  </Style>
+  <Style Selector="StackPanel.heroPiece.missing TextBlock.figure">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Muted}" />
+  </Style>
+  <Style Selector="TextBlock.figure.low">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Warn}" />
+  </Style>
+  <Style Selector="TextBlock.figure.critical">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Critical}" />
+  </Style>
+  <!-- A level on its own (a headset) has the room to be read from across the desk -->
+  <Style Selector="StackPanel.heroFigure:nth-last-child(1):nth-child(1) TextBlock.figure">
+    <Setter Property="FontSize" Value="{StaticResource Samaat.FontSize.FigureLarge}" />
+  </Style>
+
+  <!-- Smaller rings, on the Glance cards -->
+  <Style Selector="Panel.ringed.small">
+    <Setter Property="Width" Value="84" />
+    <Setter Property="Height" Value="84" />
+  </Style>
+  <Style Selector="Panel.ringed.small ui|BudArt">
+    <Setter Property="Height" Value="50" />
+  </Style>
+  <Style Selector="Panel.ringed.small ui|BudArt.case">
+    <Setter Property="Height" Value="38" />
+  </Style>
+  <Style Selector="Panel.ringed.small Image.heroPhoto">
+    <Setter Property="Width" Value="54" />
+    <Setter Property="Height" Value="54" />
+  </Style>
+
+  <!-- Noise control tiles: a picture of how far the outside gets in, then the name -->
+  <Style Selector="Button.noiseTile">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Top" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="{StaticResource Samaat.Radius.Tile}" />
+    <Setter Property="ClipToBounds" Value="True" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16">
+          <TransformOperationsTransition.Easing><SplineEasing X1="0.23" Y1="1" X2="0.32" Y2="1" /></TransformOperationsTransition.Easing>
+        </TransformOperationsTransition>
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.noiseTile:pressed">
+    <Setter Property="RenderTransform" Value="scale(0.97)" />
+  </Style>
+  <Style Selector="Button.noiseTile /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Samaat.Surface2}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Samaat.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Button.noiseTile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Samaat.Key}" />
+  </Style>
+  <Style Selector="Button.noiseTile.selected /template/ ContentPresenter#PART_ContentPresenter, Button.noiseTile.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Samaat.AccentSoft}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Samaat.Accent}" />
+  </Style>
+  <Style Selector="Button.noiseTile:disabled">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+  <Style Selector="Border.noiseScene">
+    <Setter Property="Height" Value="84" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="ui|SoundWaves.modeRings">
+    <Setter Property="Stroke" Value="{DynamicResource Samaat.Muted}" />
+    <Setter Property="RingOpacity" Value="0.75" />
+    <Setter Property="RingThickness" Value="1.5" />
+  </Style>
+  <Style Selector="Button.noiseTile.selected ui|SoundWaves.modeRings">
+    <Setter Property="Stroke" Value="{DynamicResource Samaat.Accent}" />
+    <Setter Property="RingOpacity" Value="1" />
+  </Style>
+  <Style Selector="Button.noiseTile.selected TextBlock.meta">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Text}" />
+  </Style>
+
+  <Style Selector="TextBlock.trendHeadline">
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontSize" Value="{StaticResource Samaat.FontSize.FigureMedium}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontFeatures" Value="+tnum" />
+  </Style>
+
+  <!-- Equalizer presets: the curve the earbuds reported, over its name -->
+  <Style Selector="Button.eqTile">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="MinHeight" Value="{StaticResource Samaat.Size.OptionRow}" />
+    <Setter Property="Padding" Value="12,10" />
+  </Style>
+  <Style Selector="Button.eqTile /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Samaat.Surface2}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Samaat.Border}" />
+  </Style>
+  <Style Selector="Button.eqTile.selected /template/ ContentPresenter#PART_ContentPresenter, Button.eqTile.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Samaat.AccentSoft}" />
+  </Style>
+
+  <!-- Empty pages: the picture over the words, then numbered steps -->
+  <Style Selector="Border.stepNumber">
+    <Setter Property="Width" Value="28" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="Background" Value="{DynamicResource Samaat.AccentSoft}" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+  </Style>
+  <Style Selector="Border.stepNumber TextBlock">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Accent}" />
+  </Style>
+
+  <!-- Ways out of the app look like the other quiet buttons, not like underlined text -->
+  <Style Selector="HyperlinkButton.quiet">
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="MinHeight" Value="{StaticResource Samaat.Size.Control}" />
+    <Setter Property="CornerRadius" Value="{StaticResource Samaat.Radius.Control}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="HyperlinkButton.quiet /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Samaat.Surface2}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Samaat.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="HyperlinkButton.quiet:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Samaat.Key}" />
+  </Style>
+
+  <Style Selector="StackPanel.glanceTrend">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector=":is(UserControl).roomy StackPanel.glanceTrend">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+
+  <!-- Glance cards: noise control as icons; the words under them say which one is on -->
+  <Style Selector="c|SplitPanel.soundAndBattery">
+    <Setter Property="MinPrimaryWidth" Value="480" />
+  </Style>
+  <Style Selector="c|SplitPanel.soundAndBattery > parts|BatteryToday">
+    <Setter Property="MinWidth" Value="292" />
+  </Style>
+  <Style Selector="c|SplitPanel.soundAndBattery.quiet">
+    <Setter Property="MinPrimaryWidth" Value="280" />
+  </Style>
+  <Style Selector="c|SplitPanel.soundAndBattery.quiet > parts|BatteryToday">
+    <Setter Property="MinWidth" Value="440" />
+  </Style>
+  <Style Selector="Button.tab.quick">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Padding" Value="0,8" />
+    <Setter Property="CornerRadius" Value="{StaticResource Samaat.Radius.Control}" />
+  </Style>
+  <Style Selector="Button.tab.quick PathIcon">
+    <Setter Property="Width" Value="18" />
+    <Setter Property="Height" Value="18" />
+  </Style>
+  <Style Selector="Button.tab.quick.selected /template/ ContentPresenter#PART_ContentPresenter, Button.tab.quick.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Samaat.AccentSoft}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Samaat.Accent}" />
+    <Setter Property="BoxShadow" Value="none" />
+  </Style>
+</Styles>

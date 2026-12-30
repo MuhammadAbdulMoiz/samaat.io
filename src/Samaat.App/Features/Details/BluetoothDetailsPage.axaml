@@ -20,7 +20,7 @@
     </DataTemplate>
   </UserControl.Resources>
 
-  <StackPanel Spacing="16" DataContext="{Binding Details}" x:DataType="vm:BluetoothDetailsViewModel">
+  <StackPanel Classes="stagger" Spacing="16" DataContext="{Binding Details}" x:DataType="vm:BluetoothDetailsViewModel">
 
     <Border Classes="panel">
       <StackPanel Spacing="12">

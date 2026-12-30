@@ -2,8 +2,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:shell="using:Samaat.App.Shell"
              xmlns:overview="using:Samaat.App.Features.Overview"
-             xmlns:sound="using:Samaat.App.Features.Sound"
-             xmlns:shared="using:Samaat.App.Shared"
              xmlns:parts="using:Samaat.App.Shared.Parts"
              x:Class="Samaat.App.Shell.Views.FocusView"
              x:DataType="shell:MainWindowViewModel"
@@ -23,77 +21,29 @@
           </StackPanel>
         </StackPanel>
 
-        <!-- The same stage as Studio's rail, scaled up; it shrinks with the window -->
-        <Viewbox Classes="focusStage" Stretch="Uniform" StretchDirection="Both" HorizontalAlignment="Center">
-          <parts:DeviceStage Width="300" />
-        </Viewbox>
+        <parts:DeviceHero />
 
-        <Border Classes="alert" Classes.critical="{Binding AlertIsCritical}" IsVisible="{Binding HasAlert}" HorizontalAlignment="Center">
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <PathIcon Data="{StaticResource Icon.Warning}" Width="14" Height="14" />
-            <TextBlock Text="{Binding AlertText}" />
-          </StackPanel>
-        </Border>
-
-        <parts:BatteryFigures Classes="focusFigures" />
-
-        <!-- Quick controls: noise mode, connect or disconnect, refresh -->
+        <!-- Quick controls: noise mode, connect or disconnect -->
         <Border Classes="panel">
           <StackPanel Spacing="12">
             <Grid ColumnDefinitions="*,Auto">
-              <StackPanel Spacing="2" VerticalAlignment="Center">
-                <TextBlock Classes="panelTitle" Text="Quick controls" />
-                <TextBlock Classes="meta" Text="{Binding LastUpdatedText, StringFormat='Battery updated {0}'}" IsVisible="{Binding HasLastUpdate}" />
-              </StackPanel>
-              <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
-                <Button Classes="primary" Content="Connect" Command="{Binding ConnectCommand}" IsVisible="{Binding ShowConnect}" Margin="8,0,0,0"
+              <TextBlock Classes="panelTitle" Text="Noise control" VerticalAlignment="Center" />
+              <Panel Grid.Column="1" VerticalAlignment="Center">
+                <Button Classes="primary" Content="Connect" Command="{Binding ConnectCommand}" IsVisible="{Binding ShowConnect}"
                         AutomationProperties.Name="{Binding LinkAccessibleName}" ToolTip.Tip="{Binding LinkDisabledReason}" />
-                <Button Classes="subtle" Command="{Binding DisconnectCommand}" IsVisible="{Binding ShowDisconnect}" Margin="8,0,0,0"
+                <Button Classes="subtle" Command="{Binding DisconnectCommand}" IsVisible="{Binding ShowDisconnect}"
                         AutomationProperties.Name="{Binding LinkAccessibleName}" ToolTip.Tip="{Binding LinkDisabledReason}">
                   <StackPanel Orientation="Horizontal" Spacing="8">
                     <PathIcon Data="{StaticResource Icon.Disconnect}" Width="14" Height="14" />
                     <TextBlock Text="Disconnect" />
                   </StackPanel>
                 </Button>
-                <Button Classes="icon" Command="{Binding RefreshCommand}" Margin="8,0,0,0"
-                        ToolTip.Tip="Ask the device for fresh battery levels" AutomationProperties.Name="Refresh battery">
-                  <PathIcon Data="{StaticResource Icon.Refresh}" />
-                </Button>
-              </WrapPanel>
+              </Panel>
             </Grid>
-
-            <StackPanel Spacing="8" DataContext="{Binding NoiseControl}" x:DataType="sound:NoiseControlViewModel">
-              <Border Classes="tabWell" IsVisible="{Binding IsSelector}" IsEnabled="{Binding CanControl}" HorizontalAlignment="Left">
-                <ItemsControl ItemsSource="{Binding Modes}" AutomationProperties.Name="Noise control">
-                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="sound:NoiseModeOptionViewModel">
-                      <Button Classes="tab" Classes.selected="{Binding IsSelected}" Command="{Binding SelectCommand}"
-                              AutomationProperties.Name="{Binding Label}" ToolTip.Tip="{Binding Description}">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                          <PathIcon Data="{Binding IconKey, Converter={x:Static shared:Converters.IconByKey}}" />
-                          <TextBlock Text="{Binding Label}" />
-                        </StackPanel>
-                      </Button>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </Border>
-              <Grid ColumnDefinitions="*,Auto" MinHeight="40" IsVisible="{Binding IsToggle}">
-                <TextBlock Text="Noise cancelling" VerticalAlignment="Center" />
-                <ToggleSwitch Grid.Column="1" Classes="share" IsChecked="{Binding IsAncOn}" IsEnabled="{Binding CanControl}" AutomationProperties.Name="Noise cancelling" />
-              </Grid>
-              <TextBlock Classes="meta" Text="Noise control isn't available for these earbuds yet" IsVisible="{Binding IsUnavailable}" TextWrapping="Wrap" />
-              <TextBlock Classes="meta" Text="{Binding StatusText}" IsVisible="{Binding !IsUnavailable}" TextWrapping="Wrap" />
-              <Border Classes="alert critical" IsVisible="{Binding HasError}" HorizontalAlignment="Left">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <PathIcon Data="{StaticResource Icon.Warning}" Width="14" Height="14" />
-                  <TextBlock Text="{Binding ErrorText}" TextWrapping="Wrap" />
-                </StackPanel>
-              </Border>
-            </StackPanel>
+            <parts:NoiseModes DataContext="{Binding NoiseControl}" />
           </StackPanel>
         </Border>
+        <parts:BatteryToday />
       </StackPanel>
 
       <!-- More: the other pages, opened inside Focus -->

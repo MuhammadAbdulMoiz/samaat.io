@@ -9,6 +9,16 @@ using Samaat.Core.Diagnostics;
 
 namespace Samaat.App.Features.Settings;
 
+/// <summary>The groups at the side of Settings; one shows at a time.</summary>
+public enum SettingsGroup
+{
+    Look,
+    Battery,
+    Background,
+    Phone,
+    About,
+}
+
 /// <summary>The Settings page: every change is normalized, saved and applied straight away.</summary>
 public sealed partial class SettingsViewModel : ObservableObject
 {
@@ -22,6 +32,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     private Dictionary<string, string> _artworkChoices = new();
     private Dictionary<string, DateTimeOffset> _lastConnected = new();
     private int _version = AppSettings.CurrentVersion;
+    private bool _trayHintShown;
 
     public SettingsViewModel(SettingsStore store, LowBatteryDetector detector, IStartupRegistration startup, IMotionPreference? motion = null)
     {
@@ -37,6 +48,24 @@ public sealed partial class SettingsViewModel : ObservableObject
         ErrorText = store.LastError;
         Apply();
     }
+
+    /// <summary>The group on screen. It isn't saved: Settings opens on Look, or where a link leads.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsLook), nameof(IsBattery), nameof(IsBackground), nameof(IsPhone), nameof(IsAbout))]
+    public partial SettingsGroup Group { get; set; }
+
+    public bool IsLook => Group == SettingsGroup.Look;
+
+    public bool IsBattery => Group == SettingsGroup.Battery;
+
+    public bool IsBackground => Group == SettingsGroup.Background;
+
+    public bool IsPhone => Group == SettingsGroup.Phone;
+
+    public bool IsAbout => Group == SettingsGroup.About;
+
+    [RelayCommand]
+    private void ShowGroup(SettingsGroup group) => Group = group;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsSystemTheme), nameof(IsLightTheme), nameof(IsDarkTheme))]
@@ -156,6 +185,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         SystemNotifications = SystemNotifications,
         CloseToTray = CloseToTray,
         StartWithWindows = StartWithWindows,
+        TrayHintShown = _trayHintShown,
         ShareDelays = new Dictionary<string, int>(_shareDelays),
         ArtworkChoices = new Dictionary<string, string>(_artworkChoices),
     }.Normalize().Upgraded();
@@ -220,6 +250,16 @@ public sealed partial class SettingsViewModel : ObservableObject
             return;
         }
 
+        Changed();
+    }
+
+    /// <summary>Whether the first-time tray hint has been shown.</summary>
+    public bool TrayHintShown => _trayHintShown;
+
+    /// <summary>Remembers that the tray hint was shown, so it never appears again.</summary>
+    public void MarkTrayHintShown()
+    {
+        _trayHintShown = true;
         Changed();
     }
 
@@ -299,6 +339,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             _artworkChoices = new Dictionary<string, string>(settings.ArtworkChoices);
             _lastConnected = new Dictionary<string, DateTimeOffset>(settings.LastConnected);
             _version = settings.Version;
+            _trayHintShown = settings.TrayHintShown;
             Dashboard = settings.Dashboard;
             DeviceFilter = settings.DeviceFilter;
         }

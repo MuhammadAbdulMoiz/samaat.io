@@ -45,6 +45,8 @@ Each attempt is recorded (`AndroidPhoneAudio.LastAttempt`), so the hardware chec
 - The computer listens on TCP 47821 only while a phone is paired or pairing is open. Windows asks once to let Samaat through the firewall.
 - The UDP beacon (port 47820), which carries the computer's name in the clear, goes out **only while pairing is open**. A paired phone dials the address and port it stored when it paired or last connected. If the computer's address changes, opening "Pair a phone" on the computer for a moment lets the phone find it again without pairing again.
 - At most 4 connections may be in their handshake at once (`PhoneLinkHostOptions.MaxPendingHandshakes`); more are closed straight away.
+- Everything the other device sends is checked where it is read (`PeerText`, `MessageCodec`): names and messages lose control and direction characters and are capped (64 and 300 characters), and a device list holds at most 200.
+- A pairing nobody answers ends by itself and frees the slot. Forgetting a phone asks first.
 - A pairing whose handshake was still running when pairing closed is dropped, with no prompt on the computer.
 
 Full protocol: [docs/plans/2026-11-04-phone-handoff.md](../plans/2026-11-04-phone-handoff.md).
@@ -64,9 +66,9 @@ Full protocol: [docs/plans/2026-11-04-phone-handoff.md](../plans/2026-11-04-phon
 
 ## Tests
 
-- `Samaat.Handoff.Tests` (99): crypto (tamper, replay, reorder, wrong key), framing, every message type, pairing (codes match, decline, commitment mismatch), sessions, every coordinator path including timeouts, the phone agent, and loopback end-to-end (pair, move both ways, rollback, forget, the computer restarting).
+- `Samaat.Handoff.Tests` (183): crypto (tamper, replay, reorder, wrong key), framing, every message type, pairing (codes match, decline, commitment mismatch), sessions, every coordinator path including timeouts, the phone agent, and loopback end-to-end (pair, move both ways, rollback, forget, the computer restarting).
 - `Samaat.App.Tests`: the Links card states, and the desktop paired with a real phone client over loopback, moving both ways, plus screenshots.
-- `Samaat.Mobile.Tests` (18, in samaat-mobile): the phone UI against a real computer host, accessibility checks (44 px targets, names, colour pairs, low battery in words), plus phone-sized screenshots.
+- `Samaat.Mobile.Tests` (in samaat-mobile): the phone UI against a real computer host, accessibility checks (44 px targets, names, colour pairs, low battery in words), plus phone-sized screenshots.
 - Android: compiled and packaged by samaat-mobile's CI (`android` job). Hardware: the checklist in the plan.
 
 ## Trying it and building the Android app

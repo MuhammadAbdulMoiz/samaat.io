@@ -17,6 +17,8 @@ public sealed partial class PhoneMoveViewModel : ObservableObject, IDisposable
     private readonly Action<Action> _post;
     private readonly Action<string>? _onMessage;
     private readonly string? _address;
+    private readonly HandoffTrack _track = new();
+    private string? _movingWith;
 
     internal PhoneMoveViewModel(IEarbudDevice device, PhoneLinkViewModel link, Action<Action> post, Action<string>? onMessage, Action? openSettings)
     {
@@ -66,6 +68,26 @@ public sealed partial class PhoneMoveViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial bool IsBusy { get; set; }
 
+    /// <summary>The picture of where the earbuds are shows for one phone: the one a move is with, or the only one online.</summary>
+    [ObservableProperty]
+    public partial bool ShowTrack { get; set; }
+
+    /// <summary>0 is this computer, 1 the phone.</summary>
+    [ObservableProperty]
+    public partial double TrackPosition { get; set; }
+
+    [ObservableProperty]
+    public partial string TrackPhoneName { get; set; } = "";
+
+    [ObservableProperty]
+    public partial bool IsOnComputer { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsOnPhone { get; set; }
+
+    [ObservableProperty]
+    public partial string TrackText { get; set; } = "";
+
     public Task PendingMove { get; private set; } = Task.CompletedTask;
 
     private Task MoveAsync(string phoneId, HandoffDirection direction)
@@ -82,8 +104,17 @@ public sealed partial class PhoneMoveViewModel : ObservableObject, IDisposable
     {
         IsBusy = true;
         ResultText = null;
+        _movingWith = phoneId;
         Refresh();
-        var progress = new Progress<HandoffProgress>(p => _post(() => ProgressText = p.Stage == HandoffStage.Done ? null : p.Text));
+        var progress = new Progress<HandoffProgress>(p => _post(() =>
+        {
+            // The result line below is the last word: a late report must not bring the progress line back.
+            if (IsBusy)
+            {
+                ProgressText = p.Stage == HandoffStage.Done ? null : p.Text;
+                Follow(direction, p);
+            }
+        }));
         HandoffResult result;
         try
         {
@@ -95,8 +126,9 @@ public sealed partial class PhoneMoveViewModel : ObservableObject, IDisposable
         }
 
         ProgressText = null;
-        ResultText = result.Message;
+        Follow(direction, new HandoffProgress(HandoffStage.Done, result.Message, result.Outcome));
         ResultIsError = !result.Succeeded;
+        ResultText = result.Message;
         if (!result.Succeeded)
         {
             _onMessage?.Invoke(result.Message);
@@ -113,16 +145,27 @@ public sealed partial class PhoneMoveViewModel : ObservableObject, IDisposable
             return;
         }
 
+        _movingWith = activity.PhoneId;
         if (activity.Progress.Stage == HandoffStage.Done)
         {
             ProgressText = null;
+            ResultIsError = activity.Progress.Failed;
             ResultText = activity.Progress.Text;
-            ResultIsError = false;
         }
         else
         {
+            ResultText = null;
             ProgressText = activity.Progress.Text;
         }
+
+        Follow(activity.Direction, activity.Progress);
+        Refresh();
+    }
+
+    private void Follow(HandoffDirection direction, HandoffProgress progress)
+    {
+        _track.Follow(direction, progress);
+        TrackPosition = _track.Position;
     }
 
     private void OnPhonesChanged(object? sender, EventArgs e) => Refresh();
@@ -141,6 +184,32 @@ public sealed partial class PhoneMoveViewModel : ObservableObject, IDisposable
 
         OnPropertyChanged(nameof(HasPhones));
         OnPropertyChanged(nameof(ShowSetup));
+        RefreshTrack(here);
+    }
+
+    private void RefreshTrack(bool here)
+    {
+        var online = _link.Host.Phones.Where(p => p.Online).ToList();
+        var phone = online.FirstOrDefault(p => p.Id == _movingWith) ?? (online.Count == 1 ? online[0] : null);
+        if (phone is null || _address is null || phone.FindDevice(_address) is not { } onPhone)
+        {
+            ShowTrack = false;
+            return;
+        }
+
+        _track.Rest(here, onPhone.Connected);
+        TrackPosition = _track.Position;
+        TrackPhoneName = phone.Name;
+        IsOnComputer = here;
+        IsOnPhone = onPhone.Connected;
+        TrackText = (here, onPhone.Connected) switch
+        {
+            (true, true) => $"The earbuds are on this computer and {phone.Name}",
+            (true, false) => "The earbuds are on this computer",
+            (false, true) => $"The earbuds are on {phone.Name}",
+            _ => $"The earbuds are on neither this computer nor {phone.Name}",
+        };
+        ShowTrack = true;
     }
 
     public void Dispose()

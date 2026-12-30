@@ -125,6 +125,18 @@ public enum NoiseControlLayout
 /// <summary>Turns options into UI decisions (docs/PLAN.md, Module 2 table).</summary>
 public static class NoiseControlPresentation
 {
+    /// <summary>
+    /// How much of the outside world comes in, 0 to 1, for the rings drawn behind the earbuds: a picture of the mode,
+    /// not a measurement. Null (no noise control, or not connected) shows the full, neutral rings.
+    /// </summary>
+    public static double OutsideSound(NoiseMode? mode) => mode switch
+    {
+        NoiseMode.NoiseCancelling => 0.25,
+        NoiseMode.Adaptive => 0.45,
+        NoiseMode.Off => 0.65,
+        _ => 1,
+    };
+
     private static readonly NoiseMode[] CanonicalOrder =
         [NoiseMode.NoiseCancelling, NoiseMode.Adaptive, NoiseMode.Transparency, NoiseMode.Off];
 
@@ -147,6 +159,9 @@ public static class NoiseControlPresentation
 
     public static bool ShowsAmbientLevel(NoiseControlOptions options, NoiseMode mode) =>
         options.AmbientLevel is not null && mode == NoiseMode.Transparency;
+
+    /// <summary>The label where the row already says it is about noise, and there is room for one word.</summary>
+    public static string ShortLabel(NoiseMode mode) => mode == NoiseMode.NoiseCancelling ? "Cancelling" : Label(mode);
 
     public static string Label(NoiseMode mode) => mode switch
     {
