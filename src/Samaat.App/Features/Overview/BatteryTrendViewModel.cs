@@ -1,45 +1,68 @@
-using Avalonia;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Samaat.Core.Battery;
+using Samaat.UI.Controls;
 
 namespace Samaat.App.Features.Overview;
 
 /// <summary>The battery over the last day and a guess at the time left, both only from levels Samaat really saw.</summary>
 public sealed partial class BatteryTrendViewModel : ObservableObject
 {
-    /// <summary>The line covers at least this much time, so two readings a minute apart don't fill the whole width.</summary>
-    private static readonly TimeSpan ShortestSpan = TimeSpan.FromHours(1);
+    /// <summary>At least this many hours, so one reading isn't a bar as wide as the card.</summary>
+    private const int Fewest = 8;
 
-    /// <summary>Each watched stretch as points from 0 to 1, oldest first.</summary>
+    private const int Most = 24;
+
+    /// <summary>One bar for each hour on the clock since the first level of the last day; the last is the hour it is now.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasLine))]
-    public partial IReadOnlyList<IReadOnlyList<Point>> Runs { get; private set; } = [];
+    [NotifyPropertyChangedFor(nameof(HasLevels), nameof(ShowsCharging), nameof(ShowsAway))]
+    public partial IReadOnlyList<DayBar> Bars { get; private set; } = [];
 
-    public bool HasLine => Runs.Count > 0;
+    public bool HasLevels => Bars.Any(b => b.Level is not null);
+
+    /// <summary>The key under the title names only what the bars show.</summary>
+    public bool ShowsCharging => Bars.Any(b => b.Charging);
+
+    public bool ShowsAway => HasLevels && Bars.Any(b => b.Level is null);
+
+    /// <summary>"Last 24 hours", or fewer while there is less to show.</summary>
+    [ObservableProperty]
+    public partial string Title { get; private set; } = "Battery";
+
+    /// <summary>The clock times under the bars.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<DayMark> Marks { get; private set; } = [];
+
+    /// <summary>What the stage says under the level: the time left, or that it's charging. Null when there is nothing to add.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CardText))]
+    public partial string? StageText { get; private set; }
+
+    /// <summary>What the bars' own card says: nothing the stage already does.</summary>
+    public string CardText => StageText is null ? Headline : "";
 
     /// <summary>"About 3 h 20 min left", or what stands in the way of a guess.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CardText))]
     public partial string Headline { get; private set; } = "";
 
     [ObservableProperty]
     public partial string Note { get; private set; } = "";
 
-    /// <summary>The clock time at the left end of the line.</summary>
-    [ObservableProperty]
-    public partial string StartText { get; private set; } = "";
-
     /// <summary>What a screen reader says for the picture.</summary>
     [ObservableProperty]
     public partial string AccessibleText { get; private set; } = "No battery levels seen yet";
 
-    public void Update(IReadOnlyList<BatterySample> samples, DateTimeOffset now, TimeZoneInfo zone, bool isConnected, bool hasLevel)
+    public void Update(IReadOnlyList<BatterySample> samples, DateTimeOffset now, TimeZoneInfo zone, bool isConnected, bool hasLevel, int low = 20)
     {
-        ShowLine(samples, now, zone);
+        ShowBars(samples, now, zone, low);
+        var guess = isConnected && hasLevel ? BatteryHistory.TimeLeft(samples, now) : null;
+        StageText = guess is { } time ? TimeLeftText(time) : isConnected && hasLevel && samples.Count > 0 && samples[^1].IsCharging ? "Charging" : null;
         (Headline, Note) = samples.Count == 0 || !hasLevel
-            ? ("Nothing to draw yet", isConnected ? "The line starts with the first battery level" : "Connect the earbuds to start the line")
-            : !isConnected ? ("Not connected", "The line carries on when the earbuds connect")
+            ? ("Nothing to show yet", isConnected ? "The day fills in from the first battery level" : "Connect the earbuds to start the day")
+            : !isConnected ? ("Not connected", "The day fills in again when the earbuds connect")
             : samples[^1].IsCharging ? ("Charging", "The time left shows once they're off the charger")
-            : BatteryHistory.TimeLeft(samples, now) is { } left ? (TimeLeftText(left), "A guess, from how fast it has been falling")
+            : guess is { } left ? (TimeLeftText(left), "A guess, from how fast it has been falling")
             : ("Too early to say", $"Samaat needs to watch it fall for about {BatteryHistory.MinimumWatched.TotalMinutes:0} minutes first");
     }
 
@@ -58,33 +81,40 @@ public sealed partial class BatteryTrendViewModel : ObservableObject
             : $"About {minutes / 60} h {minutes % 60} min left";
     }
 
-    private void ShowLine(IReadOnlyList<BatterySample> samples, DateTimeOffset now, TimeZoneInfo zone)
+    private void ShowBars(IReadOnlyList<BatterySample> samples, DateTimeOffset now, TimeZoneInfo zone, int low)
     {
         if (samples.Count == 0)
         {
-            Runs = [];
-            StartText = "";
-            AccessibleText = "No battery levels seen yet";
+            (Bars, Marks, Title, AccessibleText) = ([], [], "Battery", "No battery levels seen yet");
             return;
         }
 
-        var start = now - samples[0].At < ShortestSpan ? now - ShortestSpan : samples[0].At;
-        var runs = new List<IReadOnlyList<Point>>();
-        List<Point> run = [];
-        for (var i = 0; i < samples.Count; i++)
+        // Whole hours on the clock, not on UTC: some places are half an hour off.
+        var local = TimeZoneInfo.ConvertTime(now, zone);
+        var thisHour = now - TimeSpan.FromTicks(local.TimeOfDay.Ticks % TimeSpan.TicksPerHour);
+        var hours = Math.Clamp((int)Math.Ceiling((thisHour - samples[0].At) / TimeSpan.FromHours(1)) + 1, Fewest, Most);
+        var first = thisHour - TimeSpan.FromHours(hours - 1);
+        var bars = new DayBar[hours];
+        foreach (var sample in samples)
         {
-            if (i > 0 && samples[i].At - samples[i - 1].At > BatteryHistory.Gap)
+            var hour = (int)Math.Floor((sample.At - first) / TimeSpan.FromHours(1));
+            if (hour >= 0 && hour < hours)
             {
-                runs.Add(run);
-                run = [];
+                bars[hour] = new DayBar(sample.Percent / 100.0, bars[hour].Charging || sample.IsCharging, sample.Percent <= low);
             }
-
-            run.Add(new Point((samples[i].At - start) / (now - start), samples[i].Percent / 100.0));
         }
 
-        runs.Add(run);
-        Runs = runs;
-        StartText = TimeZoneInfo.ConvertTime(start, zone).ToString("t");
-        AccessibleText = $"Battery since {StartText}: from {samples[0].Percent} to {samples[^1].Percent} percent";
+        Bars = bars;
+        Title = $"Last {hours} hours";
+        var every = hours > 18 ? 6 : hours > 9 ? 3 : 2;
+        Marks = [.. from hour in Enumerable.Range(0, hours)
+                    let at = TimeZoneInfo.ConvertTime(first + TimeSpan.FromHours(hour), zone)
+                    where at.Hour % every == 0
+                    select new DayMark(hour, HourText(at))];
+        AccessibleText = $"Battery over the last day: from {samples[0].Percent} to {samples[^1].Percent} percent";
     }
+
+    // "6 PM" where the clock has twelve hours, "18:00" where it has twenty-four.
+    private static string HourText(DateTimeOffset at) =>
+        CultureInfo.CurrentCulture.DateTimeFormat.ShortTimePattern.Contains('t') ? at.ToString("h tt") : at.ToString("t");
 }

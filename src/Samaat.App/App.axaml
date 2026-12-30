@@ -9,7 +9,7 @@
         <ResourceInclude Source="avares://Samaat.UI/Styles/Tokens.axaml" />
         <ResourceInclude Source="avares://Samaat.UI/Styles/Metrics.axaml" />
       </ResourceDictionary.MergedDictionaries>
-      <FontFamily x:Key="DisplayFont">avares://Samaat.UI/Assets/Fonts#Space Grotesk</FontFamily>
+      <FontFamily x:Key="DisplayFont">avares://Samaat.UI/Assets/Fonts#Archivo Samaat</FontFamily>
     </ResourceDictionary>
   </Application.Resources>
   <Application.Styles>

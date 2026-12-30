@@ -87,6 +87,42 @@
     </Style.Animations>
   </Style>
 
+  <!-- The stage: its light turns to the next device's colour, its sound rings follow the noise mode, and one ring runs out on connect -->
+  <Style Selector=":is(Control).motion ui|LitStage">
+    <Setter Property="Transitions">
+      <Transitions>
+        <ColorTransition Property="Tone" Duration="0:0:0.42" Easing="0.23,1,0.32,1" />
+        <DoubleTransition Property="Reach" Duration="0:0:0.42" Easing="0.23,1,0.32,1" />
+        <DoubleTransition Property="Light" Duration="0:0:0.6" Easing="0.23,1,0.32,1" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector=":is(Control).motion ui|LitStage.linked">
+    <Style.Animations>
+      <Animation Duration="0:0:0.9" Easing="0.23,1,0.32,1">
+        <KeyFrame Cue="0%"><Setter Property="Pulse" Value="0" /></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Pulse" Value="1" /></KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+  <Style Selector=":is(Control).motion ui|StageGlow">
+    <Setter Property="Transitions">
+      <Transitions>
+        <ColorTransition Property="Tone" Duration="0:0:0.42" Easing="0.23,1,0.32,1" />
+        <DoubleTransition Property="Light" Duration="0:0:0.6" Easing="0.23,1,0.32,1" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <!-- The chosen noise mode draws itself: the ring closes, the sound comes in -->
+  <Style Selector=":is(Control).motion Button.key.selected ui|ModeGlyph">
+    <Style.Animations>
+      <Animation Duration="0:0:0.36" Easing="0.23,1,0.32,1">
+        <KeyFrame Cue="0%"><Setter Property="Shown" Value="0" /></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Shown" Value="1" /></KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+
   <!-- Moving earbuds between the computer and the phone -->
   <Style Selector=":is(Control).motion ui|MoveTrack">
     <Setter Property="Transitions">

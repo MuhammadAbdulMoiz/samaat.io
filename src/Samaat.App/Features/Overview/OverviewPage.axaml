@@ -8,45 +8,40 @@
              xmlns:parts="using:Samaat.App.Shared.Parts"
              x:Class="Samaat.App.Features.Overview.OverviewPage"
              x:DataType="overview:DeviceViewModel">
-  <!-- Overview: the earbuds and their levels, then noise control beside the battery over time, then the links -->
+  <!-- Under the stage: what the earbuds let in beside the battery over the day, then where the sound goes -->
   <StackPanel Classes="stagger" Spacing="16">
-
-    <parts:DeviceHero />
 
     <!-- Without noise control to use, the battery line gets the room -->
     <c:SplitPanel Classes="soundAndBattery" Classes.quiet="{Binding NoiseControl.IsUnavailable}" Spacing="16">
       <Border Classes="panel" DataContext="{Binding NoiseControl}" x:DataType="sound:NoiseControlViewModel">
         <Panel>
-          <StackPanel Spacing="12">
-            <TextBlock Text="Noise control" Classes="panelTitle" />
+          <StackPanel Spacing="16">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+              <TextBlock Text="Noise control" Classes="panelTitle" />
+              <TextBlock Grid.Column="1" Text="{Binding CaptionText}" Classes="meta" IsVisible="{Binding !IsUnavailable}" VerticalAlignment="Center"
+                         HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding CaptionText}" />
+            </Grid>
             <parts:NoiseModes />
           </StackPanel>
-          <ProgressBar Classes="busy" IsVisible="{Binding IsBusy}" VerticalAlignment="Top" Margin="-16,-16,-16,0" />
+          <ProgressBar Classes="busy" IsVisible="{Binding IsBusy}" VerticalAlignment="Top" Margin="-20,-20,-20,0" />
         </Panel>
       </Border>
       <parts:BatteryToday />
     </c:SplitPanel>
 
-    <!-- Links: this computer's state in one row, and the way to the Links tab -->
-    <Border Classes="panel" DataContext="{Binding Connections}" x:DataType="conn:ConnectionsViewModel">
-      <Grid ColumnDefinitions="Auto,*,Auto">
-        <Border Classes="optionIcon" Classes.on="{Binding IsConnected}" VerticalAlignment="Center">
-          <PathIcon Data="{StaticResource Icon.Laptop}" Width="16" Height="16" />
-        </Border>
-        <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+    <!-- This computer's state in one row, and the way to the Links tab -->
+    <Button Classes="rowLink" DataContext="{Binding Connections}" x:DataType="conn:ConnectionsViewModel" AutomationProperties.Name="Open Links"
+            Command="{Binding $parent[Window].((shell:MainWindowViewModel)DataContext).NavigateCommand}"
+            CommandParameter="{x:Static shell:AppSection.Connections}">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+        <PathIcon Data="{StaticResource Icon.Laptop}" Width="20" Height="20" />
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
           <TextBlock Text="{Binding ThisComputerText}" FontWeight="SemiBold" />
           <TextBlock Classes="meta" TextWrapping="Wrap" Text="{Binding LimitText}" IsVisible="{Binding HasMultipoint}" />
           <TextBlock Classes="meta" TextWrapping="Wrap" Text="{Binding UnavailableText}" IsVisible="{Binding !HasMultipoint}" />
         </StackPanel>
-        <Button Grid.Column="2" Classes="ghost" VerticalAlignment="Center" AutomationProperties.Name="Open Links"
-                Command="{Binding $parent[Window].((shell:MainWindowViewModel)DataContext).NavigateCommand}"
-                CommandParameter="{x:Static shell:AppSection.Connections}">
-          <StackPanel Orientation="Horizontal" Spacing="4">
-            <TextBlock Text="Manage links" FontSize="{StaticResource Samaat.FontSize.Meta}" Foreground="{DynamicResource Samaat.Muted}" />
-            <PathIcon Data="{StaticResource Icon.ChevronRight}" Width="12" Height="12" Foreground="{DynamicResource Samaat.Muted}" />
-          </StackPanel>
-        </Button>
+        <PathIcon Grid.Column="2" Data="{StaticResource Icon.ChevronRight}" Width="14" Height="14" />
       </Grid>
-    </Border>
+    </Button>
   </StackPanel>
 </UserControl>

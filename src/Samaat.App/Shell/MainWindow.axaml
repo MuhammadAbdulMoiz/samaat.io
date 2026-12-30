@@ -10,6 +10,7 @@
         xmlns:details="using:Samaat.App.Features.Details"
         xmlns:settings="using:Samaat.App.Features.Settings"
         xmlns:parts="using:Samaat.App.Shared.Parts"
+        xmlns:ui="using:Samaat.UI.Controls"
         xmlns:views="using:Samaat.App.Shell.Views"
         xmlns:core="using:Samaat.Core.Settings"
         x:Class="Samaat.App.Shell.MainWindow"
@@ -50,7 +51,6 @@
             <ContentControl Content="{StaticResource BrandMark}" />
             <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
               <TextBlock Classes="display" Text="Samaat" FontSize="{StaticResource Samaat.FontSize.Brand}" />
-              <TextBlock Classes="meta" Text="Earbud companion" FontSize="{StaticResource Samaat.FontSize.Label}" />
             </StackPanel>
             <Button Grid.Column="2" Classes="icon sidebarToggle" Command="{Binding ToggleSidebarCommand}" VerticalAlignment="Center"
                     ToolTip.Tip="{Binding SidebarToggleText}" AutomationProperties.Name="{Binding SidebarToggleText}">
@@ -82,38 +82,6 @@
               <TextBlock Classes="compactOnly" Text="{Binding AlertingDeviceCount}" />
             </StackPanel>
           </Button>
-          <!-- Refresh, with the device filter beside it: Connected (default), Recent or All paired -->
-          <DockPanel Classes="refreshRow">
-            <Button x:Name="DeviceFilterButton" Classes="nav filterButton" ToolTip.Tip="{Binding DeviceFilterButtonName}"
-                    AutomationProperties.Name="{Binding DeviceFilterButtonName}">
-              <StackPanel Orientation="Horizontal" Spacing="4">
-                <PathIcon Data="{StaticResource Icon.Filter}" />
-                <PathIcon Classes="full" Data="{StaticResource Icon.Chevron}" Width="10" Height="10" />
-              </StackPanel>
-              <Button.Flyout>
-                <MenuFlyout Placement="TopEdgeAlignedRight">
-                  <MenuItem Header="Connected" Command="{Binding SetDeviceFilterCommand}" CommandParameter="{x:Static core:DeviceFilter.Connected}"
-                            AutomationProperties.Name="Show connected devices">
-                    <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Check}" Width="12" Height="12" Foreground="{DynamicResource Samaat.Accent}" IsVisible="{Binding Settings.IsConnectedFilter}" /></MenuItem.Icon>
-                  </MenuItem>
-                  <MenuItem Header="Recent" Command="{Binding SetDeviceFilterCommand}" CommandParameter="{x:Static core:DeviceFilter.Recent}"
-                            AutomationProperties.Name="Show devices connected in the last 7 days">
-                    <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Check}" Width="12" Height="12" Foreground="{DynamicResource Samaat.Accent}" IsVisible="{Binding Settings.IsRecentFilter}" /></MenuItem.Icon>
-                  </MenuItem>
-                  <MenuItem Header="All paired" Command="{Binding SetDeviceFilterCommand}" CommandParameter="{x:Static core:DeviceFilter.Paired}"
-                            AutomationProperties.Name="Show all paired devices">
-                    <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Check}" Width="12" Height="12" Foreground="{DynamicResource Samaat.Accent}" IsVisible="{Binding Settings.IsPairedFilter}" /></MenuItem.Icon>
-                  </MenuItem>
-                </MenuFlyout>
-              </Button.Flyout>
-            </Button>
-            <Button Classes="nav" Classes.working="{Binding RefreshDevicesCommand.IsRunning}" Command="{Binding RefreshDevicesCommand}" ToolTip.Tip="Refresh devices" AutomationProperties.Name="Refresh devices">
-              <StackPanel Orientation="Horizontal" Spacing="12">
-                <PathIcon Classes="turns" Data="{StaticResource Icon.Refresh}" />
-                <TextBlock Classes="full" Text="Refresh devices" />
-              </StackPanel>
-            </Button>
-          </DockPanel>
           <!-- Layout: Studio (default), Focus or Glance -->
           <Button x:Name="LayoutButton" Classes="nav" ToolTip.Tip="{Binding LayoutButtonName}" AutomationProperties.Name="{Binding LayoutButtonName}">
             <Grid ColumnDefinitions="Auto,*,Auto">
@@ -125,15 +93,15 @@
               <MenuFlyout Placement="RightEdgeAlignedBottom">
                 <MenuItem Header="Studio" InputGesture="Ctrl+Shift+1" Command="{Binding SetDashboardCommand}" CommandParameter="{x:Static core:DashboardView.Studio}"
                           AutomationProperties.Name="Studio layout: every control, one device at a time">
-                  <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Check}" Width="12" Height="12" Foreground="{DynamicResource Samaat.Accent}" IsVisible="{Binding Settings.IsStudioView}" /></MenuItem.Icon>
+                  <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Check}" Width="12" Height="12" Foreground="{DynamicResource Samaat.Text}" IsVisible="{Binding Settings.IsStudioView}" /></MenuItem.Icon>
                 </MenuItem>
                 <MenuItem Header="Focus" InputGesture="Ctrl+Shift+2" Command="{Binding SetDashboardCommand}" CommandParameter="{x:Static core:DashboardView.Focus}"
                           AutomationProperties.Name="Focus layout: one device, big and simple">
-                  <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Check}" Width="12" Height="12" Foreground="{DynamicResource Samaat.Accent}" IsVisible="{Binding Settings.IsFocusView}" /></MenuItem.Icon>
+                  <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Check}" Width="12" Height="12" Foreground="{DynamicResource Samaat.Text}" IsVisible="{Binding Settings.IsFocusView}" /></MenuItem.Icon>
                 </MenuItem>
                 <MenuItem Header="Glance" InputGesture="Ctrl+Shift+3" Command="{Binding SetDashboardCommand}" CommandParameter="{x:Static core:DashboardView.Glance}"
                           AutomationProperties.Name="Glance layout: every device's battery, in a small window">
-                  <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Check}" Width="12" Height="12" Foreground="{DynamicResource Samaat.Accent}" IsVisible="{Binding Settings.IsGlanceView}" /></MenuItem.Icon>
+                  <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Check}" Width="12" Height="12" Foreground="{DynamicResource Samaat.Text}" IsVisible="{Binding Settings.IsGlanceView}" /></MenuItem.Icon>
                 </MenuItem>
               </MenuFlyout>
             </Button.Flyout>
@@ -149,10 +117,36 @@
 
         <!-- A Grid, not a StackPanel, so the list gets a finite height and scrolls instead of covering Settings. -->
         <Grid RowDefinitions="Auto,*" RowSpacing="8">
-          <StackPanel Classes="full" Spacing="4" Margin="10,0,0,0">
-            <TextBlock Classes="meta" Text="{Binding DeviceListTitle}" />
-            <TextBlock Classes="meta" Text="None right now" IsVisible="{Binding !HasVisibleDevices}" />
-          </StackPanel>
+          <!-- Which devices the list shows (Connected by default, Recent or All paired), and a fresh look at them -->
+          <DockPanel Classes="listHead">
+            <Button Classes="icon quiet" Classes.working="{Binding RefreshDevicesCommand.IsRunning}" Command="{Binding RefreshDevicesCommand}" ToolTip.Tip="Refresh devices" AutomationProperties.Name="Refresh devices">
+              <PathIcon Classes="turns" Data="{StaticResource Icon.Refresh}" />
+            </Button>
+            <Button x:Name="DeviceFilterButton" Classes="icon quiet" ToolTip.Tip="{Binding DeviceFilterButtonName}"
+                    AutomationProperties.Name="{Binding DeviceFilterButtonName}">
+              <PathIcon Data="{StaticResource Icon.Filter}" />
+              <Button.Flyout>
+                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                  <MenuItem Header="Connected" Command="{Binding SetDeviceFilterCommand}" CommandParameter="{x:Static core:DeviceFilter.Connected}"
+                            AutomationProperties.Name="Show connected devices">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Check}" Width="12" Height="12" Foreground="{DynamicResource Samaat.Text}" IsVisible="{Binding Settings.IsConnectedFilter}" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="Recent" Command="{Binding SetDeviceFilterCommand}" CommandParameter="{x:Static core:DeviceFilter.Recent}"
+                            AutomationProperties.Name="Show devices connected in the last 7 days">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Check}" Width="12" Height="12" Foreground="{DynamicResource Samaat.Text}" IsVisible="{Binding Settings.IsRecentFilter}" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="All paired" Command="{Binding SetDeviceFilterCommand}" CommandParameter="{x:Static core:DeviceFilter.Paired}"
+                            AutomationProperties.Name="Show all paired devices">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Check}" Width="12" Height="12" Foreground="{DynamicResource Samaat.Text}" IsVisible="{Binding Settings.IsPairedFilter}" /></MenuItem.Icon>
+                  </MenuItem>
+                </MenuFlyout>
+              </Button.Flyout>
+            </Button>
+            <StackPanel Classes="full" Spacing="4" Margin="10,0,0,0" VerticalAlignment="Center">
+              <TextBlock Classes="meta" Text="{Binding DeviceListTitle}" />
+              <TextBlock Classes="meta" Text="None right now" IsVisible="{Binding !HasVisibleDevices}" />
+            </StackPanel>
+          </DockPanel>
           <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <ItemsControl ItemsSource="{Binding VisibleDevices}" AutomationProperties.Name="{Binding DeviceListTitle}">
               <ItemsControl.ItemsPanel>
@@ -167,18 +161,19 @@
                     <Panel>
                       <Grid Classes="full" ColumnDefinitions="Auto,*">
                         <ContentControl Content="{Binding}" ContentTemplate="{StaticResource DeviceThumb}" VerticalAlignment="Center" />
-                        <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" Spacing="2">
-                          <TextBlock Classes="name" Text="{Binding Name}" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                        <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" Spacing="1">
+                          <TextBlock Classes="name" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                           <Grid ColumnDefinitions="Auto,*,Auto">
                             <Ellipse Classes="dot" Classes.on="{Binding IsConnected}" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1" Classes="meta" Text="{Binding ConnectionText}" Margin="6,0,0,0" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Grid.Column="2" Classes="number" Text="{Binding SummaryShort}" FontSize="{StaticResource Samaat.FontSize.Meta}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Classes="meta" Text="{Binding ConnectionText}" Margin="6,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Classes="rowLevel" Classes.low="{Binding Figures[0].IsLow}" Classes.critical="{Binding Figures[0].IsCritical}"
+                                       Text="{Binding SummaryShort}" Margin="8,0,0,0" VerticalAlignment="Center" />
                           </Grid>
                         </StackPanel>
                       </Grid>
                       <StackPanel Classes="compactOnly" Spacing="4" HorizontalAlignment="Center">
                         <ContentControl Content="{Binding}" ContentTemplate="{StaticResource DeviceThumb}" HorizontalAlignment="Center" />
-                        <TextBlock Classes="meta number" Text="{Binding SummaryShort}" HorizontalAlignment="Center" />
+                        <TextBlock Classes="rowLevel small" Classes.low="{Binding Figures[0].IsLow}" Classes.critical="{Binding Figures[0].IsCritical}" Text="{Binding SummaryShort}" HorizontalAlignment="Center" />
                       </StackPanel>
                     </Panel>
                   </Button>
@@ -193,7 +188,7 @@
     <Grid Grid.Column="1">
       <ScrollViewer x:Name="Workspace">
         <!-- Bottom margin leaves room to scroll the last panel clear of a toast -->
-        <Panel Margin="24,24,24,96">
+        <Panel x:Name="Pages" Margin="24,24,24,96">
 
           <!-- Empty state: what Samaat is waiting for, and the way there -->
           <StackPanel x:Name="EmptyState" IsVisible="{Binding ShowEmptyState}" HorizontalAlignment="Center" Spacing="24" MaxWidth="520">
@@ -233,47 +228,58 @@
             </StackPanel>
           </StackPanel>
 
-          <!-- Device page: who it is and the tabs in one line, then the page at full width -->
-          <StackPanel x:Name="DeviceLayout" IsVisible="{Binding ShowStudio}" AutomationProperties.Name="Studio layout" Spacing="16" MaxWidth="1360">
-            <c:SplitPanel x:Name="DeviceHeader" MinPrimaryWidth="260" Spacing="16">
-              <Grid ColumnDefinitions="Auto,*" DataContext="{Binding SelectedDevice}" x:DataType="overview:DeviceViewModel" VerticalAlignment="Center">
-                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource DeviceThumb}" VerticalAlignment="Center" />
-                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Spacing="2">
-                  <!-- Wraps in full: with MaxLines, Avalonia drops the overflow without an ellipsis, so a cut name would look complete -->
-                  <TextBlock Text="{Binding Name}" Classes="title" TextWrapping="Wrap" />
-                  <StackPanel Orientation="Horizontal" Spacing="8" ToolTip.Tip="{Binding TierDescription}">
-                    <Ellipse Classes="dot" Classes.on="{Binding IsConnected}" VerticalAlignment="Center" />
-                    <TextBlock Classes="muted" Text="{Binding StatusLineText}" VerticalAlignment="Center" />
+          <!-- Device page: the stage across the whole width, with who it is, the tabs and, on Overview, the earbuds; then the page -->
+          <StackPanel x:Name="DeviceLayout" IsVisible="{Binding ShowStudio}" AutomationProperties.Name="Studio layout" Spacing="20">
+            <Panel x:Name="Stage" Margin="-24,-24,-24,0" Classes="stage" Classes.low="{Binding !IsOverview}">
+              <ui:LitStage Tone="{Binding SelectedDevice.Tone, FallbackValue=#7C828C}" Reach="{Binding SelectedDevice.NoiseControl.OutsideSound, FallbackValue=1}"
+                           Classes.linked="{Binding SelectedDevice.IsConnected, FallbackValue=False}" Classes.away="{Binding !SelectedDevice.IsConnected, FallbackValue=False}" />
+              <StackPanel Classes="onStage" Margin="28,24,28,16" Spacing="16" MaxWidth="1360">
+                <c:SplitPanel x:Name="DeviceHeader" MinPrimaryWidth="220" Spacing="16">
+                  <Grid ColumnDefinitions="Auto,*" DataContext="{Binding SelectedDevice}" x:DataType="overview:DeviceViewModel" VerticalAlignment="Center">
+                    <ContentControl Classes="headerThumb" Content="{Binding}" ContentTemplate="{StaticResource DeviceThumb}" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                      <!-- Wraps in full: with MaxLines, Avalonia drops the overflow without an ellipsis, so a cut name would look complete -->
+                      <TextBlock Text="{Binding Name}" Classes="title" TextWrapping="Wrap" />
+                      <StackPanel Orientation="Horizontal" Spacing="8" ToolTip.Tip="{Binding TierDescription}">
+                        <Ellipse Classes="dot" Classes.on="{Binding IsConnected}" VerticalAlignment="Center" />
+                        <TextBlock Classes="soft" Text="{Binding StatusLineText}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </StackPanel>
+                  </Grid>
+                  <StackPanel x:Name="PageTabs" Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Left">
+                    <Button Classes="tab page" Classes.selected="{Binding IsOverview}" Content="Overview" AutomationProperties.Name="Overview"
+                            Command="{Binding NavigateCommand}" CommandParameter="{x:Static shell:AppSection.Overview}" />
+                    <Button Classes="tab page" Classes.selected="{Binding IsSound}" Content="Sound" AutomationProperties.Name="Sound"
+                            Command="{Binding NavigateCommand}" CommandParameter="{x:Static shell:AppSection.Sound}" />
+                    <Button Classes="tab page" Classes.selected="{Binding IsConnections}" Content="Links" AutomationProperties.Name="Links"
+                            Command="{Binding NavigateCommand}" CommandParameter="{x:Static shell:AppSection.Connections}" />
+                    <Button Classes="tab page" Classes.selected="{Binding IsDetails}" Content="Details" AutomationProperties.Name="Details"
+                            Command="{Binding NavigateCommand}" CommandParameter="{x:Static shell:AppSection.Details}" />
+                    <Button Classes="tab page" Classes.selected="{Binding IsInfo}" Content="Diagnostics" AutomationProperties.Name="Diagnostics"
+                            Command="{Binding NavigateCommand}" CommandParameter="{x:Static shell:AppSection.Info}" />
                   </StackPanel>
-                </StackPanel>
-              </Grid>
-              <Border Classes="tabWell" VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal" Spacing="2">
-                  <Button Classes="tab" Classes.selected="{Binding IsOverview}" Content="Overview" AutomationProperties.Name="Overview"
-                          Command="{Binding NavigateCommand}" CommandParameter="{x:Static shell:AppSection.Overview}" />
-                  <Button Classes="tab" Classes.selected="{Binding IsSound}" Content="Sound" AutomationProperties.Name="Sound"
-                          Command="{Binding NavigateCommand}" CommandParameter="{x:Static shell:AppSection.Sound}" />
-                  <Button Classes="tab" Classes.selected="{Binding IsConnections}" Content="Links" AutomationProperties.Name="Links"
-                          Command="{Binding NavigateCommand}" CommandParameter="{x:Static shell:AppSection.Connections}" />
-                  <Button Classes="tab" Classes.selected="{Binding IsDetails}" Content="Details" AutomationProperties.Name="Details"
-                          Command="{Binding NavigateCommand}" CommandParameter="{x:Static shell:AppSection.Details}" />
-                  <Button Classes="tab" Classes.selected="{Binding IsInfo}" Content="Diagnostics" AutomationProperties.Name="Diagnostics"
-                          Command="{Binding NavigateCommand}" CommandParameter="{x:Static shell:AppSection.Info}" />
-                </StackPanel>
-              </Border>
-            </c:SplitPanel>
+                </c:SplitPanel>
 
-            <!-- Not connected here: say so once, with the way to change it, on every tab -->
-            <Border x:Name="ConnectStrip" Classes="strip" DataContext="{Binding SelectedDevice}" x:DataType="overview:DeviceViewModel" IsVisible="{Binding ShowConnect}" Padding="12,8">
-              <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="{Binding LinkDetailText}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="4,0,12,0" />
-                <Button Grid.Column="1" Classes="primary" Content="Connect" Command="{Binding ConnectCommand}" VerticalAlignment="Center"
-                        AutomationProperties.Name="{Binding LinkAccessibleName}" />
-              </Grid>
-            </Border>
+                <!-- Not connected here: say so once, with the way to change it, on every tab -->
+                <Border x:Name="ConnectStrip" Classes="stageStrip" DataContext="{Binding SelectedDevice}" x:DataType="overview:DeviceViewModel" IsVisible="{Binding ShowConnect}">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding LinkDetailText}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="4,0,12,0" />
+                    <Button Grid.Column="1" Classes="primary" Content="Connect" Command="{Binding ConnectCommand}" VerticalAlignment="Center"
+                            AutomationProperties.Name="{Binding LinkAccessibleName}" />
+                  </Grid>
+                </Border>
 
+                <parts:DeviceHero DataContext="{Binding SelectedDevice}" IsVisible="{Binding $parent[Window].((shell:MainWindowViewModel)DataContext).IsOverview}" />
+              </StackPanel>
+            </Panel>
+
+            <!-- The page lies in the light that falls off the stage -->
+            <Panel>
+            <ui:StageGlow Height="220" Margin="-24,-20,-24,0" VerticalAlignment="Top" Tone="{Binding SelectedDevice.Tone, FallbackValue=#7C828C}"
+                          Classes.away="{Binding !SelectedDevice.IsConnected, FallbackValue=False}" />
             <!-- Tabs switch instantly: they're used dozens of times a session, and a fade overlapped two pages -->
-            <TransitioningContentControl x:Name="PageHost" Content="{Binding DevicePage}" PageTransition="{x:Null}" />
+            <TransitioningContentControl x:Name="PageHost" Content="{Binding DevicePage}" PageTransition="{x:Null}" MaxWidth="1360" HorizontalAlignment="Stretch" />
+            </Panel>
           </StackPanel>
 
           <views:FocusView x:Name="FocusLayout" IsVisible="{Binding ShowFocus}" />
@@ -284,7 +290,7 @@
             <parts:EmptyPicture />
             <StackPanel Spacing="4">
               <TextBlock Text="{Binding FilterEmptyTitle}" Classes="title" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding FilterEmptyDetail}" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" />
+              <TextBlock Text="{Binding FilterEmptyDetail}" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="380" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
               <Button Classes="primary" Content="Show all paired devices" Command="{Binding SetDeviceFilterCommand}"

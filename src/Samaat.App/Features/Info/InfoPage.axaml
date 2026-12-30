@@ -50,7 +50,7 @@
             <DataTemplate x:DataType="info:CapabilityRow">
               <Border Classes="featureCell" AutomationProperties.Name="{Binding AccessibleName}">
                 <Grid ColumnDefinitions="Auto,*">
-                  <PathIcon Data="{StaticResource Icon.CheckCircle}" Width="16" Height="16" Foreground="{DynamicResource Samaat.Accent}" VerticalAlignment="Top" Margin="0,1,0,0" />
+                  <PathIcon Data="{StaticResource Icon.CheckCircle}" Width="16" Height="16" Foreground="{DynamicResource Samaat.Text}" VerticalAlignment="Top" Margin="0,1,0,0" />
                   <StackPanel Grid.Column="1" Margin="10,0,0,0">
                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                     <TextBlock Text="{Binding Meta}" Classes="meta" TextWrapping="Wrap" />

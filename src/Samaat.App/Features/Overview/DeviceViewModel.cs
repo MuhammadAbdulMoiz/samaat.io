@@ -143,10 +143,18 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
 
     /// <summary>The photo of the model in the current look; null when the look is one of the "?" drawings.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasArtworkImage))]
+    [NotifyPropertyChangedFor(nameof(HasArtworkImage), nameof(ShowDrawnBuds), nameof(ShowDrawnHeadset))]
     public partial Avalonia.Media.Imaging.Bitmap? ArtworkImage { get; set; }
 
     public bool HasArtworkImage => ArtworkImage is not null;
+
+    public bool ShowDrawnBuds => !HasArtworkImage && HasBuds;
+
+    public bool ShowDrawnHeadset => !HasArtworkImage && !HasBuds;
+
+    /// <summary>The light this device stands in on the stage, from its own picture.</summary>
+    [ObservableProperty]
+    public partial Avalonia.Media.Color Tone { get; set; } = UI.Controls.StageTone.Neutral;
 
     private static Avalonia.Media.Imaging.Bitmap? LoadArtwork(string? path)
     {
@@ -224,6 +232,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
                 ArtworkImage = null;
             }
 
+            Tone = UI.Controls.StageTone.Of(ArtworkImage);
             ArtworkParts = look.Kind == LookKind.PartsPhoto ? LoadArtworkParts(look.Profile!.PartImages) : [];
             if (look.Kind == LookKind.PartsPhoto && ArtworkParts.Count != 3)
             {
@@ -231,7 +240,8 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
             }
 
             ShowArtworkParts = look.Kind == LookKind.PartsPhoto;
-            foreach (var figure in Figures)
+            Figures[0].Photo = ArtworkImage;
+            foreach (var figure in Figures.Skip(1))
             {
                 figure.Photo = ArtworkParts.FirstOrDefault(p => p.Figure == figure)?.Image;
             }
@@ -290,6 +300,9 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
     /// <summary>What a Glance card shows: the pieces, or the one level of a device without them.</summary>
     public IReadOnlyList<BatteryFigureViewModel> GlancePieces => ShowsComponentFigures ? HeroPieces : [Figures[0]];
 
+    /// <summary>The levels under a picture of the whole device: each piece it reports, or none for a headset.</summary>
+    public IReadOnlyList<BatteryFigureViewModel> PieceFigures => ShowsComponentFigures ? [Figures[1], Figures[2], Figures[3]] : [];
+
     /// <summary>The battery over the last day.</summary>
     public BatteryTrendViewModel Trend { get; } = new();
 
@@ -298,7 +311,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
 
     /// <summary>True when left, right or case is reported, so the battery panel shows four tiles instead of one.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(GlancePieces))]
+    [NotifyPropertyChangedFor(nameof(GlancePieces), nameof(PieceFigures))]
     public partial bool ShowsComponentFigures { get; set; }
 
     /// <summary>True when this device is the one shown in the workspace (false in Settings).</summary>
@@ -339,6 +352,10 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
     /// <summary>One short sentence under the battery panel title: why some figures are "–".</summary>
     [ObservableProperty]
     public partial string BatteryReasonText { get; set; } = "";
+
+    /// <summary>Something is missing from the stage, so <see cref="BatteryReasonText"/> is worth reading there.</summary>
+    [ObservableProperty]
+    public partial bool HasBatteryGap { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowConnect), nameof(ShowDisconnect), nameof(LinkAccessibleName), nameof(LinkStateText), nameof(LinkDetailText))]
@@ -517,7 +534,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
             _history?.Add(id, (int)SummaryPercent, HeroTiles.Any(t => t.IsCharging && t.Component != BatteryComponent.Case));
         }
 
-        Trend.Update(_history?.For(id) ?? [], now, _time.LocalTimeZone, IsConnected, HasSummary);
+        Trend.Update(_history?.For(id) ?? [], now, _time.LocalTimeZone, IsConnected, HasSummary, _alerts.Policy.LowThreshold);
     }
 
     private BatteryTileViewModel Tile(BatteryComponent component) => Tiles.Single(t => t.Component == component);
@@ -577,6 +594,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
         var noLevel = Figures.Skip(1).Where(f => f.IsReported && !f.HasLevel).Select(f => f.Label.ToLowerInvariant()).ToList();
         var notReported = missing.Count > 0 ? $"the {string.Join(" and ", missing)} {(missing.Count == 1 ? "isn't" : "aren't")} reported by this device" : null;
         var waiting = noLevel.Count > 0 ? $"No level from the {string.Join(" and ", noLevel)} yet" : null;
+        HasBatteryGap = !components || waiting is not null || notReported is not null;
         BatteryReasonText = !HasSummary && !components
             ? IsConnected ? "This device reports no battery level" : "Connect the device to read its battery"
             : !components ? WaitsForDriver ? "Connect the earbuds to read each bud and the case" : "Left, right and case aren't reported for this device"

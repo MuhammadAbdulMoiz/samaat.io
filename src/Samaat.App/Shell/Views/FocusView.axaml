@@ -3,26 +3,36 @@
              xmlns:shell="using:Samaat.App.Shell"
              xmlns:overview="using:Samaat.App.Features.Overview"
              xmlns:parts="using:Samaat.App.Shared.Parts"
+             xmlns:ui="using:Samaat.UI.Controls"
              x:Class="Samaat.App.Shell.Views.FocusView"
              x:DataType="shell:MainWindowViewModel"
+             ClipToBounds="False"
              AutomationProperties.Name="Focus layout">
   <!-- Focus: one device, big and calm. The hero shows battery, connection and noise mode; everything else
        is one click away under "More" and opens here, under a short header with Back. -->
   <Panel>
 
     <!-- Hero -->
-    <StackPanel Classes="focusColumn" IsVisible="{Binding ShowFocusHero}" Spacing="20">
+    <StackPanel IsVisible="{Binding ShowFocusHero}" Spacing="20">
       <StackPanel Spacing="20" DataContext="{Binding SelectedDevice}" x:DataType="overview:DeviceViewModel">
-        <StackPanel Spacing="8" HorizontalAlignment="Center">
-          <TextBlock Classes="title" Text="{Binding Name}" TextAlignment="Center" TextWrapping="Wrap" />
-          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" ToolTip.Tip="{Binding TierDescription}">
-            <Ellipse Classes="dot" Classes.on="{Binding IsConnected}" VerticalAlignment="Center" />
-            <TextBlock Classes="muted" Text="{Binding StatusLineText}" />
+        <!-- The same stage as Studio's, with the room to itself -->
+        <Panel Classes="stage" Margin="-24,-24,-24,0">
+          <ui:LitStage Tone="{Binding Tone, FallbackValue=#7C828C}" Reach="{Binding NoiseControl.OutsideSound, FallbackValue=1}" Classes.linked="{Binding IsConnected, FallbackValue=False}" Classes.away="{Binding !IsConnected, FallbackValue=False}" />
+          <StackPanel Classes="onStage focusStage" Margin="28,28,28,16" Spacing="24">
+            <StackPanel Spacing="8" HorizontalAlignment="Center">
+              <TextBlock Classes="title" Text="{Binding Name}" TextAlignment="Center" TextWrapping="Wrap" />
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" ToolTip.Tip="{Binding TierDescription}">
+                <Ellipse Classes="dot" Classes.on="{Binding IsConnected}" VerticalAlignment="Center" />
+                <TextBlock Classes="soft" Text="{Binding StatusLineText}" />
+              </StackPanel>
+            </StackPanel>
+            <parts:DeviceHero />
           </StackPanel>
-        </StackPanel>
+        </Panel>
 
-        <parts:DeviceHero />
-
+        <Panel>
+        <ui:StageGlow Height="220" Margin="-24,-20,-24,0" VerticalAlignment="Top" Tone="{Binding Tone, FallbackValue=#7C828C}" Classes.away="{Binding !IsConnected, FallbackValue=False}" />
+        <StackPanel Classes="focusColumn" Spacing="20">
         <!-- Quick controls: noise mode, connect or disconnect -->
         <Border Classes="panel">
           <StackPanel Spacing="12">
@@ -44,6 +54,8 @@
           </StackPanel>
         </Border>
         <parts:BatteryToday />
+        </StackPanel>
+        </Panel>
       </StackPanel>
 
       <!-- More: the other pages, opened inside Focus -->
