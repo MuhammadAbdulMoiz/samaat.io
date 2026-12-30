@@ -10,7 +10,8 @@ namespace Samaat.Protocols.Soundcore;
 
 /// <summary>
 /// Off, noise cancelling and transparency from the state and the sound-mode pushes. Read-only unless the driver
-/// allows writes. A write keeps the last-known sub-mode bytes. It shares the battery feature's session; disposing
+/// allows writes and the model's group of bytes is known. A write changes only the mode in the group the device last
+/// sent, and the state is then read back. It shares the battery feature's session; disposing
 /// it only detaches its handler.
 /// </summary>
 public sealed class SoundcoreNoiseControlFeature : INoiseControlFeature, IAsyncDisposable
@@ -19,6 +20,7 @@ public sealed class SoundcoreNoiseControlFeature : INoiseControlFeature, IAsyncD
     private readonly SoundcoreModel _model;
     private readonly Lock _gate = new();
     private NoiseControlState _current;
+    private readonly NoiseSwitch? _switch;
     private SoundcoreSoundModes _lastModes;
 
     internal SoundcoreNoiseControlFeature(SoundcoreSession session, SoundcoreModel model, SoundcoreState first)
@@ -26,6 +28,7 @@ public sealed class SoundcoreNoiseControlFeature : INoiseControlFeature, IAsyncD
         _session = session;
         _model = model;
         _lastModes = first.Modes ?? default;
+        _switch = session.AllowWrites && model.ModeGroup is not null && first.Modes is not null ? new NoiseSwitch(SendAsync, ReadAsync, session.Time) : null;
         _current = new NoiseControlState(first.Modes is { } modes ? ModeOf(modes.Ambient) ?? NoiseMode.Off : NoiseMode.Off);
         _session.Message += OnMessage;
     }
@@ -38,7 +41,9 @@ public sealed class SoundcoreNoiseControlFeature : INoiseControlFeature, IAsyncD
 
     public Verification Verification => Verification.Unverified;
 
-    public CapabilityAccess Access => _session.AllowWrites ? CapabilityAccess.ReadWrite : CapabilityAccess.ReadOnly;
+    public CapabilityAccess Access => _switch is null ? CapabilityAccess.ReadOnly : CapabilityAccess.ReadWrite;
+
+    public TimeSpan CommandTimeout => _switch?.Timeout ?? CommandRunner.DefaultTimeout;
 
     public NoiseControlState Current
     {
@@ -53,33 +58,9 @@ public sealed class SoundcoreNoiseControlFeature : INoiseControlFeature, IAsyncD
 
     public event EventHandler<NoiseControlState>? Changed;
 
-    public async Task<CommandResult> SetModeAsync(NoiseMode mode, CancellationToken cancellationToken = default)
-    {
-        if (Options.ValidateMode(mode) is { } invalid)
-        {
-            return invalid;
-        }
-
-        if (!_session.AllowWrites)
-        {
-            return CommandResult.Unsupported(SoundcoreDriver.ReadOnlyMessage);
-        }
-
-        SoundcoreSoundModes last;
-        lock (_gate)
-        {
-            last = _lastModes;
-        }
-
-        byte[] body = [RawOf(mode), last.NoiseCancelling, last.Transparency, last.CustomNoiseCancelling];
-        var result = await _session.SendAndConfirmAsync(SoundcoreCommands.SoundModesGroup, SoundcoreCommands.SoundModesSet, body, cancellationToken);
-        if (result.Succeeded)
-        {
-            Apply(last with { Ambient = body[0] });
-        }
-
-        return result;
-    }
+    public Task<CommandResult> SetModeAsync(NoiseMode mode, CancellationToken cancellationToken = default) =>
+        Options.ValidateMode(mode) is { } invalid ? Task.FromResult(invalid)
+        : _switch?.ToAsync(mode, cancellationToken) ?? Task.FromResult(CommandResult.Unsupported(SoundcoreDriver.ReadOnlyMessage));
 
     public Task<CommandResult> SetAncLevelAsync(int level, CancellationToken cancellationToken = default) =>
         Task.FromResult(Options.ValidateAncLevel(level) ?? CommandResult.Unsupported());
@@ -99,7 +80,7 @@ public sealed class SoundcoreNoiseControlFeature : INoiseControlFeature, IAsyncD
         return ValueTask.CompletedTask;
     }
 
-    private static NoiseMode? ModeOf(byte ambient) => ambient switch
+    internal static NoiseMode? ModeOf(byte ambient) => ambient switch
     {
         2 => NoiseMode.Off,
         0 => NoiseMode.NoiseCancelling,
@@ -114,11 +95,26 @@ public sealed class SoundcoreNoiseControlFeature : INoiseControlFeature, IAsyncD
         _ => 2,
     };
 
+    private async Task<CommandResult?> SendAsync(NoiseMode mode, CancellationToken cancellationToken)
+    {
+        byte[] last;
+        lock (_gate)
+        {
+            last = _lastModes.All;
+        }
+
+        var sent = await _session.SendAndConfirmAsync(SoundcoreCommands.SoundModesGroup, SoundcoreCommands.SoundModesSet, _model.ModeGroup!.With(RawOf(mode), last), cancellationToken);
+        return sent.Status == CommandStatus.Failed ? sent : null;
+    }
+
+    private async Task<NoiseMode?> ReadAsync(CancellationToken cancellationToken) =>
+        await _session.AskStateAsync(m => SoundcoreState.TryParse(_model, m), cancellationToken) is { Modes: { } modes } ? ModeOf(modes.Ambient) : null;
+
     private void OnMessage(SoundcoreMessage message)
     {
         SoundcoreSoundModes? modes = message switch
         {
-            { C0: SoundcoreCommands.SoundModesGroup, C1: SoundcoreCommands.SoundModesPush, Body.Length: >= SoundcoreSoundModes.Length } => SoundcoreSoundModes.From(message.Body),
+            { C0: SoundcoreCommands.SoundModesGroup, C1: SoundcoreCommands.SoundModesPush, Body: var body } when body.Length >= (_model.ModeGroup?.Length ?? SoundcoreSoundModes.Length) => SoundcoreSoundModes.From(body, _model),
             _ => SoundcoreState.TryParse(_model, message)?.Modes,
         };
         if (modes is { } m)

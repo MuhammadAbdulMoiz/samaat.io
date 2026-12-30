@@ -1,6 +1,7 @@
 using Samaat.Core.Diagnostics;
 using Samaat.Transport;
 using Windows.Devices.Bluetooth;
+using Windows.Devices.Bluetooth.Advertisement;
 using Windows.Devices.Bluetooth.Rfcomm;
 using Windows.Networking.Sockets;
 using Windows.Storage.Streams;
@@ -147,4 +148,67 @@ internal sealed class WinRtDeviceTransports(BluetoothDevice device, Samaat.Trans
 
     public Task<IRfcommChannel?> OpenRfcommChannelAsync(byte channel, CancellationToken cancellationToken = default) =>
         WinsockRfcommChannel.OpenAsync(device.BluetoothAddress, channel, cancellationToken);
+
+    public ulong? Address => device.BluetoothAddress;
+
+    public async Task<IReadOnlyList<LowEnergyAdvert>> ListenAsync(TimeSpan duration, Func<LowEnergyAdvert, bool> enough, CancellationToken cancellationToken = default)
+    {
+        // Earbuds in their case advertise too. Unless these are playing on this computer there is nothing to look for.
+        if (device.ConnectionStatus != BluetoothConnectionStatus.Connected)
+        {
+            return [];
+        }
+
+        var heard = new Dictionary<ulong, LowEnergyAdvert>();
+        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        // Active: a name often comes only in the answer to a scan request.
+        var watcher = new BluetoothLEAdvertisementWatcher { ScanningMode = BluetoothLEScanningMode.Active };
+        watcher.Received += (_, args) =>
+        {
+            LowEnergyAdvert advert;
+            lock (heard)
+            {
+                advert = ToAdvert(args);
+                advert = heard[advert.Address] = heard.TryGetValue(advert.Address, out var earlier) ? earlier.With(advert) : advert;
+            }
+
+            if (enough(advert))
+            {
+                done.TrySetResult();
+            }
+        };
+
+        // Bluetooth switched off, or no LE on this adapter.
+        watcher.Stopped += (_, _) => done.TrySetResult();
+        watcher.Start();
+        try
+        {
+            await Task.WhenAny(done.Task, Task.Delay(duration, cancellationToken));
+        }
+        finally
+        {
+            watcher.Stop();
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (heard)
+        {
+            return [.. heard.Values];
+        }
+    }
+
+    public async Task<ILowEnergyLink?> ConnectAsync(LowEnergyAdvert advert, CancellationToken cancellationToken = default)
+    {
+        var type = advert.RandomAddress ? BluetoothAddressType.Random : BluetoothAddressType.Public;
+        return await BluetoothLEDevice.FromBluetoothAddressAsync(advert.Address, type).AsTask(cancellationToken) is { } found ? new WinRtGattClient(found) : null;
+    }
+
+    private static LowEnergyAdvert ToAdvert(BluetoothLEAdvertisementReceivedEventArgs args) => new(
+        args.BluetoothAddress,
+        args.BluetoothAddressType == BluetoothAddressType.Random,
+        args.Advertisement.LocalName is { Length: > 0 } name ? name : null,
+        args.Advertisement.ServiceUuids.ToHashSet(),
+        args.Advertisement.ManufacturerData.GroupBy(d => d.CompanyId).ToDictionary(g => g.Key, g => WinRtGattClient.ToArray(g.Last().Data)),
+        args.RawSignalStrengthInDBm);
 }

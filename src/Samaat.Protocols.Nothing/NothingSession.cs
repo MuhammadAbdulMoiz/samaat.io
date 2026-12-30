@@ -69,7 +69,7 @@ internal sealed class NothingSession(IRfcommChannel channel, bool allowWrites, T
 
     private async Task<(NothingMessage? Reply, bool Failed)> SendAsync(ushort command, byte[] payload, CancellationToken cancellationToken)
     {
-        if (NothingCommands.IsWrite(command) && !allowWrites)
+        if (NothingCommands.IsWrite(command) && !AllowWrites)
         {
             throw new InvalidOperationException("This session is read-only.");
         }

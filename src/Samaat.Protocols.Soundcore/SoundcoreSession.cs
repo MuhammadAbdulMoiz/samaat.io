@@ -63,6 +63,35 @@ internal sealed class SoundcoreSession(IRfcommChannel channel, bool allowWrites,
     public Task RequestStateAsync(CancellationToken cancellationToken) =>
         SendAsync(SoundcoreFrame.Encode(SoundcoreCommands.StatusGroup, SoundcoreCommands.State, []), cancellationToken);
 
+    /// <summary>Asks for the state and returns the first message <paramref name="parse"/> accepts; null when none comes in time or the link closes.</summary>
+    public async Task<T?> AskStateAsync<T>(Func<SoundcoreMessage, T?> parse, CancellationToken cancellationToken)
+        where T : class
+    {
+        var reply = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+        void OnMessage(SoundcoreMessage message)
+        {
+            if (parse(message) is { } value)
+            {
+                reply.TrySetResult(value);
+            }
+        }
+
+        Message += OnMessage;
+        try
+        {
+            await RequestStateAsync(cancellationToken);
+            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            var finished = await Task.WhenAny(reply.Task, _closed.Task, Task.Delay(commandTimeout, time, timeoutCts.Token));
+            await timeoutCts.CancelAsync();
+            cancellationToken.ThrowIfCancellationRequested();
+            return finished == reply.Task ? await reply.Task : null;
+        }
+        finally
+        {
+            Message -= OnMessage;
+        }
+    }
+
     /// <summary>Throws <see cref="InvalidOperationException"/> when writes aren't allowed.</summary>
     public Task WriteAsync(byte c0, byte c1, byte[] body, CancellationToken cancellationToken)
     {

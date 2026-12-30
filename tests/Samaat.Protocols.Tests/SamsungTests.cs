@@ -32,6 +32,8 @@ internal static class SamsungVectors
         ["Buds2_rev10"] = new("samsung.galaxy-buds2", "fd2810610a0364640101113300033f2201003c013c0102000366000100100000000011020101000000bea3dd", 100, 100, 51, Wear, Wear, 3, 1),
         ["Buds2Pro_rev13"] = new("samsung.galaxy-buds2-pro", "fd3100610d046464010033580001bf220001460146010000033500030010010101013203010101000cae0100030001000101b637dd", 100, 100, 88, Case, Case, 1, 0),
         ["BudsFe_rev2"] = new("samsung.galaxy-buds-fe", "fd31106102063a590100110000008f3300004a014a01030004650001001000000101110300000000e80300009d0e1d005000c2cfdd", 58, 89, 0, Wear, Wear, 0, 0),
+        // This one is from the newer commit b5906c4f.
+        ["Buds4Pro_rev4"] = new("samsung.galaxy-buds4-pro", "fd411061040d4659010111000000ff220100670167010700049a00020410000000001102000000000000000000000000000000000101000000ff01010000000c00013825dd", 70, 89, 0, Wear, Wear, 0, 1),
     };
 
     public static byte[] Frame(string name) => Convert.FromHexString(All[name].Hex);
@@ -182,13 +184,16 @@ public sealed class SamsungTests
 
     private sealed record Opened(IReadOnlyList<IFeature> Features, FakeRfcommChannel Channel, FakeRfcommTransports Transports, FakeTimeProvider Time);
 
-    private static async Task<Opened> OpenAsync(string vector, bool allowWrites = false, params byte[][] morePushes)
+    private static async Task<Opened> OpenAsync(string vector, bool allowWrites = false, params byte[][] morePushes) =>
+        await OpenAsync(vector, allowWrites, false, morePushes);
+
+    private static async Task<Opened> OpenAsync(string vector, bool allowWrites, bool allowEqualizer, params byte[][] morePushes)
     {
         var channel = new FakeRfcommChannel();
         channel.Emit([SamsungVectors.Frame(vector), .. morePushes]);
         var transports = new FakeRfcommTransports((_, _) => Task.FromResult<IRfcommChannel?>(channel));
         var time = new FakeTimeProvider();
-        var features = await new SamsungDriver(allowWrites).OpenAsync(Context(SamsungVectors.All[vector].Entry, transports, time));
+        var features = await new SamsungDriver(allowWrites, allowEqualizer: allowEqualizer).OpenAsync(Context(SamsungVectors.All[vector].Entry, transports, time));
         return new Opened(features, channel, transports, time);
     }
 
@@ -443,6 +448,28 @@ public sealed class SamsungTests
     }
 
     [Fact]
+    public async Task Writes_AnAckWithAnotherValue_MeansTheModeWasNotTaken()
+    {
+        // SYNTHETIC: the acknowledgement repeats the value the buds now have; here it is still 1, noise cancelling.
+        var opened = await OpenAsync("Buds2_rev10", true);
+        var noise = opened.Features.OfType<INoiseControlFeature>().Single();
+        opened.Channel.Respond = _ => [Frame(SamsungIds.Ack, [SamsungIds.NoiseControlsSet, 1])];
+
+        Assert.Equal(CommandResult.Rejected("The earbuds didn't take the change."), await noise.SetModeAsync(NoiseMode.Transparency));
+        Assert.Equal(NoiseMode.NoiseCancelling, noise.Current.Mode);
+    }
+
+    [Fact]
+    public async Task Writes_TheEqualizerNeedsItsOwnYes()
+    {
+        var opened = await OpenAsync("Buds2_rev10", true);
+        var writes = opened.Channel.Written.Count;
+
+        Assert.Equal(CommandStatus.Unsupported, (await opened.Features.OfType<IEqualizerFeature>().Single().SetPresetAsync(2)).Status);
+        Assert.Equal(writes, opened.Channel.Written.Count);
+    }
+
+    [Fact]
     public async Task Writes_SetModeTimesOutWithoutAnAck()
     {
         var opened = await OpenAsync("Buds2_rev10", true);
@@ -458,7 +485,7 @@ public sealed class SamsungTests
     [Fact]
     public async Task Writes_SetPresetConfirmsOnAck()
     {
-        var opened = await OpenAsync("Buds2_rev10", true);
+        var opened = await OpenAsync("Buds2_rev10", true, true);
         var eq = opened.Features.OfType<IEqualizerFeature>().Single();
         var expected = Frame(SamsungIds.Equalizer, [4]);
         opened.Channel.Respond = f => f.SequenceEqual(expected) ? [Frame(SamsungIds.Ack, [SamsungIds.Equalizer, 4])] : [];
@@ -487,7 +514,7 @@ public sealed class SamsungTests
     [Fact]
     public async Task Writes_AFailedWriteReportsFailed()
     {
-        var opened = await OpenAsync("Buds2_rev10", true);
+        var opened = await OpenAsync("Buds2_rev10", true, true);
         opened.Channel.WriteFails = new IOException("gone");
 
         var result = await opened.Features.OfType<IEqualizerFeature>().Single().SetPresetAsync(1);
@@ -548,6 +575,8 @@ public sealed class SamsungTests
     [InlineData("Galaxy Buds2 Pro (A1B2)", "samsung.galaxy-buds2-pro")]
     [InlineData("Galaxy Buds2 (A1B2)", "samsung.galaxy-buds2")]
     [InlineData("Galaxy Buds3 (X)", "samsung.galaxy-buds3")]
+    [InlineData("Galaxy Buds4 (X)", "samsung.galaxy-buds4")]
+    [InlineData("Galaxy Buds4 Pro (X)", "samsung.galaxy-buds4-pro")]
     [InlineData("Galaxy Buds (X)", "samsung.galaxy-buds")]
     [InlineData("Galaxy Buds+ (X)", "samsung.galaxy-buds-plus")]
     public void SampleNames_ResolveToTheSamsungDriver(string name, string entryId)

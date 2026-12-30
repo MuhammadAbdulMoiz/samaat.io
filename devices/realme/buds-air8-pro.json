@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware: the name and what works come from QuickBuds' list of models confirmed by their owners (https://github.com/spizganed/QuickBuds @ 4c593a31, docs/MODELS.md). A lead, not evidence.
+  "id": "realme.buds-air8-pro",
+  "displayName": "realme Buds Air8 Pro",
+  "manufacturer": "realme",
+  "driver": "oppo-spp",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "realme Buds Air8 Pro".
+    "namePattern": "^realme Buds Air8 Pro$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  "notes": "Works with realme Buds Air8 Pro over the RFCOMM protocol OnePlus, OPPO and realme share, ported from QuickBuds. The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
+}

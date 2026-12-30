@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware by Samaat: from BudsLink (https://github.com/maniacx/BudsLink @ 663e7d14, src/lib/devices/edifierBuds). A lead, not evidence.
+  "id": "edifier.x5-pro",
+  "displayName": "EDIFIER X5 Pro",
+  "manufacturer": "EDIFIER",
+  "driver": "edifier",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "EDIFIER X5 Pro".
+    "namePattern": "^(EDIFIER )?X5 Pro$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  "notes": "Works with EDIFIER X5 Pro over Edifier's Bluetooth serial protocol. Battery and noise mode are read-only for now. The noise mode can't be changed: the only published command came from the maker's app. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
+}

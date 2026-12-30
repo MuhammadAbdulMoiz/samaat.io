@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware: model from BudsLink (https://github.com/maniacx/BudsLink @ 663e7d14, src/lib/devices/sony/deviceConfigs); protocol in docs/protocols/sony.md. A lead, not evidence.
+  "id": "sony.linkbuds-fit",
+  "displayName": "LinkBuds Fit",
+  "manufacturer": "Sony",
+  "driver": "sony-mdr",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "LinkBuds Fit".
+    "namePattern": "LinkBuds Fit"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  "notes": "Works with LinkBuds Fit over Sony's RFCOMM protocol (v2). Battery and noise mode are read-only for now. The noise mode can't be changed: it reports the mode in a newer message that nobody has written to. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
+}

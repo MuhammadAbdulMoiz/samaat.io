@@ -9,23 +9,21 @@ namespace Samaat.Protocols.Sony;
 
 /// <summary>
 /// Off, noise cancelling and transparency from the noise replies and pushes. Read-only unless the driver allows
-/// writes; then the set command is SonyHeadphonesClient's. It shares the battery feature's session; disposing it
+/// writes for this model; a change is then read back. It shares the battery feature's session; disposing it
 /// only detaches its handler.
 /// </summary>
 public sealed class SonyNoiseControlFeature : INoiseControlFeature, IAsyncDisposable
 {
-    private const byte EffectOn = 0x11;
-    private const byte EffectOff = 0x00;
-    private const byte MaxAmbientLevel = 19;
-
     private readonly SonySession _session;
+    private readonly NoiseSwitch? _switch;
     private readonly Lock _gate = new();
     private NoiseControlState _current;
     private SonyNoiseReport _last;
 
-    internal SonyNoiseControlFeature(SonySession session, SonyNoiseReport first)
+    internal SonyNoiseControlFeature(SonySession session, SonyNoiseReport first, Func<CancellationToken, Task<NoiseMode?>> read)
     {
         _session = session;
+        _switch = session.AllowWrites && (!session.IsV2 || first.TypeV2 == SonyNoiseCommand.TypeV2) ? new NoiseSwitch(SendAsync, read, session.Time) : null;
         _last = first;
         _current = new NoiseControlState(first.Mode);
         _session.Message += OnMessage;
@@ -39,7 +37,9 @@ public sealed class SonyNoiseControlFeature : INoiseControlFeature, IAsyncDispos
 
     public Verification Verification => Verification.Unverified;
 
-    public CapabilityAccess Access => _session.AllowWrites ? CapabilityAccess.ReadWrite : CapabilityAccess.ReadOnly;
+    public CapabilityAccess Access => _switch is null ? CapabilityAccess.ReadOnly : CapabilityAccess.ReadWrite;
+
+    public TimeSpan CommandTimeout => _switch?.Timeout ?? CommandRunner.DefaultTimeout;
 
     public NoiseControlState Current
     {
@@ -54,46 +54,9 @@ public sealed class SonyNoiseControlFeature : INoiseControlFeature, IAsyncDispos
 
     public event EventHandler<NoiseControlState>? Changed;
 
-    public async Task<CommandResult> SetModeAsync(NoiseMode mode, CancellationToken cancellationToken = default)
-    {
-        if (Options.ValidateMode(mode) is { } invalid)
-        {
-            return invalid;
-        }
-
-        if (!_session.AllowWrites)
-        {
-            return CommandResult.Unsupported(SonyDriver.ReadOnlyMessage);
-        }
-
-        SonyNoiseReport last;
-        lock (_gate)
-        {
-            last = _last;
-        }
-
-        // shortcut: unverified mapping taken from SonyHeadphonesClient's UI, check with a capture before turning writes on
-        byte[] payload;
-        switch (mode)
-        {
-            case NoiseMode.Transparency:
-                payload = SonyNcAsmCommand.Build(EffectOn, last.Voice, Math.Min(last.AmbientLevel, MaxAmbientLevel));
-                break;
-            case NoiseMode.NoiseCancelling:
-                payload = SonyNcAsmCommand.Build(EffectOff, 0, SonyNcAsmCommand.LevelOff);
-                break;
-            default:
-                return CommandResult.Unsupported("Turning noise control off isn't supported yet.");
-        }
-
-        var result = await _session.SendCommandAsync(payload, cancellationToken);
-        if (result.Succeeded)
-        {
-            Apply(mode);
-        }
-
-        return result;
-    }
+    public Task<CommandResult> SetModeAsync(NoiseMode mode, CancellationToken cancellationToken = default) =>
+        Options.ValidateMode(mode) is { } invalid ? Task.FromResult(invalid)
+        : _switch?.ToAsync(mode, cancellationToken) ?? Task.FromResult(CommandResult.Unsupported(SonyDriver.ReadOnlyMessage));
 
     public Task<CommandResult> SetAncLevelAsync(int level, CancellationToken cancellationToken = default) =>
         Task.FromResult(Options.ValidateAncLevel(level) ?? CommandResult.Unsupported());
@@ -113,16 +76,30 @@ public sealed class SonyNoiseControlFeature : INoiseControlFeature, IAsyncDispos
         return ValueTask.CompletedTask;
     }
 
+    private async Task<CommandResult?> SendAsync(NoiseMode mode, CancellationToken cancellationToken)
+    {
+        SonyNoiseReport last;
+        lock (_gate)
+        {
+            last = _last;
+        }
+
+        // The ACK only says the bytes arrived; a missing one doesn't mean the change was refused.
+        var sent = await _session.SendCommandAsync(_session.IsV2 ? SonyNoiseCommand.V2(mode, last) : SonyNoiseCommand.V1(mode, last), cancellationToken);
+        return sent.Status == CommandStatus.Failed ? sent : null;
+    }
+
     private void OnMessage(byte[] payload)
     {
-        if (SonyNoiseReport.TryParse(payload) is not { } report)
+        if (SonyNoiseReport.TryParse(payload, _session.IsV2) is not { } report)
         {
             return;
         }
 
         lock (_gate)
         {
-            _last = report;
+            // Outside ambient sound some headsets report a level of 0; the one used last is kept for the next time.
+            _last = report.AmbientLevel == 0 ? report with { AmbientLevel = _last.AmbientLevel } : report;
         }
 
         Apply(report.Mode);

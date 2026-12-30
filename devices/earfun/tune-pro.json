@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware by Samaat: from earfun-tune-pro (https://github.com/khajiitvaper2017/earfun-tune-pro @ 4a73304f), which was tested on one. A lead, not evidence.
+  "id": "earfun.tune-pro",
+  "displayName": "EarFun Tune Pro",
+  "manufacturer": "EarFun",
+  "driver": "earfun",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "EarFun Tune Pro".
+    "namePattern": "^EarFun Tune Pro$"
+  },
+  "verified": false,
+  "features": ["battery.combined", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  "notes": "Works with EarFun Tune Pro over EarFun's Bluetooth serial protocol. The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
+}

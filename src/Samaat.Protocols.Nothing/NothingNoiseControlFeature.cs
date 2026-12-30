@@ -14,8 +14,12 @@ namespace Samaat.Protocols.Nothing;
 /// </summary>
 public sealed class NothingNoiseControlFeature : INoiseControlFeature, IAsyncDisposable
 {
+    // The verified CMF Buds answer with the new mode at once; the others get a little longer to say it.
+    private static readonly TimeSpan[] Waits = [TimeSpan.Zero, TimeSpan.FromMilliseconds(200), TimeSpan.FromMilliseconds(500)];
+
     private readonly NothingSession _session;
     private readonly bool _ownsSession;
+    private readonly NothingModel _model;
     private readonly Lock _gate = new();
     private NoiseControlState _current = new(NoiseMode.Off);
     private byte _lastNoiseCancelling = NothingAnc.DefaultNoiseCancelling;
@@ -24,6 +28,7 @@ public sealed class NothingNoiseControlFeature : INoiseControlFeature, IAsyncDis
     {
         _session = session;
         _ownsSession = ownsSession;
+        _model = model;
         Options = new NoiseControlOptions(model.NoiseModes);
         if (NothingAnc.RawOf(first) is { } raw)
         {
@@ -39,7 +44,7 @@ public sealed class NothingNoiseControlFeature : INoiseControlFeature, IAsyncDis
 
     public CapabilitySource Source => CapabilitySource.RuntimeQuery;
 
-    public Verification Verification => Verification.Verified;
+    public Verification Verification => _model.Verification;
 
     public CapabilityAccess Access => _session.AllowWrites ? CapabilityAccess.ReadWrite : CapabilityAccess.ReadOnly;
 
@@ -65,7 +70,7 @@ public sealed class NothingNoiseControlFeature : INoiseControlFeature, IAsyncDis
 
         if (!_session.AllowWrites)
         {
-            return CommandResult.Unsupported(NothingDriver.ReadOnlyMessage);
+            return CommandResult.Unsupported(_model.ReadOnlyMessage);
         }
 
         byte raw;
@@ -86,16 +91,42 @@ public sealed class NothingNoiseControlFeature : INoiseControlFeature, IAsyncDis
         }
 
         // The ack means the buds took it; read back what they are actually doing.
-        var reread = await _session.RequestAsync(NothingCommands.AncRead, [], cancellationToken);
-        var actual = reread is { } message ? NothingAnc.RawOf(message) : null;
-        if (actual is null)
+        var told = false;
+        foreach (var wait in Waits)
         {
-            Apply(raw);
-            return CommandResult.Confirmed;
+            if (wait > TimeSpan.Zero)
+            {
+                await Task.Delay(wait, _session.Time, cancellationToken);
+            }
+
+            if (await _session.RequestAsync(NothingCommands.AncRead, [], cancellationToken) is { } message && NothingAnc.RawOf(message) is { } actual)
+            {
+                told = true;
+                Apply(actual);
+                if (Current.Mode == mode)
+                {
+                    return CommandResult.Confirmed;
+                }
+            }
+
+            if (_model.Verified)
+            {
+                break;
+            }
         }
 
-        Apply(actual.Value);
-        return Current.Mode == mode ? CommandResult.Confirmed : CommandResult.Rejected("The earbuds didn't switch to that mode.");
+        if (told)
+        {
+            return CommandResult.Rejected("The earbuds didn't switch to that mode.");
+        }
+
+        if (!_model.Verified)
+        {
+            return new CommandResult(CommandStatus.TimedOut);
+        }
+
+        Apply(raw);
+        return CommandResult.Confirmed;
     }
 
     public Task<CommandResult> SetAncLevelAsync(int level, CancellationToken cancellationToken = default) =>
@@ -137,7 +168,7 @@ public sealed class NothingNoiseControlFeature : INoiseControlFeature, IAsyncDis
                 _lastNoiseCancelling = raw;
             }
 
-            if (NothingAnc.ModeOf(raw) is not { } mode || _current.Mode == mode)
+            if (NothingAnc.ModeOf(_model, raw) is not { } mode || _current.Mode == mode)
             {
                 return;
             }

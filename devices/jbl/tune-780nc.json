@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware by Samaat: from recordings in JBLProtocol4 (https://github.com/NeoHBz/JBLProtocol4 @ e7a5a503630a3cb727ece2dbba92cf802d2e8337). A lead, not evidence.
+  "id": "jbl.tune-780nc",
+  "displayName": "JBL Tune 780NC",
+  "manufacturer": "JBL",
+  "driver": "jbl-protocol4",
+  "match": {
+    // Matched against the Bluetooth name.
+    "namePattern": "^JBL T(une|UNE)\\s?780NC$"
+  },
+  "verified": false,
+  "features": ["battery.combined", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  "notes": "Works with JBL Tune 780NC over JBL's control service on Bluetooth LE, which Samaat looks for nearby. The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-noise-switching.md."
+}

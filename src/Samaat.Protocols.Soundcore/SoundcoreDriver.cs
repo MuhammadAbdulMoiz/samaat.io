@@ -68,7 +68,8 @@ public sealed class SoundcoreDriver(bool allowWrites = false, TimeSpan? commandT
             }
 
             var features = new List<IFeature> { new SoundcoreBatteryFeature(session, model, state0) };
-            if (model.SoundModesOffset is not null)
+            // A mode Samaat has no name for (Liberty 4 Pro's airplane mode) gives no noise feature rather than a wrong "Off".
+            if (state0.Modes is { } modes && SoundcoreNoiseControlFeature.ModeOf(modes.Ambient) is not null)
             {
                 features.Add(new SoundcoreNoiseControlFeature(session, model, state0));
             }

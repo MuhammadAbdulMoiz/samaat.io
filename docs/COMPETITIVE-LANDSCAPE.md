@@ -33,7 +33,7 @@ Samaat's column is what the code and the hardware notes support today ([README](
 | Android | ✅ ([samaat-mobile](https://github.com/MuhammadAbdulMoiz/samaat-mobile)) | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ |
 | Linux / macOS | Simulated devices only | ❌ | Linux | Linux | ❌ | Both | Linux |
 | Battery per bud and case | ✅ (Jieli, Fast Pair; Windows overall battery for anything else) | ✅ | ✅ *(press coverage)* | ✅ | – | ✅ ("detailed battery statistics") | – |
-| Noise control | ✅ Jieli; Bose read only | ✅ | ✅ *(press coverage)* | ✅ | – | ✅ *(unverified)* | ✅ *(unverified)* |
+| Noise control | ✅ 147 models *(145 not tried on real ones yet)* | ✅ | ✅ *(press coverage)* | ✅ | – | ✅ *(unverified)* | ✅ *(unverified)* |
 | EQ | ✅ Jieli presets | ✅ | – | ✅ | – | ✅ *(unverified)* | ✅ *(unverified)* |
 | **Move earbuds between phone and PC** | ✅ from either side, with rollback | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Share audio to several outputs** | ✅ with per-output delay | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
@@ -53,7 +53,7 @@ The ❌ cells in the handoff and audio-sharing rows mean the README describes no
 - **The honest capability model:** every control a model lacks is shown greyed out with the reason, and a model is "verified" only with hardware evidence (CONTRIBUTING checklist). PairFree's README admits "most models have not been tried on real earbuds yet"; Samaat keeps that state visible instead of hiding it.
 - **Any headset works a little:** battery, connect and sharing through Windows, before any vendor protocol exists.
 
-**The gap: brands.** Samaat speaks three vendor protocols (Jieli RCSP, Google Fast Pair, Bose BMAP read-only) with five models on record. PairFree lists 12 brands, QuickBuds 140 models, Gadgetbridge many more. Brand coverage is the gap to close, and porting GPL/MIT/Apache protocol code is how.
+**The gap: evidence.** Samaat has 250 models from 28 brands on record since 2026-12-30, but only a handful were tried on real earbuds with it. Reports from owners are the gap to close now.
 
 ## Porting order
 
@@ -77,3 +77,10 @@ Another project's model list is a lead, not evidence: a ported model stays `"ver
 - PairFree on F-Droid: [io.github.omegadestroyer.pairfree](https://f-droid.org/packages/io.github.omegadestroyer.pairfree/) (licence "GPL-3.0-or-later", "no internet access").
 - BudsLink: [AUR budslink-git](https://aur.archlinux.org/packages/budslink-git) (GPL-3.0-or-later), [LinuxLinks](https://www.linuxlinks.com/budslink-monitor-control-bluetooth-earbuds/), [Linuxiac](https://linuxiac.com/budslink-brings-airpods-and-galaxy-buds-controls-to-linux/) (brand list).
 - Gadgetbridge's upstream is [Codeberg](https://codeberg.org/Freeyourgadget/Gadgetbridge); its current device list is at [gadgetbridge.org/gadgets](https://gadgetbridge.org/gadgets/) (*not reached from this session*).
+
+## Update, 2026-12-30: 75 projects read
+
+A second search read 75 projects and ported from, or took recordings from, 20. Per-brand sources, licences and the brands left out are in [the decision](decisions/2026-12-30-more-earbuds.md). For the next round:
+
+- **Bluetooth LE control on its own address** (JBL, QCY, TOZO, Baseus, Fairbuds): [jbl-on-mac](https://github.com/aimpr0xy/jbl-on-mac) (GPL-3.0, from traffic captures), [JBLProtocol4](https://github.com/NeoHBz/JBLProtocol4), [qcy-control-macos](https://github.com/Muyubu1/qcy-control-macos), [qcyx](https://github.com/allansomensi/qcyx), [tozo-control](https://github.com/GabriWar/tozo-control), [fairbuds](https://github.com/jurf/fairbuds) (MIT).
+- **Same chip, more brands:** oraimo's Bluetrum "AB Mate" protocol and Airoha's RACE are shared by many low-cost earbuds. One owner's report is enough to add a model.

@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware by Samaat: from an owner's device report in PairFree (https://github.com/Omega-Destroyer/PairFree @ 67877f47, data/soundpeats/reports). A lead, not evidence.
+  "id": "soundpeats.clip1",
+  "displayName": "SOUNDPEATS Clip1",
+  "manufacturer": "SOUNDPEATS",
+  "driver": "gaia",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "SOUNDPEATS Clip1".
+    "namePattern": "^SOUNDPEATS Clip1$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case"],
+  "verifiedFirmware": [],
+  "notes": "Works with SOUNDPEATS Clip1 over the Bluetooth serial link, with the brand's own GAIA commands. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

@@ -205,7 +205,7 @@ public sealed class WindowsDeviceSource : IDeviceSource
         var isDriver = resolution.Kind == DriverResolutionKind.Driver;
         if (isDriver)
         {
-            budget.CancelAfter(resolution.ProtocolFallback ? FallbackProbeBudget : DriverBudget);
+            budget.CancelAfter(resolution.ProtocolFallback ? FallbackProbeBudget : resolution.Driver?.OpenBudget ?? DriverBudget);
         }
 
         var bleToken = isDriver ? budget.Token : cancellationToken;

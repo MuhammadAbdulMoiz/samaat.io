@@ -16,6 +16,7 @@ public sealed class NothingEqualizerFeature : IEqualizerFeature, IAsyncDisposabl
 {
     private readonly NothingSession _session;
     private readonly bool _ownsSession;
+    private readonly NothingModel _model;
     private readonly Lock _gate = new();
     private int? _currentId;
 
@@ -23,6 +24,7 @@ public sealed class NothingEqualizerFeature : IEqualizerFeature, IAsyncDisposabl
     {
         _session = session;
         _ownsSession = ownsSession;
+        _model = model;
         Presets = model.Presets;
         _currentId = IdOf(first);
         _session.Message += OnMessage;
@@ -32,7 +34,7 @@ public sealed class NothingEqualizerFeature : IEqualizerFeature, IAsyncDisposabl
 
     public CapabilitySource Source => CapabilitySource.RuntimeQuery;
 
-    public Verification Verification => Verification.Verified;
+    public Verification Verification => _model.Verification;
 
     public int? CurrentPresetId
     {
@@ -54,9 +56,9 @@ public sealed class NothingEqualizerFeature : IEqualizerFeature, IAsyncDisposabl
             return CommandResult.Rejected("That equalizer preset isn't available on this device.");
         }
 
-        if (!_session.AllowWrites)
+        if (!_session.AllowWrites || !_model.Verified)
         {
-            return CommandResult.Unsupported(NothingDriver.ReadOnlyMessage);
+            return CommandResult.Unsupported(_model.ReadOnlyMessage);
         }
 
         var sent = await _session.WriteAsync(NothingCommands.EqSet, [(byte)presetId, 0x00], cancellationToken);
@@ -65,7 +67,7 @@ public sealed class NothingEqualizerFeature : IEqualizerFeature, IAsyncDisposabl
             return sent;
         }
 
-        var reread = await _session.RequestAsync(NothingCommands.EqRead, [], cancellationToken);
+        var reread = await _session.RequestAsync(_model.EqRead, [], cancellationToken);
         if (reread is null)
         {
             Apply(presetId);
@@ -85,14 +87,16 @@ public sealed class NothingEqualizerFeature : IEqualizerFeature, IAsyncDisposabl
         }
     }
 
+    private bool IsPreset(NothingMessage message) => message.Command == NothingCommands.ReplyTo(_model.EqRead);
+
     private int? IdOf(NothingMessage message) =>
-        message is { Command: NothingCommands.EqReply, Payload.Length: >= 1 } && Presets.Any(p => p.Id == message.Payload[0])
+        IsPreset(message) && message.Payload.Length >= 1 && Presets.Any(p => p.Id == message.Payload[0])
             ? message.Payload[0]
             : null;
 
     private void OnMessage(NothingMessage message)
     {
-        if (message.Command == NothingCommands.EqReply)
+        if (IsPreset(message))
         {
             Apply(IdOf(message));
         }

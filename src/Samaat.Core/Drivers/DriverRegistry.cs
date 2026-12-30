@@ -20,6 +20,9 @@ public interface IEarbudDriver
     /// <summary>True when the driver's features re-open their own session after the earbuds return (on RefreshAsync). False: the platform rebuilds the device on reconnect.</summary>
     bool ReconnectsItself => false;
 
+    /// <summary>How long opening may take, for a driver that first has to look for the earbuds. Null: the platform's own limit.</summary>
+    TimeSpan? OpenBudget => null;
+
     Task<IReadOnlyList<IFeature>> OpenAsync(DriverContext context, CancellationToken cancellationToken = default);
 }
 
@@ -70,12 +73,7 @@ public sealed class DriverRegistry(DeviceCatalog catalog)
             return new DriverResolution(DriverResolutionKind.Generic, null, null);
         }
 
-        if (_drivers.TryGetValue(entry.Driver, out var driver))
-        {
-            return new DriverResolution(DriverResolutionKind.Driver, entry, driver);
-        }
-
-        // A model with no driver of its own still gets the best protocol driver its signals match; the model entry keeps the identity.
+        // The best protocol driver the signals match, whatever the model says.
         var protocolDriver = Catalog.Entries
             .Where(e => e.Generic && _drivers.ContainsKey(e.Driver))
             .Select(e => (e.Driver, Score: e.Match.Score(signals)))
@@ -84,6 +82,14 @@ public sealed class DriverRegistry(DeviceCatalog catalog)
             .Select(x => _drivers[x.Driver])
             .FirstOrDefault();
 
+        if (_drivers.TryGetValue(entry.Driver, out var driver))
+        {
+            // An unverified model's own driver may give nothing on real earbuds; the protocol driver is then the second try.
+            var useBoth = !entry.Generic && !entry.Verified && protocolDriver is not null && protocolDriver != driver;
+            return new DriverResolution(DriverResolutionKind.Driver, entry, useBoth ? new DriverWithFallback(driver, protocolDriver!) : driver);
+        }
+
+        // A model with no driver of its own gets the protocol driver; the model entry keeps the identity.
         return protocolDriver is null
             ? new DriverResolution(DriverResolutionKind.KnownModelNoDriver, entry, null)
             : new DriverResolution(DriverResolutionKind.Driver, entry, protocolDriver, ProtocolFallback: true);

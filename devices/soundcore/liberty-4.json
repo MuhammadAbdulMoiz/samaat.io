@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware: name and features come from OpenSCQ30's model list (https://github.com/Oppzippy/OpenSCQ30 @ b9d2bab0, README and lib/src/devices/soundcore/a3953.rs). A lead, not evidence.
+  "id": "soundcore.liberty-4",
+  "displayName": "Liberty 4",
+  "manufacturer": "Soundcore",
+  "driver": "soundcore-spp",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "Soundcore Liberty 4".
+    "namePattern": "^(Anker )?(Soundcore )?Liberty 4$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency", "eq.presets"],
+  "verifiedFirmware": [],
+  "notes": "Works with Liberty 4 over Soundcore's RFCOMM protocol, ported from OpenSCQ30. Battery, noise mode and EQ preset are read-only for now. The noise mode can't be changed: the only published command came from the maker's app. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
+}

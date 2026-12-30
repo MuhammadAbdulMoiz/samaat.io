@@ -3,7 +3,7 @@
   "id": "bose.qc-headphones",
   "displayName": "Bose QC Headphones",
   "manufacturer": "Bose",
-  // Current noise mode (Quiet/Aware) is read over BMAP on raw RFCOMM channel 8/9, read-only (no mode switching yet); battery comes from Windows HFP. See docs/protocols/bose-bmap.md.
+  // Battery and the current noise mode (Quiet/Aware) are read over BMAP on raw RFCOMM channel 8/9, read-only (no mode switching yet). See docs/protocols/bose-bmap.md.
   "driver": "bose-bmap",
   "match": {
     // Observed on the paired headset: DeviceID VID 0x009E (Bose), PID 0x4075, name "Bose QC Headphones".
@@ -15,9 +15,9 @@
   },
   "adapter": "bose-bmap",
   "verified": false,
-  "features": ["noise.anc", "noise.transparency"],
+  "features": ["battery.combined", "noise.anc", "noise.transparency"],
   "verifiedFirmware": [],
   // Product photo (user-supplied), background removed; shown in the device rail.
   "image": "qc-headphones.png",
-  "notes": "Current noise mode (Quiet/Aware) is read over BMAP on raw RFCOMM channel 8/9, read-only, no mode switching yet; battery is one combined level from Windows HFP (Hands-Free AG node), only while connected. See docs/protocols/bose-bmap.md."
+  "notes": "Battery and noise mode (Quiet, Aware) over BMAP on raw RFCOMM channel 8/9. The noise mode can be changed. If BMAP doesn't answer, the battery is the one Windows shows (Hands-Free). See docs/protocols/bose-bmap.md and docs/decisions/2026-12-30-noise-switching.md."
 }

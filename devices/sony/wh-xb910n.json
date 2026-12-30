@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware: model from SonyBridge (https://github.com/AmitRajput-Dev/SonyBridge @ d4d1cdb9, README.md) and BudsLink (https://github.com/maniacx/BudsLink @ 663e7d14, src/lib/devices/sony/deviceConfigs); protocol in docs/protocols/sony.md. A lead, not evidence.
+  "id": "sony.wh-xb910n",
+  "displayName": "WH-XB910N",
+  "manufacturer": "Sony",
+  "driver": "sony-mdr",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "WH-XB910N".
+    "namePattern": "WH-XB910N"
+  },
+  "verified": false,
+  "features": ["battery.combined", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  "notes": "Works with WH-XB910N over Sony's RFCOMM protocol (v2). The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
+}

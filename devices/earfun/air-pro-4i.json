@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware by Samaat: from EarFun Panel (https://github.com/xue-yuki/earfun-linux @ 02f730db), which was tested on one. A lead, not evidence.
+  "id": "earfun.air-pro-4i",
+  "displayName": "EarFun Air Pro 4i",
+  "manufacturer": "EarFun",
+  "driver": "earfun",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "EarFun Air Pro 4i".
+    "namePattern": "^EarFun Air Pro 4i$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  "notes": "Works with EarFun Air Pro 4i over EarFun's Bluetooth serial protocol. The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
+}

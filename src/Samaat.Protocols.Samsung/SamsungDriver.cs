@@ -12,9 +12,10 @@ namespace Samaat.Protocols.Samsung;
 /// <summary>
 /// Samsung Galaxy Buds over RFCOMM: battery, and noise mode and EQ preset where the model has them, from the
 /// status the buds push. With <c>allowWrites</c> false (the default) nothing is ever written to the buds and noise
-/// and EQ are read-only; with it true the driver answers each status with MANAGER_INFO and the setters send commands.
+/// and EQ are read-only; with it true the driver answers each status with MANAGER_INFO, as upstream always does, and
+/// the noise setter sends commands. The EQ setter does only with <c>allowEqualizer</c> too.
 /// </summary>
-public sealed class SamsungDriver(bool allowWrites = false, TimeSpan? firstStatusTimeout = null, TimeSpan? commandTimeout = null) : IEarbudDriver
+public sealed class SamsungDriver(bool allowWrites = false, TimeSpan? firstStatusTimeout = null, TimeSpan? commandTimeout = null, bool allowEqualizer = false) : IEarbudDriver
 {
     public const string DriverId = "samsung-spp";
 
@@ -76,7 +77,7 @@ public sealed class SamsungDriver(bool allowWrites = false, TimeSpan? firstStatu
 
             if (model.EqOffset is not null)
             {
-                features.Add(new SamsungEqualizerFeature(session, model, status0));
+                features.Add(new SamsungEqualizerFeature(session, model, status0, allowWrites && allowEqualizer));
             }
 
             return features;

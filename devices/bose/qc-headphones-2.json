@@ -1,0 +1,17 @@
+{
+  // Not observed on hardware by Samaat: from bosectl (https://github.com/aaronsb/bosectl @ 67386bff), which was tested on one. A lead, not evidence.
+  "id": "bose.qc-headphones-2",
+  "displayName": "Bose QuietComfort Headphones (2nd Gen)",
+  "manufacturer": "Bose",
+  "driver": "bose-bmap",
+  "match": {
+    // Its Bluetooth name isn't recorded anywhere, so only the product ID it reports is matched. DeviceProfileDb reads deviceId.
+    "deviceId": { "vid": "0x009E", "pid": "0x4083" },
+    "vendorId": "0x009E",
+    "productId": "0x4083"
+  },
+  "verified": false,
+  "features": ["battery.combined", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  "notes": "Works with Bose QuietComfort Headphones (2nd Gen) over BMAP on a numbered Bluetooth channel. The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
+}
