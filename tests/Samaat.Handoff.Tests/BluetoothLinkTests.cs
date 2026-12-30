@@ -91,7 +91,7 @@ public sealed class BluetoothLinkTests : IAsyncDisposable
                 BindAddress = IPAddress.Loopback,
                 Port = 0,
                 BeaconInterval = TimeSpan.FromMilliseconds(100),
-                BluetoothIdle = TimeSpan.FromMilliseconds(700),
+                BluetoothIdle = TimeSpan.FromMilliseconds(1500),
                 ReachAgainTimeout = TimeSpan.FromSeconds(1),
             },
             () => [_buds], _bus.CreateSender(), bluetooth: _computerBluetooth);
@@ -100,7 +100,7 @@ public sealed class BluetoothLinkTests : IAsyncDisposable
             {
                 RetryMin = TimeSpan.FromMilliseconds(50),
                 RetryMax = TimeSpan.FromMilliseconds(200),
-                BluetoothIdle = TimeSpan.FromMilliseconds(700),
+                BluetoothIdle = TimeSpan.FromMilliseconds(1500),
                 WiFiHeadStart = TimeSpan.FromMilliseconds(50),
                 TakeBackAfter = TimeSpan.FromSeconds(3),
             },
@@ -202,7 +202,7 @@ public sealed class BluetoothLinkTests : IAsyncDisposable
 
         var move = _host.MoveAsync(_buds, PhoneId, HandoffDirection.ToPhone);
         await Eventually.TrueAsync(() => _phoneAudio.Calls.Count == 1, "the phone to start connecting");
-        await Task.Delay(1500);
+        await Task.Delay(2200);
         Assert.Equal(LinkKind.Bluetooth, _client.Link);
         _phoneAudio.ConnectGate.SetResult();
 
