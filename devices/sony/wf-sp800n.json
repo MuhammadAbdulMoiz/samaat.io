@@ -11,5 +11,8 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "wf-sp800n.webp",
+  "images": { "left": "wf-sp800n-left.webp", "right": "wf-sp800n-right.webp", "case": "wf-sp800n-case.webp" },
   "notes": "Works with WF-SP800N over Sony's RFCOMM protocol (v1). Battery and noise mode are read-only for now. The noise mode can't be changed: no open project names it as one the command works on. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
 }

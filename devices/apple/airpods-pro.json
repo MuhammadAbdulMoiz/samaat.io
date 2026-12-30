@@ -1,0 +1,18 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "apple.airpods-pro",
+  "displayName": "Apple AirPods Pro",
+  "manufacturer": "Apple",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "AirPods Pro"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "airpods-pro.webp",
+  "images": { "left": "airpods-pro-left.webp", "right": "airpods-pro-right.webp", "case": "airpods-pro-case.webp" },
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

@@ -11,5 +11,13 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "buds-t310.webp",
+  "images": { "left": "buds-t310-left.webp", "right": "buds-t310-right.webp", "case": "buds-t310-case.webp" },
+  "colours": [
+    { "name": "Monet Purple", "swatch": "#ab9bd2" },
+    { "name": "Agile White", "swatch": "#f1f1ee", "image": "buds-t310.agile-white.webp", "images": { "left": "buds-t310.agile-white-left.webp", "right": "buds-t310.agile-white-right.webp", "case": "buds-t310.agile-white-case.webp" } },
+    { "name": "Vibrant Black", "swatch": "#25262a", "image": "buds-t310.vibrant-black.webp", "images": { "left": "buds-t310.vibrant-black-left.webp", "right": "buds-t310.vibrant-black-right.webp", "case": "buds-t310.vibrant-black-case.webp" } }
+  ],
   "notes": "Works with realme Buds T310 over the RFCOMM protocol OnePlus, OPPO and realme share, ported from QuickBuds. The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
 }

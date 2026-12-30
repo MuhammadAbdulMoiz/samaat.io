@@ -128,7 +128,7 @@
             <ui:MoveTrack Grid.Column="1" Position="{Binding TrackPosition}">
               <!-- What moves: the device itself, or Samaat's drawing of earbuds or a headset -->
               <Panel DataContext="{Binding $parent[UserControl].DataContext}" x:DataType="overview:DeviceViewModel">
-                <Image Source="{Binding ArtworkImage}" Height="44" MaxWidth="64" Stretch="Uniform" IsVisible="{Binding HasArtworkImage}" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                <Image Source="{Binding ArtworkThumb}" Height="44" MaxWidth="64" Stretch="Uniform" IsVisible="{Binding HasArtworkImage}" RenderOptions.BitmapInterpolationMode="HighQuality" />
                 <StackPanel Orientation="Horizontal" Spacing="2" IsVisible="{Binding ShowDrawnBuds}">
                   <ui:BudArt Piece="LeftBud" Height="32" />
                   <ui:BudArt Piece="RightBud" Height="32" />

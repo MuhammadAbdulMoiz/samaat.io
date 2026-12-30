@@ -11,5 +11,12 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "enco-air5-pro.webp",
+  "images": { "left": "enco-air5-pro-left.webp", "right": "enco-air5-pro-right.webp", "case": "enco-air5-pro-case.webp" },
+  "colours": [
+    { "name": "Matte Black", "swatch": "#222327" },
+    { "name": "Pearl White", "swatch": "#eeede9", "image": "enco-air5-pro.pearl-white.webp", "images": { "left": "enco-air5-pro.pearl-white-left.webp", "right": "enco-air5-pro.pearl-white-right.webp", "case": "enco-air5-pro.pearl-white-case.webp" } }
+  ],
   "notes": "Works with OPPO Enco Air5 Pro over the RFCOMM protocol OnePlus, OPPO and realme share, ported from QuickBuds. The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
 }

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Input;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avalonia.Controls;
@@ -88,6 +89,7 @@ public partial class MainWindow : Window
         if (_viewModel is not null)
         {
             _viewModel.PropertyChanged += OnViewModelChanged;
+            _viewModel.PickPicture = PickPictureAsync;
         }
 
         if (_settings is not null)
@@ -104,6 +106,16 @@ public partial class MainWindow : Window
         UpdateCompact();
         ApplyMotion();
         ApplyLayout();
+    }
+
+    private async Task<Stream?> PickPictureAsync()
+    {
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Choose a picture of your earbuds",
+            FileTypeFilter = [new FilePickerFileType("Pictures") { Patterns = ["*.png", "*.jpg", "*.jpeg", "*.webp"], MimeTypes = ["image/png", "image/jpeg", "image/webp"] }, FilePickerFileTypes.All],
+        });
+        return files.Count == 0 ? null : await files[0].OpenReadAsync();
     }
 
     private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)

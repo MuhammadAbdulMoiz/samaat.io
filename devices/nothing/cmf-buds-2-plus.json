@@ -11,5 +11,12 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency", "eq.presets"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "cmf-buds-2-plus.webp",
+  "images": { "left": "cmf-buds-2-plus-left.webp", "right": "cmf-buds-2-plus-right.webp", "case": "cmf-buds-2-plus-case.webp" },
+  "colours": [
+    { "name": "Blue", "swatch": "#39405f" },
+    { "name": "Light Grey", "swatch": "#cfd0ce", "image": "cmf-buds-2-plus.light-grey.webp", "images": { "left": "cmf-buds-2-plus.light-grey-left.webp", "right": "cmf-buds-2-plus.light-grey-right.webp", "case": "cmf-buds-2-plus.light-grey-case.webp" } }
+  ],
   "notes": "Works with CMF Buds 2 Plus over Nothing's RFCOMM protocol, ported from BudsLink. The noise mode can be changed; battery and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
 }

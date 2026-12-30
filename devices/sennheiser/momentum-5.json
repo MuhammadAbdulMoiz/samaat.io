@@ -11,5 +11,12 @@
   "verified": false,
   "features": ["battery.combined", "noise.anc", "noise.transparency"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "momentum-5.webp",
+  "colours": [
+    { "name": "Denim", "swatch": "#40557a" },
+    { "name": "Bronze", "swatch": "#8b6a4e", "image": "momentum-5.bronze.webp" },
+    { "name": "Lavender", "swatch": "#b3a7cc", "image": "momentum-5.lavender.webp" }
+  ],
   "notes": "Works with MOMENTUM 5 over the Bluetooth serial link, with the brand's own GAIA commands. Battery and noise mode are read-only for now. The noise mode can't be changed: the open project this comes from doesn't write to firmware it hasn't tried. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
 }

@@ -11,5 +11,8 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "buds-air-3-neo.webp",
+  "images": { "left": "buds-air-3-neo-left.webp", "right": "buds-air-3-neo-right.webp", "case": "buds-air-3-neo-case.webp" },
   "notes": "Works with realme Buds Air 3 Neo over the RFCOMM protocol OnePlus, OPPO and realme share, ported from QuickBuds. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
 }

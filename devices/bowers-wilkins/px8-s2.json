@@ -1,0 +1,23 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "bowers-wilkins.px8-s2",
+  "displayName": "Bowers & Wilkins Px8 S2",
+  "manufacturer": "Bowers & Wilkins",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "(?i)Px8 ?S2"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "px8-s2.webp",
+  "colours": [
+    { "name": "Onyx Black", "swatch": "#1c1d20" },
+    { "name": "Warm Stone", "swatch": "#d6ccbd", "image": "px8-s2.warm-stone.webp" },
+    { "name": "Midnight Blue", "swatch": "#27324a", "image": "px8-s2.midnight-blue.webp" },
+    { "name": "Pearl Blue", "swatch": "#b7c4d2", "image": "px8-s2.pearl-blue.webp" }
+  ],
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

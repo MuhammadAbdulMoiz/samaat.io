@@ -11,5 +11,8 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "eq.presets"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "ear-open.webp",
+  "images": { "left": "ear-open-left.webp", "right": "ear-open-right.webp", "case": "ear-open-case.webp" },
   "notes": "Works with Nothing Ear (open) over Nothing's RFCOMM protocol, ported from BudsLink. Battery and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
 }

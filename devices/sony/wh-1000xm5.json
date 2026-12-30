@@ -11,5 +11,13 @@
   "verified": false,
   "features": ["battery.combined", "noise.anc", "noise.transparency"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "wh-1000xm5.webp",
+  "colours": [
+    { "name": "Platinum Silver", "swatch": "#dcd8d0" },
+    { "name": "Black", "swatch": "#222327", "image": "wh-1000xm5.black.webp" },
+    { "name": "Midnight Blue", "swatch": "#2f3c55", "image": "wh-1000xm5.midnight-blue.webp" },
+    { "name": "Smoky Pink", "swatch": "#cda79d", "image": "wh-1000xm5.smoky-pink.webp" }
+  ],
   "notes": "Works with WH-1000XM5 over Sony's RFCOMM protocol (v2). The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
 }

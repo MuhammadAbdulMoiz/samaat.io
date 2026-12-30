@@ -11,5 +11,13 @@
   "verified": false,
   "features": ["battery.left", "battery.right"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "c50i.webp",
+  "images": { "left": "c50i-left.webp", "right": "c50i-right.webp", "case": "c50i-case.webp" },
+  "colours": [
+    { "name": "Purple", "swatch": "#a594cf" },
+    { "name": "Midnight Black", "swatch": "#222327", "image": "c50i.midnight-black.webp", "images": { "left": "c50i.midnight-black-left.webp", "right": "c50i.midnight-black-right.webp", "case": "c50i.midnight-black-case.webp" } },
+    { "name": "Pearl White", "swatch": "#eeedea", "image": "c50i.pearl-white.webp", "images": { "left": "c50i.pearl-white-left.webp", "right": "c50i.pearl-white-right.webp", "case": "c50i.pearl-white-case.webp" } }
+  ],
   "notes": "Works with Soundcore C50i over Soundcore's RFCOMM protocol, ported from OpenSCQ30. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
 }

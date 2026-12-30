@@ -802,7 +802,9 @@ public sealed class SoundcoreTests
         var shipped = DeviceCatalog.FromDirectory(Devices).Entries.Where(e => e.Driver == SoundcoreDriver.DriverId).Select(e => e.Id);
 
         Assert.Equal(shipped.Order(), SoundcoreModels.Ids.Order());
-        Assert.Equal(shipped.Order(), Directory.EnumerateFiles(Path.Combine(Devices, "soundcore"), "*.json").Select(ReadId).Order());
+        // Models known only by their picture live here too; they have no driver
+        Assert.Equal(shipped.Order(), Directory.EnumerateFiles(Path.Combine(Devices, "soundcore"), "*.json")
+            .Where(f => !File.ReadAllText(f).Contains("\"driver\": \"none\"", StringComparison.Ordinal)).Select(ReadId).Order());
     }
 
     [Fact]

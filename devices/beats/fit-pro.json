@@ -1,0 +1,24 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "beats.fit-pro",
+  "displayName": "Beats Fit Pro",
+  "manufacturer": "Beats",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "Beats Fit Pro"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "fit-pro.webp",
+  "images": { "left": "fit-pro-left.webp", "right": "fit-pro-right.webp", "case": "fit-pro-case.webp" },
+  "colours": [
+    { "name": "Stone Purple", "swatch": "#a89fb8" },
+    { "name": "Beats Black", "swatch": "#222327", "image": "fit-pro.beats-black.webp", "images": { "left": "fit-pro.beats-black-left.webp", "right": "fit-pro.beats-black-right.webp", "case": "fit-pro.beats-black-case.webp" } },
+    { "name": "Beats White", "swatch": "#f1f1ee", "image": "fit-pro.beats-white.webp", "images": { "left": "fit-pro.beats-white-left.webp", "right": "fit-pro.beats-white-right.webp", "case": "fit-pro.beats-white-case.webp" } },
+    { "name": "Sage Gray", "swatch": "#a3aa9b", "image": "fit-pro.sage-gray.webp", "images": { "left": "fit-pro.sage-gray-left.webp", "right": "fit-pro.sage-gray-right.webp", "case": "fit-pro.sage-gray-case.webp" } }
+  ],
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

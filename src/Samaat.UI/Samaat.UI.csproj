@@ -12,5 +12,7 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" />
+    <!-- Both apps draw with Skia already; OwnPicture reads pictures with it -->
+    <PackageReference Include="Avalonia.Skia" />
   </ItemGroup>
 </Project>

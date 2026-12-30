@@ -76,6 +76,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
         }
 
         Update();
+        _seenBefore = true;
     }
 
     public IEarbudDevice Device => _device;
@@ -156,11 +157,25 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial Avalonia.Media.Color Tone { get; set; } = UI.Controls.StageTone.Neutral;
 
-    private static Avalonia.Media.Imaging.Bitmap? LoadArtwork(string? path)
+    /// <summary>The same picture for the small places: shrinking the big one that far while drawing would leave jagged edges.</summary>
+    [ObservableProperty]
+    public partial Avalonia.Media.Imaging.Bitmap? ArtworkThumb { get; set; }
+
+    private const int ThumbPixels = 132; // 44 px at up to 300% display scaling
+
+    private static Avalonia.Media.Imaging.Bitmap? LoadArtwork(string? path) => LoadArtwork(path, null);
+
+    private static Avalonia.Media.Imaging.Bitmap? LoadArtwork(string? path, int? width)
     {
         try
         {
-            return path is null ? null : new Avalonia.Media.Imaging.Bitmap(path);
+            if (path is null || width is null)
+            {
+                return path is null ? null : new Avalonia.Media.Imaging.Bitmap(path);
+            }
+
+            using var file = File.OpenRead(path);
+            return Avalonia.Media.Imaging.Bitmap.DecodeToWidth(file, width.Value, Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality);
         }
         catch (Exception e)
         {
@@ -190,48 +205,147 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
     /// <summary>The artwork gives each piece its own level, so the rail doesn't repeat one of them in large type.</summary>
     public bool ArtworkShowsLevels => ShowArtworkParts || ShowUnknownPieces;
 
-    /// <summary>The "Change look" menu: Automatic, the two unknown looks, then every model that has a photo.</summary>
-    [ObservableProperty]
-    public partial IReadOnlyList<LookOptionViewModel> LookOptions { get; set; } = [];
+    /// <summary>The "Change look" menu (<see cref="ArtworkLook.Menu"/>).</summary>
+    public ObservableCollection<LookOptionViewModel> LookOptions { get; } = [];
 
-    /// <summary>Picks an artwork look for this device ("auto", "unknown.single", "unknown.pieces" or a profile id) and remembers it.</summary>
+    /// <summary>
+    /// Set by the view. A clicked entry has to stay in the menu until the menu has closed around it, so a new look's entries
+    /// wait for that.
+    /// </summary>
+    public bool IsLookMenuOpen
+    {
+        get;
+        set
+        {
+            field = value;
+            ShowLooks();
+        }
+    }
+
+    private void ShowLooks()
+    {
+        if (IsLookMenuOpen || _menu == _shownMenu)
+        {
+            return;
+        }
+
+        _shownMenu = _menu;
+        LookOptions.Clear(); // the same list, filled anew: a menu that has been open doesn't take another one
+        foreach (var entry in ArtworkLook.Menu(_choice, _profile, _profiles, OwnPicture is not null))
+        {
+            LookOptions.Add(new LookOptionViewModel(entry, ChangeLook));
+        }
+    }
+
+    /// <summary>Asks for a picture file; set by the window, which owns the dialog. Null (also as an answer) is no picture.</summary>
+    public Func<Task<Stream?>>? PickPicture { get; set; }
+
+    private string? OwnPicture => _settings?.OwnPictures.Find(_device.Identity.Id);
+
+    /// <summary>Picks an artwork look for this device, a key of the "Change look" menu, and remembers it.</summary>
     [RelayCommand]
     private void ChangeLook(string? key)
     {
-        _choice = key is null or "auto" ? null : key;
+        switch (key)
+        {
+            case ArtworkLook.ChooseOwn:
+                _ = ChooseOwnPictureAsync();
+                return;
+            case ArtworkLook.RemoveOwn:
+                RemoveOwnPicture();
+                return;
+        }
+
+        _choice = key is null or ArtworkLook.Automatic ? null : key;
         _settings?.SetArtworkChoice(_device.Identity.Id, _choice);
-        ApplyLook(Tile(BatteryComponent.Left).IsReported || Tile(BatteryComponent.Right).IsReported);
+        ApplyLook();
     }
 
-    private const string UnknownSingleKey = ArtworkLook.UnknownSingle, UnknownPiecesKey = ArtworkLook.UnknownPieces;
+    /// <summary>Takes in a picture the person picks: a small copy is kept on this computer, the file itself isn't touched.</summary>
+    public async Task ChooseOwnPictureAsync()
+    {
+        if (_settings is null || PickPicture is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await using var file = await PickPicture();
+            if (file is null)
+            {
+                return;
+            }
+
+            var (picture, problem) = await Task.Run(() => (UI.OwnPicture.Read(file, out var p), p));
+            if (picture is null)
+            {
+                _onMessage?.Invoke(problem!);
+                return;
+            }
+
+            _settings.OwnPictures.Save(_device.Identity.Id, picture);
+        }
+        catch (Exception e) // Windows' file dialog fails in its own ways
+        {
+            SamaatLog.Warn("Artwork", "Couldn't take in the chosen picture", e);
+            _onMessage?.Invoke("Samaat couldn't open or keep that picture. Try another file.");
+            return;
+        }
+
+        _look = null; // the file has the same name as the one before it
+        ChangeLook(ArtworkLook.Own);
+    }
+
+    private void RemoveOwnPicture()
+    {
+        try
+        {
+            _settings?.OwnPictures.Remove(_device.Identity.Id);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            SamaatLog.Warn("Artwork", "Couldn't remove the picture", e);
+            _onMessage?.Invoke("Samaat couldn't remove that picture. Try again.");
+            return;
+        }
+
+        ChangeLook(_choice == ArtworkLook.Own ? ArtworkLook.Automatic : _choice);
+    }
+
+    private void ApplyLook() =>
+        ApplyLook(Tile(BatteryComponent.Left).IsReported || Tile(BatteryComponent.Right).IsReported);
 
     /// <summary>
     /// Which artwork to draw. A photo needs the profile's full photo; its part photos are used only with it and when each bud is reported.
     /// A choice that names no usable model (a removed profile, or one without a photo) acts as Automatic.
     /// </summary>
-    public static ResolvedLook ResolveLook(string? choice, DeviceProfile? matched, IReadOnlyList<DeviceProfile> profiles, bool reportsBuds, bool looksLikeEarbuds)
+    public static ResolvedLook ResolveLook(string? choice, DeviceProfile? matched, IReadOnlyList<DeviceProfile> profiles, bool reportsBuds, bool looksLikeEarbuds,
+        string? ownPicture = null)
     {
         // looksLikeEarbuds only picks the drawn silhouette inside UnknownSingle, which the view does from HasBuds.
         _ = looksLikeEarbuds;
-        return ArtworkLook.Resolve(choice, matched, profiles, reportsBuds);
+        return ArtworkLook.Resolve(choice, matched, profiles, reportsBuds, ownPicture);
     }
 
     private void ApplyLook(bool reportsBuds)
     {
-        var look = ResolveLook(_choice, _profile, _profiles, reportsBuds, LooksLikeEarbuds);
-        var key = ArtworkLook.MenuKey(_choice, _profiles);
+        var own = OwnPicture;
+        var look = ResolveLook(_choice, _profile, _profiles, reportsBuds, LooksLikeEarbuds, own);
+        var menu = (ArtworkLook.MenuKey(_choice, _profiles, own is not null), own is not null);
         if (!Equals(look, _look))
         {
             _look = look;
             var oldImage = ArtworkImage;
             var oldParts = ArtworkParts;
-            ArtworkImage = LoadArtwork(look.Profile?.Image);
-            if (look.Profile is not null && ArtworkImage is null)
+            var oldThumb = ArtworkThumb;
+            ArtworkImage = LoadArtwork(look.Image);
+            if (look.Image is not null && ArtworkImage is null)
             {
                 look = _look = new ResolvedLook(reportsBuds ? LookKind.UnknownPieces : LookKind.UnknownSingle); // no photo to show
-                ArtworkImage = null;
             }
 
+            ArtworkThumb = ArtworkImage is null ? null : LoadArtwork(look.Image, ThumbPixels);
             Tone = UI.Controls.StageTone.Of(ArtworkImage);
             ArtworkParts = look.Kind == LookKind.PartsPhoto ? LoadArtworkParts(look.Profile!.PartImages) : [];
             if (look.Kind == LookKind.PartsPhoto && ArtworkParts.Count != 3)
@@ -248,23 +362,15 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
 
             ShowUnknownSingle = look.Kind == LookKind.UnknownSingle;
             ShowUnknownPieces = look.Kind == LookKind.UnknownPieces;
+            oldThumb?.Dispose();
             DisposeArtwork(oldImage, oldParts); // after the bindings moved on to the new values
         }
 
-        if (LookOptions.Count > 0 && LookOptions.Single(o => o.IsSelected).Key == key)
-        {
-            return;
-        }
-
-        LookOptions =
-        [
-            Option("auto", "Automatic", key),
-            Option(UnknownSingleKey, "Unknown · single", key),
-            Option(UnknownPiecesKey, "Unknown · separate pieces", key),
-            .. _profiles.Where(p => p.Image is not null).OrderBy(p => p.DisplayName, StringComparer.CurrentCultureIgnoreCase)
-                .Select(p => Option(p.Id, p.DisplayName, key)),
-        ];
+        _menu = menu;
+        ShowLooks();
     }
+
+    private (string Key, bool HasOwn)? _menu, _shownMenu;
 
     private static void DisposeArtwork(Avalonia.Media.Imaging.Bitmap? image, IReadOnlyList<ArtworkPartViewModel> parts)
     {
@@ -275,12 +381,9 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
         }
     }
 
-    private LookOptionViewModel Option(string key, string label, string current) =>
-        new(key, label, key == current, new RelayCommand(() => ChangeLook(key)));
-
     private IReadOnlyList<ArtworkPartViewModel> LoadArtworkParts(ProfilePartImages? images)
     {
-        var bitmaps = images is null ? [] : new[] { images.Left, images.Right, images.Case }.Select(LoadArtwork).ToList();
+        var bitmaps = images is null ? [] : new[] { images.Left, images.Right, images.Case }.Select(p => LoadArtwork(p)).ToList();
         return bitmaps.Count == 3 && bitmaps.All(b => b is not null)
             ? bitmaps.Zip(Figures.Skip(1), (bitmap, figure) => new ArtworkPartViewModel(figure, bitmap!)).ToList()
             : [];
@@ -361,6 +464,25 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(ShowConnect), nameof(ShowDisconnect), nameof(LinkAccessibleName), nameof(LinkStateText), nameof(LinkDetailText))]
     [NotifyCanExecuteChangedFor(nameof(ConnectCommand), nameof(DisconnectCommand))]
     public partial bool IsConnected { get; set; }
+
+    /// <summary>True for a moment after the earbuds connect: the pieces come out of their case (Styles/Motion.axaml).</summary>
+    [ObservableProperty]
+    public partial bool HasJustConnected { get; set; }
+
+    private static readonly TimeSpan JustConnectedFor = TimeSpan.FromSeconds(1.5);
+    private readonly bool _seenBefore;
+    private ITimer? _justConnected;
+
+    partial void OnIsConnectedChanged(bool oldValue, bool newValue)
+    {
+        _justConnected?.Dispose();
+        _justConnected = null;
+        HasJustConnected = newValue && _seenBefore; // connected when Samaat started is not news
+        if (HasJustConnected)
+        {
+            _justConnected = _time.CreateTimer(_ => Dispatcher.UIThread.Post(() => HasJustConnected = false), null, JustConnectedFor, Timeout.InfiniteTimeSpan);
+        }
+    }
 
     // Connect and disconnect from this computer. This type owns the single in-flight link operation;
     // the hero, the Links page and the tray all go through the two commands.
@@ -716,6 +838,8 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         _device.ConnectionChanged -= OnDeviceChanged;
+        _justConnected?.Dispose();
+        ArtworkThumb?.Dispose();
         DisposeArtwork(ArtworkImage, ArtworkParts);
         if (_battery is not null)
         {

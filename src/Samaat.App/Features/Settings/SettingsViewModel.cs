@@ -37,6 +37,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     public SettingsViewModel(SettingsStore store, LowBatteryDetector detector, IStartupRegistration startup, IMotionPreference? motion = null)
     {
         _store = store;
+        OwnPictures = new UI.OwnPictures(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(store.Path))!, "pictures"));
         _detector = detector;
         _startup = startup;
         _motion = motion ?? new NoMotionPreference();
@@ -278,6 +279,9 @@ public sealed partial class SettingsViewModel : ObservableObject
         _shareDelays[id] = ms;
         Changed();
     }
+
+    /// <summary>The pictures people took of their own earbuds, next to the settings file.</summary>
+    public UI.OwnPictures OwnPictures { get; }
 
     /// <summary>The artwork look saved for a device; null means automatic.</summary>
     public string? GetArtworkChoice(string id) => _artworkChoices.GetValueOrDefault(id);

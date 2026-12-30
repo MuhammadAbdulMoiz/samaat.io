@@ -1,0 +1,23 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "shokz.opendots-one",
+  "displayName": "Shokz OpenDots ONE",
+  "manufacturer": "Shokz",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "(?i)^(Shokz )?OpenDots ONE"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "opendots-one.webp",
+  "images": { "left": "opendots-one-left.webp", "right": "opendots-one-right.webp", "case": "opendots-one-case.webp" },
+  "colours": [
+    { "name": "Black", "swatch": "#222327" },
+    { "name": "Gray", "swatch": "#cfc8bb", "image": "opendots-one.gray.webp", "images": { "left": "opendots-one.gray-left.webp", "right": "opendots-one.gray-right.webp", "case": "opendots-one.gray-case.webp" } },
+    { "name": "Pink", "swatch": "#e4bfc0", "image": "opendots-one.pink.webp", "images": { "left": "opendots-one.pink-left.webp", "right": "opendots-one.pink-right.webp", "case": "opendots-one.pink-case.webp" } }
+  ],
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

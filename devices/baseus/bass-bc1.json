@@ -11,5 +11,8 @@
   "verified": false,
   "features": ["battery.left", "battery.right"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "bass-bc1.webp",
+  "images": { "left": "bass-bc1-left.webp", "right": "bass-bc1-right.webp", "case": "bass-bc1-case.webp" },
   "notes": "Works with Baseus Bass BC1 over the Bluetooth serial link. Battery is read-only for now. The case's level isn't shown. Not yet verified on hardware; see docs/decisions/2026-12-30-noise-switching.md."
 }

@@ -11,5 +11,8 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "c30i.webp",
+  "images": { "left": "c30i-left.webp", "right": "c30i-right.webp", "case": "c30i-case.webp" },
   "notes": "Works with Soundcore C30i over Soundcore's RFCOMM protocol, ported from OpenSCQ30. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
 }

@@ -1,0 +1,24 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "beats.solo-buds",
+  "displayName": "Beats Solo Buds",
+  "manufacturer": "Beats",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "Beats Solo Buds"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "solo-buds.webp",
+  "images": { "left": "solo-buds-left.webp", "right": "solo-buds-right.webp", "case": "solo-buds-case.webp" },
+  "colours": [
+    { "name": "Transparent Red", "swatch": "#c5262c" },
+    { "name": "Matte Black", "swatch": "#222327", "image": "solo-buds.matte-black.webp", "images": { "left": "solo-buds.matte-black-left.webp", "right": "solo-buds.matte-black-right.webp", "case": "solo-buds.matte-black-case.webp" } },
+    { "name": "Storm Gray", "swatch": "#6b6f76", "image": "solo-buds.storm-gray.webp", "images": { "left": "solo-buds.storm-gray-left.webp", "right": "solo-buds.storm-gray-right.webp", "case": "solo-buds.storm-gray-case.webp" } },
+    { "name": "Arctic Purple", "swatch": "#b6abce", "image": "solo-buds.arctic-purple.webp", "images": { "left": "solo-buds.arctic-purple-left.webp", "right": "solo-buds.arctic-purple-right.webp", "case": "solo-buds.arctic-purple-case.webp" } }
+  ],
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

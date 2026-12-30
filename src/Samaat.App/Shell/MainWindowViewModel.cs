@@ -415,6 +415,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         {
             var vm = new DeviceViewModel(device, _alerts, _time, OnAlert, _profiles.Match(device.Identity), _profiles.Profiles, Settings, ShowMessage, _history);
             vm.Share = AudioShare;
+            vm.PickPicture = () => PickPicture?.Invoke() ?? Task.FromResult<Stream?>(null);
             vm.PhoneMove = PhoneLink?.CreateMove(device, OpenPhoneSettings);
             vm.ShowPhoneComingSoon = !PhoneHandoff;
             vm.PropertyChanged += OnDevicePropertyChanged;
@@ -473,6 +474,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
 
     /// <summary>Set by the app: true while the window is hidden, so messages go to a system notification too.</summary>
     public Func<bool>? IsWindowHidden { get; set; }
+
+    /// <summary>Asks for a picture file; set by the window. Null means the person chose none.</summary>
+    public Func<Task<Stream?>>? PickPicture { get; set; }
 
     /// <summary>Called when the window hides to the tray; explains it once.</summary>
     public void OnHiddenToTray()

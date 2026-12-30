@@ -1,0 +1,24 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "google.pixel-buds-2a",
+  "displayName": "Pixel Buds 2a",
+  "manufacturer": "Google",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "Pixel Buds 2a"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "pixel-buds-2a.webp",
+  "images": { "left": "pixel-buds-2a-left.webp", "right": "pixel-buds-2a-right.webp", "case": "pixel-buds-2a-case.webp" },
+  "colours": [
+    { "name": "Iris", "swatch": "#aab4d4" },
+    { "name": "Hazel", "swatch": "#8d9286", "image": "pixel-buds-2a.hazel.webp", "images": { "left": "pixel-buds-2a.hazel-left.webp", "right": "pixel-buds-2a.hazel-right.webp", "case": "pixel-buds-2a.hazel-case.webp" } },
+    { "name": "Fog", "swatch": "#b9c9d0", "image": "pixel-buds-2a.fog.webp", "images": { "left": "pixel-buds-2a.fog-left.webp", "right": "pixel-buds-2a.fog-right.webp", "case": "pixel-buds-2a.fog-case.webp" } },
+    { "name": "Berry", "swatch": "#c8506b", "image": "pixel-buds-2a.berry.webp", "images": { "left": "pixel-buds-2a.berry-left.webp", "right": "pixel-buds-2a.berry-right.webp", "case": "pixel-buds-2a.berry-case.webp" } }
+  ],
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

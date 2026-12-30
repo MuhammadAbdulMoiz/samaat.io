@@ -10,6 +10,7 @@
   <CornerRadius x:Key="Samaat.Radius.Tab">10</CornerRadius>
   <CornerRadius x:Key="Samaat.Radius.Tile">12</CornerRadius>
   <CornerRadius x:Key="Samaat.Radius.Well">14</CornerRadius>
+  <CornerRadius x:Key="OverlayCornerRadius">14</CornerRadius>
   <CornerRadius x:Key="Samaat.Radius.Panel">18</CornerRadius>
   <!-- Round shapes 20 px tall: the switch track and the "?" badge -->
   <CornerRadius x:Key="Samaat.Radius.Round20">10</CornerRadius>

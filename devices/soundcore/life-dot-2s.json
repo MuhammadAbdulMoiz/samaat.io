@@ -11,5 +11,8 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "eq.presets"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "life-dot-2s.webp",
+  "images": { "left": "life-dot-2s-left.webp", "right": "life-dot-2s-right.webp", "case": "life-dot-2s-case.webp" },
   "notes": "Works with Life Dot 2S over Soundcore's RFCOMM protocol, ported from OpenSCQ30. Battery and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
 }

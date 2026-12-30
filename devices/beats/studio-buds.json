@@ -1,0 +1,26 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "beats.studio-buds",
+  "displayName": "Beats Studio Buds",
+  "manufacturer": "Beats",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "Beats Studio Buds(?! ?\\+)"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "studio-buds.webp",
+  "images": { "left": "studio-buds-left.webp", "right": "studio-buds-right.webp", "case": "studio-buds-case.webp" },
+  "colours": [
+    { "name": "Beats Red", "swatch": "#c22a2f" },
+    { "name": "Black", "swatch": "#222327", "image": "studio-buds.black.webp", "images": { "left": "studio-buds.black-left.webp", "right": "studio-buds.black-right.webp", "case": "studio-buds.black-case.webp" } },
+    { "name": "White", "swatch": "#f1f1ee", "image": "studio-buds.white.webp", "images": { "left": "studio-buds.white-left.webp", "right": "studio-buds.white-right.webp", "case": "studio-buds.white-case.webp" } },
+    { "name": "Moon Gray", "swatch": "#8b8f96", "image": "studio-buds.moon-gray.webp", "images": { "left": "studio-buds.moon-gray-left.webp", "right": "studio-buds.moon-gray-right.webp", "case": "studio-buds.moon-gray-case.webp" } },
+    { "name": "Ocean Blue", "swatch": "#3e6f9e", "image": "studio-buds.ocean-blue.webp", "images": { "left": "studio-buds.ocean-blue-left.webp", "right": "studio-buds.ocean-blue-right.webp", "case": "studio-buds.ocean-blue-case.webp" } },
+    { "name": "Sunset Pink", "swatch": "#e59aa2", "image": "studio-buds.sunset-pink.webp", "images": { "left": "studio-buds.sunset-pink-left.webp", "right": "studio-buds.sunset-pink-right.webp", "case": "studio-buds.sunset-pink-case.webp" } }
+  ],
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

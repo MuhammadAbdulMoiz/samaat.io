@@ -11,5 +11,14 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency", "noise.adaptive"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "pudding.webp",
+  "images": { "left": "pudding-left.webp", "right": "pudding-right.webp", "case": "pudding-case.webp" },
+  "colours": [
+    { "name": "Yellow", "swatch": "#efcb55" },
+    { "name": "Grey", "swatch": "#a6a9ad", "image": "pudding.grey.webp", "images": { "left": "pudding.grey-left.webp", "right": "pudding.grey-right.webp", "case": "pudding.grey-case.webp" } },
+    { "name": "Beige", "swatch": "#e5d9c4", "image": "pudding.beige.webp", "images": { "left": "pudding.beige-left.webp", "right": "pudding.beige-right.webp", "case": "pudding.beige-case.webp" } },
+    { "name": "Black", "swatch": "#222327", "image": "pudding.black.webp", "images": { "left": "pudding.black-left.webp", "right": "pudding.black-right.webp", "case": "pudding.black-case.webp" } }
+  ],
   "notes": "Works with MOONDROP Pudding over the Bluetooth serial link, with the brand's own GAIA commands. The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
 }

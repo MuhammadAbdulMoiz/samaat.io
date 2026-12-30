@@ -1,0 +1,28 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "boat.airdopes-141",
+  "displayName": "boAt Airdopes 141",
+  "manufacturer": "boAt",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "(?i)Airdopes 141$"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "airdopes-141.webp",
+  "images": { "left": "airdopes-141-left.webp", "right": "airdopes-141-right.webp", "case": "airdopes-141-case.webp" },
+  "colours": [
+    { "name": "Black", "swatch": "#222327" },
+    { "name": "Cyan Cider", "swatch": "#69b7bd", "image": "airdopes-141.cyan-cider.webp", "images": { "left": "airdopes-141.cyan-cider-left.webp", "right": "airdopes-141.cyan-cider-right.webp", "case": "airdopes-141.cyan-cider-case.webp" } },
+    { "name": "Thunder Blue", "swatch": "#33507f", "image": "airdopes-141.thunder-blue.webp", "images": { "left": "airdopes-141.thunder-blue-left.webp", "right": "airdopes-141.thunder-blue-right.webp", "case": "airdopes-141.thunder-blue-case.webp" } },
+    { "name": "White Purity", "swatch": "#f1f1ee", "image": "airdopes-141.white-purity.webp", "images": { "left": "airdopes-141.white-purity-left.webp", "right": "airdopes-141.white-purity-right.webp", "case": "airdopes-141.white-purity-case.webp" } },
+    { "name": "Olive Green", "swatch": "#5d644a", "image": "airdopes-141.olive-green.webp", "images": { "left": "airdopes-141.olive-green-left.webp", "right": "airdopes-141.olive-green-right.webp", "case": "airdopes-141.olive-green-case.webp" } },
+    { "name": "Matte Charcoal", "swatch": "#45484d", "image": "airdopes-141.matte-charcoal.webp", "images": { "left": "airdopes-141.matte-charcoal-left.webp", "right": "airdopes-141.matte-charcoal-right.webp", "case": "airdopes-141.matte-charcoal-case.webp" } },
+    { "name": "Cyber Mint", "swatch": "#a7d6c1", "image": "airdopes-141.cyber-mint.webp", "images": { "left": "airdopes-141.cyber-mint-left.webp", "right": "airdopes-141.cyber-mint-right.webp", "case": "airdopes-141.cyber-mint-case.webp" } },
+    { "name": "Lavender Bloom", "swatch": "#b7a8d6", "image": "airdopes-141.lavender-bloom.webp", "images": { "left": "airdopes-141.lavender-bloom-left.webp", "right": "airdopes-141.lavender-bloom-right.webp", "case": "airdopes-141.lavender-bloom-case.webp" } }
+  ],
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

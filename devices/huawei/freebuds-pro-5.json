@@ -11,5 +11,14 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "freebuds-pro-5.webp",
+  "images": { "left": "freebuds-pro-5-left.webp", "right": "freebuds-pro-5-right.webp", "case": "freebuds-pro-5-case.webp" },
+  "colours": [
+    { "name": "Blue", "swatch": "#3a567f" },
+    { "name": "Sand", "swatch": "#d9c7ae", "image": "freebuds-pro-5.sand.webp", "images": { "left": "freebuds-pro-5.sand-left.webp", "right": "freebuds-pro-5.sand-right.webp", "case": "freebuds-pro-5.sand-case.webp" } },
+    { "name": "White", "swatch": "#f1f1ee", "image": "freebuds-pro-5.white.webp", "images": { "left": "freebuds-pro-5.white-left.webp", "right": "freebuds-pro-5.white-right.webp", "case": "freebuds-pro-5.white-case.webp" } },
+    { "name": "Gray", "swatch": "#8b8e93", "image": "freebuds-pro-5.gray.webp", "images": { "left": "freebuds-pro-5.gray-left.webp", "right": "freebuds-pro-5.gray-right.webp", "case": "freebuds-pro-5.gray-case.webp" } }
+  ],
   "notes": "Works with HUAWEI FreeBuds Pro 5 over the RFCOMM protocol HUAWEI and HONOR share, ported from OpenFreebuds. The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
 }

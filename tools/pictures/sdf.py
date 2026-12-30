@@ -1,0 +1,254 @@
+"""Signed distance shapes in millimetres. x is right, y goes away from the camera, z is up.
+
+A shape is a function from an (n, 3) array of points to n distances. Rounded, blended bodies are easy this way,
+and one body can be cut into parts that fit each other exactly (a lid and its case, a face plate and its bud).
+"""
+import numpy as np
+
+F = np.float32
+
+
+def _v(a):
+    return np.asarray(a, F)
+
+
+def _len(p):
+    return np.sqrt(np.einsum("ij,ij->i", p, p))
+
+
+def once(f):
+    """Remembers the last answers: a body is asked again for every piece let into it, at the same points."""
+    seen = []
+
+    def g(p):
+        for q, d in seen:
+            if q is p:
+                return d
+        d = f(p)
+        seen.append((p, d))
+        del seen[:-2]
+        return d
+    return g
+
+
+def ellipsoid(centre, radii):
+    c, r = _v(centre), _v(radii)
+
+    def f(p):
+        q = (p - c) / r
+        k0 = _len(q)
+        k1 = _len(q / r)
+        return k0 * (k0 - 1) / np.maximum(k1, 1e-6)
+    return f
+
+
+def sphere(centre, radius):
+    c = _v(centre)
+    return lambda p: _len(p - c) - F(radius)
+
+
+def box(centre, half, radius):
+    """A box with rounded edges; half is the outer half size."""
+    c, r = _v(centre), F(min(radius, *half))
+    h = _v(half) - r
+
+    def f(p):
+        q = np.abs(p - c) - h
+        return _len(np.maximum(q, 0)) + np.minimum(q.max(axis=1), 0) - r
+    return f
+
+
+def superbox(centre, half, power=4.0):
+    """Between an ellipsoid (2) and a box (large): the soft pebble most cases are."""
+    c, h = _v(centre), _v(half)
+    n = F(power)
+
+    def f(p):
+        q = np.abs((p - c) / h) + 1e-6
+        s = (q ** n).sum(axis=1)
+        k = s ** (1 / n)
+        g = (q ** (n - 1)) / h * (s ** (1 / n - 1))[:, None]
+        return (k - 1) / np.maximum(_len(g), 1e-4)
+    return once(f)
+
+
+def slab2(centre, half, depth, power=5.0, edge=2.0):
+    """A plate with a superellipse outline in x and z, and rounded edges."""
+    c, h = _v(centre), _v(half)[[0, 2]]
+    n, e = F(power), F(edge)
+
+    def f(p):
+        q = np.abs((p[:, [0, 2]] - c[[0, 2]]) / (h - e)) + 1e-6
+        s = (q ** n).sum(axis=1)
+        g = (q ** (n - 1)) / (h - e) * (s ** (1 / n - 1))[:, None]
+        d = (s ** (1 / n) - 1) / np.maximum(_len(g), 1e-4)
+        w = np.stack([d, np.abs(p[:, 1] - c[1]) - (F(depth) - e)], 1)
+        return _len(np.maximum(w, 0)) + np.minimum(w.max(axis=1), 0) - e
+    return once(f)
+
+
+def plate(centre, half, depth, corner, edge=1.0):
+    """A plate with straight sides and round corners in x and z, and rounded edges."""
+    c, h = _v(centre), _v(half)[[0, 2]]
+    r = F(min(corner, *h))
+    e = F(min(edge, depth))
+
+    def f(p):
+        q = np.abs(p[:, [0, 2]] - c[[0, 2]]) - (h - r)
+        d = _len(np.maximum(q, 0)) + np.minimum(q.max(axis=1), 0) - r + e
+        w = np.stack([d, np.abs(p[:, 1] - c[1]) - (F(depth) - e)], 1)
+        return _len(np.maximum(w, 0)) + np.minimum(w.max(axis=1), 0) - e
+    return f
+
+
+def capsule(a, b, ra, rb=None):
+    """A round bar from a to b; its radius may change along the way."""
+    a, b = _v(a), _v(b)
+    rb = ra if rb is None else rb
+    ab = b - a
+    L = float(ab @ ab)
+
+    def f(p):
+        pa = p - a
+        t = np.clip(pa @ ab / L, 0, 1)
+        return _len(pa - t[:, None] * ab) - (F(ra) + (F(rb) - F(ra)) * t)
+    return f
+
+
+def cylinder(a, b, radius, edge=0.5):
+    a, b = _v(a), _v(b)
+    ab = b - a
+    L = float(np.sqrt(ab @ ab))
+    n = ab / F(L)
+    mid = (a + b) / 2
+
+    def f(p):
+        q = p - mid
+        t = q @ n
+        rad = _len(q - t[:, None] * n)
+        w = np.stack([rad - (radius - edge), np.abs(t) - (L / 2 - edge)], 1)
+        return _len(np.maximum(w, 0)) + np.minimum(w.max(axis=1), 0) - F(edge)
+    return f
+
+
+def torus(centre, axis, big, small):
+    c, n = _v(centre), _v(axis)
+    n = n / np.sqrt(n @ n)
+
+    def f(p):
+        q = p - c
+        t = q @ n
+        rad = _len(q - t[:, None] * n)
+        return np.sqrt((rad - F(big)) ** 2 + t ** 2) - F(small)
+    return f
+
+
+def path(points, radius, radii=None, flat=None):
+    """A bar along a line of points (a hook, a cable, a headband). flat=(axis, factor) squashes its section."""
+    pts = _v(points)
+    r = _v(radii) if radii is not None else np.full(len(pts), radius, F)
+
+    def f(p):
+        best = np.full(len(p), 1e9, F)
+        for i in range(len(pts) - 1):
+            a, ab = pts[i], pts[i + 1] - pts[i]
+            pa = p - a
+            t = np.clip(pa @ ab / F(max(float(ab @ ab), 1e-9)), 0, 1)
+            d = pa - t[:, None] * ab
+            if flat is not None:
+                axis = _v(flat[0])
+                d = d + (d @ axis)[:, None] * axis * F(1 / flat[1] - 1)
+            best = np.minimum(best, _len(d) - (r[i] + (r[i + 1] - r[i]) * t))
+        return best
+    return f
+
+
+def smooth_path(points, n=12):
+    """Catmull-Rom through the points, so a few points make a smooth line."""
+    p = np.asarray(points, float)
+    p = np.vstack([2 * p[0] - p[1], p, 2 * p[-1] - p[-2]])
+    out = []
+    for i in range(1, len(p) - 2):
+        for t in np.linspace(0, 1, n, endpoint=False):
+            a, b, c, d = p[i - 1], p[i], p[i + 1], p[i + 2]
+            out.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    out.append(p[-2])
+    return np.array(out)
+
+
+def half(normal, offset):
+    """Everything on the side the normal points away from."""
+    n = _v(normal)
+    n = n / np.sqrt(n @ n)
+    return lambda p: p @ n - F(offset)
+
+
+def union(*fs):
+    return lambda p: np.minimum.reduce([f(p) for f in fs])
+
+
+def blend(k, *fs):
+    """A union whose joints are filled with a fillet of about k."""
+    def f(p):
+        d = fs[0](p)
+        for g in fs[1:]:
+            e = g(p)
+            h = np.maximum(F(k) - np.abs(d - e), 0) / F(k)
+            d = np.minimum(d, e) - h * h * F(k) / 4
+        return d
+    return once(f)
+
+
+def both(*fs):
+    return lambda p: np.maximum.reduce([f(p) for f in fs])
+
+
+def cut(f, *gs):
+    return lambda p: np.maximum.reduce([f(p)] + [-g(p) for g in gs])
+
+
+def soft_cut(k, f, g):
+    def h(p):
+        d, e = f(p), -g(p)
+        m = np.maximum(F(k) - np.abs(d - e), 0) / F(k)
+        return np.maximum(d, e) + m * m * F(k) / 4
+    return h
+
+
+def soft_both(k, f, g):
+    """What f and g share, with the edge between them rounded off."""
+    return soft_cut(k, f, lambda p: -g(p))
+
+
+def grow(f, r):
+    return lambda p: f(p) - F(r)
+
+
+def shell(f, t):
+    """The skin of f, t thick, inwards."""
+    return lambda p: np.maximum(f(p), -f(p) - F(t))
+
+
+def move(f, by):
+    b = _v(by)
+    return lambda p: f(p - b)
+
+
+def matrix(axis, degrees):
+    x, y, z = np.asarray(axis, float) / np.linalg.norm(axis)
+    a = np.radians(degrees)
+    c, s, t = np.cos(a), np.sin(a), 1 - np.cos(a)
+    return np.array([[t * x * x + c, t * x * y - s * z, t * x * z + s * y],
+                     [t * x * y + s * z, t * y * y + c, t * y * z - s * x],
+                     [t * x * z - s * y, t * y * z + s * x, t * z * z + c]])
+
+
+def turn(f, axis, degrees, about=(0, 0, 0)):
+    m, c = matrix(axis, degrees).astype(F), _v(about)
+    return lambda p: f((p - c) @ m + c)
+
+
+def flip(f):
+    """The mirror image: a left piece becomes a right one."""
+    s = _v([-1, 1, 1])
+    return lambda p: f(p * s)

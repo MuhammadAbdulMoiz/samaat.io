@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
+using Samaat.App.Features.Overview;
 using Samaat.UI.Controls;
 
 namespace Samaat.App.Shared.Parts;
@@ -16,6 +17,18 @@ public partial class DeviceHero : UserControl
         if (this.GetVisualAncestors().OfType<Panel>().SelectMany(p => p.Children).OfType<LitStage>().FirstOrDefault() is { } stage)
         {
             stage.Anchor = FloorPlan;
+        }
+    }
+
+    private void OnLooksOpened(object? sender, EventArgs e) => SetLooksOpen(true);
+
+    private void OnLooksClosed(object? sender, EventArgs e) => SetLooksOpen(false);
+
+    private void SetLooksOpen(bool open)
+    {
+        if (DataContext is DeviceViewModel device)
+        {
+            device.IsLookMenuOpen = open;
         }
     }
 }

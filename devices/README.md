@@ -18,6 +18,18 @@ Rules:
 
 Every field given in `match` must agree. The highest score wins: vendor + product ID 100, an advertised service (`serviceUuid`) 50, vendor ID alone 30, name 10, summed.
 
+## Pictures
+
+A model's picture is what people recognise it by, so every model has one (`CataloguePictureTests` checks).
+
+| Field | What it holds |
+|---|---|
+| `image` | The whole device: the headset, or the earbuds with their case |
+| `images` | `left`, `right` and `case`, shown when each piece reports its own level |
+| `colours` | The colours it is sold in: `name`, `swatch` (the dot in "Change look"), and `image` and `images` of its own. The first one has none: it is the model's own `image` |
+
+Seven models have a photo. All others have Samaat's own drawing, made by [`tools/pictures`](../tools/pictures/README.md); never add a maker's product picture, their terms don't allow it. A model known only by its picture has `"driver": "none"`, no features, and `notes` that say what doesn't work. Its `namePattern` is the name it is sold under, the one exception to "observed values only", since a wrong guess costs nothing but the picture.
+
 ## Generic entries (`generic/`)
 
 `generic/fast-pair.json` (any device advertising the Fast Pair Message Stream `df21fe2c-…`), `generic/race.json` (any device advertising Airoha's control service `00000000-0000-0000-0099-aabbccddeeff`) and `generic/jieli.json` (any device with Jieli's vendor ID `0x05D6`) give unknown earbuds a driver by protocol. They carry `"generic": true`, which means:
@@ -41,5 +53,7 @@ Models: `audionic/paradox-e.json`, `realme/buds-t200-lite.json`, `zero-lifestyle
 ## Models from other projects
 
 Most entries come from other open source projects, not from our own reports, so they bend the "observed values only" rule on purpose: each file names the project it came from, the model was run on real earbuds there or reported by an owner, and each stays `verified: false` until someone sends us a report ([decision](../docs/decisions/2026-12-30-more-earbuds.md)). Models per folder: `1more` 2, `audionic` 1, `baseus` 4, `boat` 1, `bose` 13, `cambridge-audio` 1, `denon` 1, `earfun` 6, `edifier` 1, `honor` 6, `huawei` 15, `jbl` 7, `microsoft` 1, `moondrop` 4, `nothing` 19, `oneplus` 18, `oppo` 13, `oraimo` 1, `qcy` 8, `realme` 26, `samsung` 13, `sennheiser` 8, `sony` 25, `soundcore` 43, `soundpeats` 10, `technics` 1, `zero-lifestyle` 2. That is 250 in all.
+
+Another 55 are known only by their picture (`"features": []`): AirPods, Pixel Buds, Beats, Jabra, Shokz, more JBL and Xiaomi models, and others. They are there so that a popular pair is recognised too. They don't count as supported.
 
 To add one: a JSON file here, its row in the driver's model table (`OppoModels`, `GaiaModels`, `BoseModel` and so on; a test checks that the two match), and a real packet from it in the tests.

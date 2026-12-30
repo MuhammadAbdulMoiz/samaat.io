@@ -11,5 +11,13 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "wf-1000xm5.webp",
+  "images": { "left": "wf-1000xm5-left.webp", "right": "wf-1000xm5-right.webp", "case": "wf-1000xm5-case.webp" },
+  "colours": [
+    { "name": "Smoky Pink", "swatch": "#d8b5ab" },
+    { "name": "Black", "swatch": "#222327", "image": "wf-1000xm5.black.webp", "images": { "left": "wf-1000xm5.black-left.webp", "right": "wf-1000xm5.black-right.webp", "case": "wf-1000xm5.black-case.webp" } },
+    { "name": "Platinum Silver", "swatch": "#d3cfc7", "image": "wf-1000xm5.platinum-silver.webp", "images": { "left": "wf-1000xm5.platinum-silver-left.webp", "right": "wf-1000xm5.platinum-silver-right.webp", "case": "wf-1000xm5.platinum-silver-case.webp" } }
+  ],
   "notes": "Works with WF-1000XM5 over Sony's RFCOMM protocol (v2). The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
 }

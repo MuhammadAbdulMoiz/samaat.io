@@ -11,5 +11,8 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "eq.presets"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "life-p2-mini.webp",
+  "images": { "left": "life-p2-mini-left.webp", "right": "life-p2-mini-right.webp", "case": "life-p2-mini-case.webp" },
   "notes": "Works with Life P2 Mini over Soundcore's RFCOMM protocol, ported from OpenSCQ30. Battery and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
 }

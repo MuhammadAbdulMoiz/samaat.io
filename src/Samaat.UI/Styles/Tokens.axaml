@@ -12,6 +12,9 @@
       <SolidColorBrush x:Key="Samaat.Surface" Color="#191A1D" />
       <SolidColorBrush x:Key="Samaat.Surface2" Color="#222327" />
       <SolidColorBrush x:Key="Samaat.Border" Color="#2B2D32" />
+      <!-- A menu opened from a menu takes its surface from these, by Avalonia's names -->
+      <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="Samaat.Surface" />
+      <StaticResource x:Key="MenuFlyoutPresenterBorderBrush" ResourceKey="Samaat.Border" />
       <SolidColorBrush x:Key="Samaat.Text" Color="#F2F0EB" />
       <SolidColorBrush x:Key="Samaat.Muted" Color="#A3A5AA" />
       <SolidColorBrush x:Key="Samaat.Faint" Color="#666970" />
@@ -90,6 +93,9 @@
       <SolidColorBrush x:Key="Samaat.Surface" Color="#FFFFFF" />
       <SolidColorBrush x:Key="Samaat.Surface2" Color="#F3F2EE" />
       <SolidColorBrush x:Key="Samaat.Border" Color="#E0DFD9" />
+      <!-- A menu opened from a menu takes its surface from these, by Avalonia's names -->
+      <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="Samaat.Surface" />
+      <StaticResource x:Key="MenuFlyoutPresenterBorderBrush" ResourceKey="Samaat.Border" />
       <SolidColorBrush x:Key="Samaat.Text" Color="#16181B" />
       <SolidColorBrush x:Key="Samaat.Muted" Color="#5A5E64" />
       <SolidColorBrush x:Key="Samaat.Faint" Color="#8C9096" />

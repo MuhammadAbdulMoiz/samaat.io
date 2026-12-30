@@ -1,0 +1,23 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "jabra.elite-4-active",
+  "displayName": "Jabra Elite 4 Active",
+  "manufacturer": "Jabra",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "(?i)^Jabra Elite 4 Active"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "elite-4-active.webp",
+  "images": { "left": "elite-4-active-left.webp", "right": "elite-4-active-right.webp", "case": "elite-4-active-case.webp" },
+  "colours": [
+    { "name": "Navy", "swatch": "#2c3b57" },
+    { "name": "Black", "swatch": "#222327", "image": "elite-4-active.black.webp", "images": { "left": "elite-4-active.black-left.webp", "right": "elite-4-active.black-right.webp", "case": "elite-4-active.black-case.webp" } },
+    { "name": "Light Mint", "swatch": "#b9d8cb", "image": "elite-4-active.light-mint.webp", "images": { "left": "elite-4-active.light-mint-left.webp", "right": "elite-4-active.light-mint-right.webp", "case": "elite-4-active.light-mint-case.webp" } }
+  ],
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

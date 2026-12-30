@@ -11,5 +11,14 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency", "eq.presets"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "cmf-buds-pro-2.webp",
+  "images": { "left": "cmf-buds-pro-2-left.webp", "right": "cmf-buds-pro-2-right.webp", "case": "cmf-buds-pro-2-case.webp" },
+  "colours": [
+    { "name": "Blue", "swatch": "#4f7fc0" },
+    { "name": "Dark Grey", "swatch": "#3e4045", "image": "cmf-buds-pro-2.dark-grey.webp", "images": { "left": "cmf-buds-pro-2.dark-grey-left.webp", "right": "cmf-buds-pro-2.dark-grey-right.webp", "case": "cmf-buds-pro-2.dark-grey-case.webp" } },
+    { "name": "Light Grey", "swatch": "#cfd0ce", "image": "cmf-buds-pro-2.light-grey.webp", "images": { "left": "cmf-buds-pro-2.light-grey-left.webp", "right": "cmf-buds-pro-2.light-grey-right.webp", "case": "cmf-buds-pro-2.light-grey-case.webp" } },
+    { "name": "Orange", "swatch": "#e2622b", "image": "cmf-buds-pro-2.orange.webp", "images": { "left": "cmf-buds-pro-2.orange-left.webp", "right": "cmf-buds-pro-2.orange-right.webp", "case": "cmf-buds-pro-2.orange-case.webp" } }
+  ],
   "notes": "Works with CMF Buds Pro 2 over Nothing's RFCOMM protocol, ported from BudsLink. The noise mode can be changed; battery and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
 }

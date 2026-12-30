@@ -11,5 +11,13 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "qc-ultra-earbuds-2.webp",
+  "images": { "left": "qc-ultra-earbuds-2-left.webp", "right": "qc-ultra-earbuds-2-right.webp", "case": "qc-ultra-earbuds-2-case.webp" },
+  "colours": [
+    { "name": "Deep Plum", "swatch": "#4a2f40" },
+    { "name": "Black", "swatch": "#222327", "image": "qc-ultra-earbuds-2.black.webp", "images": { "left": "qc-ultra-earbuds-2.black-left.webp", "right": "qc-ultra-earbuds-2.black-right.webp", "case": "qc-ultra-earbuds-2.black-case.webp" } },
+    { "name": "White Smoke", "swatch": "#e6e4de", "image": "qc-ultra-earbuds-2.white-smoke.webp", "images": { "left": "qc-ultra-earbuds-2.white-smoke-left.webp", "right": "qc-ultra-earbuds-2.white-smoke-right.webp", "case": "qc-ultra-earbuds-2.white-smoke-case.webp" } }
+  ],
   "notes": "Works with Bose QuietComfort Ultra Earbuds (2nd Gen) over BMAP on a numbered Bluetooth channel. The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
 }

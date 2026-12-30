@@ -11,5 +11,8 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "wf-1000xm3.webp",
+  "images": { "left": "wf-1000xm3-left.webp", "right": "wf-1000xm3-right.webp", "case": "wf-1000xm3-case.webp" },
   "notes": "Works with WF-1000XM3 over Sony's RFCOMM protocol (v1). Battery and noise mode read-only for now. The noise mode can't be changed: no open project names it as one the command works on. Not yet verified on hardware; see docs/decisions/2026-11-06-sony-port.md and docs/decisions/2026-12-30-noise-switching.md."
 }

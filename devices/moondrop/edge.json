@@ -11,5 +11,11 @@
   "verified": false,
   "features": ["battery.combined", "noise.anc", "noise.transparency"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "edge.webp",
+  "colours": [
+    { "name": "White", "swatch": "#eeeeec" },
+    { "name": "Grey", "swatch": "#8d9095", "image": "edge.grey.webp" }
+  ],
   "notes": "Works with MOONDROP EDGE over the Bluetooth serial link, with the brand's own GAIA commands. The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
 }

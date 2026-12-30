@@ -1,0 +1,25 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "jabra.elite-10",
+  "displayName": "Jabra Elite 10",
+  "manufacturer": "Jabra",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "(?i)Jabra Elite 10"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "elite-10.webp",
+  "images": { "left": "elite-10-left.webp", "right": "elite-10-right.webp", "case": "elite-10-case.webp" },
+  "colours": [
+    { "name": "Cream", "swatch": "#e4d9c6" },
+    { "name": "Cocoa", "swatch": "#8b6552", "image": "elite-10.cocoa.webp", "images": { "left": "elite-10.cocoa-left.webp", "right": "elite-10.cocoa-right.webp", "case": "elite-10.cocoa-case.webp" } },
+    { "name": "Titanium Black", "swatch": "#3b3d42", "image": "elite-10.titanium-black.webp", "images": { "left": "elite-10.titanium-black-left.webp", "right": "elite-10.titanium-black-right.webp", "case": "elite-10.titanium-black-case.webp" } },
+    { "name": "Gloss Black", "swatch": "#1b1c1f", "image": "elite-10.gloss-black.webp", "images": { "left": "elite-10.gloss-black-left.webp", "right": "elite-10.gloss-black-right.webp", "case": "elite-10.gloss-black-case.webp" } },
+    { "name": "Matte Black", "swatch": "#222327", "image": "elite-10.matte-black.webp", "images": { "left": "elite-10.matte-black-left.webp", "right": "elite-10.matte-black-right.webp", "case": "elite-10.matte-black-case.webp" } }
+  ],
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

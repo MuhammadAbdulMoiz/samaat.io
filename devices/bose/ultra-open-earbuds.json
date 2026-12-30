@@ -11,5 +11,8 @@
   "verified": false,
   "features": ["battery.left", "battery.right"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "ultra-open-earbuds.webp",
+  "images": { "left": "ultra-open-earbuds-left.webp", "right": "ultra-open-earbuds-right.webp", "case": "ultra-open-earbuds-case.webp" },
   "notes": "Works with Bose Ultra Open Earbuds over BMAP on a numbered Bluetooth channel. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
 }
