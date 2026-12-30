@@ -49,8 +49,8 @@
                     </Button>
                   </Grid>
 
-                  <Viewbox Stretch="Uniform" Height="192" Margin="0,0,8,0">
-                    <ItemsControl x:Name="CardFloor" ItemsSource="{Binding GlancePieces}">
+                  <Viewbox ClipToBounds="False" Stretch="Uniform" Height="192" Margin="0,0,8,0">
+                    <ItemsControl x:Name="CardFloor" ClipToBounds="False" Margin="16,0" ItemsSource="{Binding GlancePieces}">
                       <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="16" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="overview:BatteryFigureViewModel">
@@ -59,8 +59,10 @@
                             <Panel Classes="standing">
                               <ui:BatteryRing Classes="floor" Value="{Binding Percent}" HasValue="{Binding HasLevel}" Thickness="7"
                                               Classes.low="{Binding IsLow}" Classes.critical="{Binding IsCritical}" Classes.charging="{Binding IsCharging}" />
-                              <ui:StandingImage Classes="heroPhoto" Source="{Binding Photo}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
-                              <ui:BudArt Classes.case="{Binding IsCase}" Piece="{Binding Piece}" IsVisible="{Binding IsDrawnPiece}" />
+                              <ui:FloorMirror Of="{Binding #Piece1}" />
+                              <ui:StandingImage x:Name="Piece1" Classes="heroPhoto" Source="{Binding Photo}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                              <ui:FloorMirror Of="{Binding #Piece2}" />
+                              <ui:BudArt x:Name="Piece2" Classes.case="{Binding IsCase}" Piece="{Binding Piece}" IsVisible="{Binding IsDrawnPiece}" />
                               <Panel Classes="heroGlyph" IsVisible="{Binding IsDrawnWhole}">
                                 <PathIcon Data="{StaticResource Icon.Headphones}" Width="168" Height="168" Foreground="{DynamicResource Samaat.Stage.Ink}" />
                               </Panel>
@@ -89,6 +91,7 @@
               <!-- Noise control without opening the device -->
               <StackPanel Spacing="8" DataContext="{Binding NoiseControl}" x:DataType="sound:NoiseControlViewModel" IsVisible="{Binding CanControl}">
                 <Border Classes="keyWell">
+                  <ui:SlidingKeys Chosen="{Binding SelectedMode}">
                   <ItemsControl ItemsSource="{Binding Modes}" AutomationProperties.Name="Noise control">
                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:AdaptiveColumns MinColumnWidth="40" MaxColumns="4" Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
@@ -100,6 +103,7 @@
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
+                  </ui:SlidingKeys>
                 </Border>
                 <TextBlock Text="{Binding StatusText}" Classes="meta" HorizontalAlignment="Center" TextWrapping="Wrap" />
                 <Border Classes="alert critical" IsVisible="{Binding HasError}">

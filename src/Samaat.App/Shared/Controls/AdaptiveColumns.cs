@@ -43,6 +43,15 @@ public sealed class AdaptiveColumns : Panel
         set => SetValue(SpacingProperty, value);
     }
 
+    /// <summary>Shares out height left over at the bottom among the rows.</summary>
+    public static readonly StyledProperty<bool> FillHeightProperty = AvaloniaProperty.Register<AdaptiveColumns, bool>(nameof(FillHeight));
+
+    public bool FillHeight
+    {
+        get => GetValue(FillHeightProperty);
+        set => SetValue(FillHeightProperty, value);
+    }
+
     /// <summary>The column count used by the last layout pass.</summary>
     public int Columns { get; private set; } = 1;
 
@@ -101,10 +110,12 @@ public sealed class AdaptiveColumns : Panel
         var columnWidth = ColumnWidth(finalSize.Width, Columns);
         var scale = LayoutHelper.GetLayoutScale(this);
         var y = 0.0;
+        var rows = (shown.Count + Columns - 1) / Columns;
+        var extra = FillHeight && rows > 0 ? Math.Max(0, finalSize.Height - DesiredSize.Height) / rows : 0;
         for (var row = 0; row * Columns < shown.Count; row++)
         {
             var items = shown.Skip(row * Columns).Take(Columns).ToList();
-            var rowHeight = items.Max(c => c.DesiredSize.Height);
+            var rowHeight = items.Max(c => c.DesiredSize.Height) + extra;
             for (var col = 0; col < items.Count; col++)
             {
                 items[col].Arrange(new Rect(Math.Floor(col * (columnWidth + Spacing) * scale) / scale, y, columnWidth, rowHeight));

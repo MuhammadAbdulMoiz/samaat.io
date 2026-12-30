@@ -4,17 +4,18 @@
              xmlns:c="using:Samaat.App.Shared.Controls"
              xmlns:ui="using:Samaat.UI.Controls"
              x:Class="Samaat.App.Shared.Parts.DeviceHero"
-             x:DataType="overview:DeviceViewModel">
+             x:DataType="overview:DeviceViewModel"
+             ClipToBounds="False">
   <!-- What stands on the lit stage: the level everything else is about, and the earbuds themselves, each piece in its own
        ring of light on the floor. Overview and Focus both use it, so the two can't drift apart. The light behind it is
        the page's LitStage, which finds this through its Anchor (DeviceHero.axaml.cs). -->
   <StackPanel Classes="onStage" Classes.away="{Binding !IsConnected}" Spacing="8" AutomationProperties.Name="{Binding ArtworkLabel}">
     <c:SplitPanel x:Name="Split" SecondaryFirst="True" MinPrimaryWidth="540" Spacing="12">
 
-      <Viewbox x:Name="Standing" Stretch="Uniform" MaxHeight="372" HorizontalAlignment="Center" VerticalAlignment="Bottom">
+      <Viewbox x:Name="Standing" Margin="8,0,20,0" ClipToBounds="False" Stretch="Uniform" MaxHeight="372" HorizontalAlignment="Center" VerticalAlignment="Bottom">
         <Panel x:Name="FloorPlan">
           <!-- Left bud, case, right bud: the model's own pictures, or Samaat's drawing -->
-          <ItemsControl x:Name="HeroPieces" ItemsSource="{Binding HeroPieces}" IsVisible="{Binding ArtworkShowsLevels}">
+          <ItemsControl x:Name="HeroPieces" ClipToBounds="False" ItemsSource="{Binding HeroPieces}" IsVisible="{Binding ArtworkShowsLevels}">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="16" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="overview:BatteryFigureViewModel">
@@ -23,8 +24,10 @@
                   <Panel Classes="standing">
                     <ui:BatteryRing Classes="floor" Value="{Binding Percent}" HasValue="{Binding HasLevel}" Thickness="5"
                                     Classes.low="{Binding IsLow}" Classes.critical="{Binding IsCritical}" Classes.charging="{Binding IsCharging}" />
-                    <ui:StandingImage Classes="heroPhoto" Source="{Binding Photo}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
-                    <ui:BudArt Classes.case="{Binding IsCase}" Piece="{Binding Piece}" IsVisible="{Binding IsDrawn}" />
+                    <ui:FloorMirror Of="{Binding #Piece1}" />
+                    <ui:StandingImage x:Name="Piece1" Classes="heroPhoto" Source="{Binding Photo}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                    <ui:FloorMirror Of="{Binding #Piece2}" />
+                    <ui:BudArt x:Name="Piece2" Classes.case="{Binding IsCase}" Piece="{Binding Piece}" IsVisible="{Binding IsDrawn}" />
                   </Panel>
                   <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                     <PathIcon Classes="bolt" Data="{StaticResource Icon.BatteryCharge}" IsVisible="{Binding IsCharging}" />
@@ -42,18 +45,20 @@
             <Panel Classes="standing">
               <ui:BatteryRing Classes="floor" Value="{Binding SummaryPercent}" HasValue="{Binding HasSummary}" Thickness="6"
                               Classes.low="{Binding SummaryIsLow}" Classes.critical="{Binding Figures[0].IsCritical}" />
-              <Image Classes="heroPhoto" IsVisible="{Binding HasArtworkImage}" Source="{Binding ArtworkImage}"
+              <ui:FloorMirror Of="{Binding #Piece3}" />
+              <ui:StandingImage x:Name="Piece3" Classes="heroPhoto" IsVisible="{Binding HasArtworkImage}" Source="{Binding ArtworkImage}"
                      Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
               <!-- Unknown look, single: the mystery earbuds, or a headset with a "?" badge -->
-              <Image Classes="heroPhoto" Source="avares://Samaat.UI/Assets/Unknown/unknown-buds.png" Stretch="Uniform"
+              <ui:FloorMirror Of="{Binding #Piece4}" />
+              <ui:StandingImage x:Name="Piece4" Classes="heroPhoto" Source="avares://Samaat.UI/Assets/Unknown/unknown-buds.png" Stretch="Uniform"
                      RenderOptions.BitmapInterpolationMode="HighQuality">
-                <Image.IsVisible>
+                <ui:StandingImage.IsVisible>
                   <MultiBinding Converter="{x:Static BoolConverters.And}">
                     <Binding Path="ShowUnknownSingle" />
                     <Binding Path="HasBuds" />
                   </MultiBinding>
-                </Image.IsVisible>
-              </Image>
+                </ui:StandingImage.IsVisible>
+              </ui:StandingImage>
               <Panel Classes="heroGlyph">
                 <Panel.IsVisible>
                   <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -88,7 +93,7 @@
       <StackPanel Classes="stageLevel" VerticalAlignment="Center" Spacing="4" AutomationProperties.Name="{Binding BatteryAccessibleText}">
         <TextBlock Classes="soft" Text="{Binding Figures[0].Label}" />
         <StackPanel Orientation="Horizontal">
-          <TextBlock Classes="stageFigure" Classes.low="{Binding Figures[0].IsLow}" Classes.critical="{Binding Figures[0].IsCritical}" Text="{Binding SummaryFigure}" />
+          <ui:LevelFigure Classes="stageFigure" Classes.low="{Binding Figures[0].IsLow}" Classes.critical="{Binding Figures[0].IsCritical}" Figure="{Binding SummaryFigure}" />
           <TextBlock Classes="stageUnit" Text="{Binding SummaryUnit}" />
         </StackPanel>
         <TextBlock Classes="stageLine" Text="{Binding Trend.StageText}" ToolTip.Tip="{Binding Trend.Note}" IsVisible="{Binding Trend.StageText, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
@@ -126,10 +131,6 @@
               </MenuFlyout.ItemContainerTheme>
             </MenuFlyout>
           </Button.Flyout>
-        </Button>
-        <Button Classes="icon stageKey" Classes.working="{Binding RefreshCommand.IsRunning}" Command="{Binding RefreshCommand}"
-                ToolTip.Tip="Ask the device for fresh battery levels" AutomationProperties.Name="Refresh battery">
-          <PathIcon Classes="turns" Data="{StaticResource Icon.Refresh}" />
         </Button>
       </StackPanel>
     </Grid>

@@ -58,6 +58,9 @@ public sealed class LitStage : Control
         };
     }
 
+    /// <summary>How closed the ring around the device is: 1 when hardly any sound comes in, 0 from halfway on.</summary>
+    public static double Shield(double reach) => Math.Clamp((0.6 - reach) / 0.35, 0, 1);
+
     /// <summary>Where the anchor is on the stage, or null while it isn't shown.</summary>
     private Rect? AnchorBox() =>
         Anchor is { IsEffectivelyVisible: true } anchor && anchor.Bounds.Width > 0 && anchor.TransformToVisual(this) is { } place
@@ -121,7 +124,11 @@ public sealed class LitStage : Control
         var scale = box is { } b && Anchor is { } standing ? b.Width / standing.Bounds.Width : 1;
         var center = box is { } at ? new Point(at.Center.X, at.Bottom - (Floor * scale)) : new Point(width * 0.7, height);
         var inner = InnerRing * scale;
-        var horizon = box is null ? 0.95 : Math.Clamp((center.Y - (70 * scale)) / height, 0.05, 0.95);
+        var area = new Rect(0, 0, width, height);
+        using var clip = context.PushClip(area);
+
+        // The wall meets the floor in a curve, not a line, and the front of the floor is as dark as the page it runs into.
+        var horizon = box is null ? 0.9 : Math.Clamp((center.Y - (76 * scale)) / height, 0.05, 0.9);
         context.FillRectangle(new LinearGradientBrush
         {
             StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
@@ -129,20 +136,39 @@ public sealed class LitStage : Control
             GradientStops =
             [
                 new GradientStop(shades.Top, 0),
-                new GradientStop(shades.Wall, horizon),
-                new GradientStop(shades.Floor, Math.Min(1, horizon + 0.05)),
+                new GradientStop(shades.Wall, horizon * 0.8),
+                new GradientStop(shades.Floor, Math.Min(0.96, horizon + 0.08)),
                 new GradientStop(shades.Front, 1),
             ],
-        }, new Rect(0, 0, width, height));
+        }, area);
 
-        using var clip = context.PushClip(new Rect(0, 0, width, height));
-        var pool = box is null ? new Size(width * 0.6, height) : new Size(inner * 1.6, Math.Max(130 * scale, 90));
-        context.DrawEllipse(new RadialGradientBrush
+        if (box is null)
         {
-            GradientStops = [new GradientStop(shades.Pool, 0), new GradientStop(shades.Pool, 0.25), new GradientStop(Color.FromArgb(0, shades.Pool.R, shades.Pool.G, shades.Pool.B), 1)],
-        }, null, center, pool.Width, pool.Height);
+            // A page's short header: the same light from further away.
+            Glow(new Point(width * 0.72, height * 1.1), width * 0.5, height * 1.5, shades.Pool, 0.75);
+            return;
+        }
 
-        if (box is null || inner <= 0)
+        // The light behind the device, then the pool it stands in with a bright spot in the middle.
+        Glow(new Point(center.X, center.Y - (inner * 0.32)), inner * 1.5, inner * 0.95, shades.Halo, 1);
+        Glow(center, inner * 1.55, Math.Max(130 * scale, 90), shades.Pool, 1);
+        Glow(new Point(center.X, center.Y - (14 * scale)), inner * 1.02, inner * 0.3, shades.Core, 0.9);
+
+        void Glow(Point middle, double across, double down, Color color, double strength)
+        {
+            Color Faded(double share) => Color.FromArgb((byte)(255 * strength * share), color.R, color.G, color.B);
+            context.DrawEllipse(new RadialGradientBrush
+            {
+                // Close to how a real spot falls off; two stops alone leave a visible edge.
+                GradientStops =
+                [
+                    new GradientStop(Faded(1), 0), new GradientStop(Faded(0.82), 0.25), new GradientStop(Faded(0.44), 0.5),
+                    new GradientStop(Faded(0.14), 0.75), new GradientStop(Faded(0), 1),
+                ],
+            }, null, middle, across, down);
+        }
+
+        if (inner <= 0)
         {
             return;
         }
@@ -168,7 +194,16 @@ public sealed class LitStage : Control
 
         for (var i = 1; i <= Rings; i++)
         {
-            Ring(inner + (step * (i - 1)), (dark ? 0.26 : 0.2) * (0.4 + (0.6 * Light)) * SoundWaves.RingStrength(i, Rings, Reach), 1.25);
+            Ring(inner + (step * (i - 1)), (dark ? 0.34 : 0.26) * (0.4 + (0.6 * Light)) * SoundWaves.RingStrength(i, Rings, Reach), 1.25);
+        }
+
+        // Cancelling closes a ring of light around the device; Adaptive closes it part of the way.
+        if (Shield(Reach) * Light is > 0.01 and var shield)
+        {
+            var around = inner * (1.14 - (0.14 * shield));
+            Ring(around, 0.10 * shield, 14 * scale);
+            Ring(around, 0.16 * shield, 7 * scale);
+            Ring(around, 0.85 * shield, 2);
         }
 
         if (Pulse is > 0 and < 1)

@@ -9,12 +9,12 @@ namespace Samaat.UI.Controls;
 /// <summary>One hour of the day: the level it ended on (0 to 1), or null when the earbuds weren't connected.</summary>
 public readonly record struct DayBar(double? Level, bool Charging = false, bool Low = false);
 
-/// <summary>A time under the bars, at the start of the bar with that index.</summary>
+/// <summary>A time under the bar with that index.</summary>
 public readonly record struct DayMark(int Bar, string Text);
 
 /// <summary>
 /// The battery over a day as phones show it: a bar an hour, as tall as the level, in the charging colour while it charged.
-/// An hour without the earbuds is a dot on the ground. The newest bar and the charging ones are the brightest.
+/// An hour without the earbuds is a dot on the ground. The bar for the hour it is now is bright, with "Now" under it.
 /// </summary>
 public sealed class DayBars : Control
 {
@@ -36,7 +36,7 @@ public sealed class DayBars : Control
     public static readonly StyledProperty<IBrush?> LabelBrushProperty = AvaloniaProperty.Register<DayBars, IBrush?>(nameof(LabelBrush));
 
     /// <summary>How strong the bars before the newest one are.</summary>
-    public const double Earlier = 0.55;
+    public const double Earlier = 0.5;
 
     private const double LabelRoom = 38;
     private const double LabelDrop = 20;
@@ -99,49 +99,48 @@ public sealed class DayBars : Control
             return;
         }
 
-        foreach (var level in new[] { 100, 50, 0 })
+        foreach (var level in new[] { 100, 50 })
         {
             var y = Math.Round(area.Bottom - (area.Height * level / 100)) + 0.5;
             context.DrawLine(new Pen(GridBrush, 1), new Point(0, y), new Point(area.Right, y));
-            if (level > 0)
-            {
-                var label = Label($"{level}%");
-                context.DrawText(label, new Point(Bounds.Width - label.Width, y - (label.Height / 2)));
-            }
+            var label = Label($"{level}%", LabelBrush);
+            context.DrawText(label, new Point(Bounds.Width - label.Width, y - (label.Height / 2)));
         }
 
         var step = area.Width / bars.Count;
-        var width = Math.Clamp(step * 0.64, 2, 18);
+        var width = Math.Clamp(step * 0.42, 3, 10);
         for (var i = 0; i < bars.Count; i++)
         {
             var (x, bar) = ((step * i) + ((step - width) / 2), bars[i]);
             if (bar.Level is not { } level)
             {
-                context.DrawEllipse(AwayBrush, null, new Point(x + (width / 2), area.Bottom - 4), 1.5, 1.5);
+                context.DrawEllipse(AwayBrush, null, new Point(x + (width / 2), area.Bottom - 1.5), 1.5, 1.5);
                 continue;
             }
 
-            var height = Math.Max(3, area.Height * Math.Clamp(level, 0, 1));
-            var round = Math.Min(width / 2, 4);
+            var height = Math.Max(width, area.Height * Math.Clamp(level, 0, 1));
             using (context.PushOpacity(i == bars.Count - 1 || bar.Charging ? 1 : Earlier))
             {
                 context.DrawRectangle(
                     bar.Charging ? ChargeBrush : bar.Low ? LowBrush : Fill, null,
-                    new RoundedRect(new Rect(x, area.Bottom - height, width, height), round, round, 0, 0));
+                    new RoundedRect(new Rect(x, area.Bottom - height, width, height), width / 2));
             }
         }
 
+        var now = Label("Now", Fill, FontWeight.SemiBold);
+        var nowAt = Math.Min((step * (bars.Count - 0.5)) - (now.Width / 2), Bounds.Width - now.Width);
+        context.DrawText(now, new Point(nowAt, Bounds.Height - now.Height));
         foreach (var mark in Marks ?? [])
         {
-            var label = Label(mark.Text);
-            var x = step * mark.Bar;
-            if (x + label.Width <= Bounds.Width)
+            var label = Label(mark.Text, LabelBrush);
+            var x = Math.Max(0, (step * (mark.Bar + 0.5)) - (label.Width / 2));
+            if (x + label.Width + 8 <= nowAt)
             {
                 context.DrawText(label, new Point(x, Bounds.Height - label.Height));
             }
         }
     }
 
-    private FormattedText Label(string text) =>
-        new(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(TextElement.GetFontFamily(this)), 11, LabelBrush);
+    private FormattedText Label(string text, IBrush? brush, FontWeight weight = FontWeight.Normal) =>
+        new(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(TextElement.GetFontFamily(this), FontStyle.Normal, weight), 11, brush);
 }

@@ -8,42 +8,51 @@ namespace Samaat.UI.Controls;
 
 /// <summary>
 /// A picture of something that stands on the floor. An earbud's stem leans, so the picture's middle isn't where it touches
-/// the ground; this moves the picture until that spot is over the ring's middle, or as near as its place allows.
+/// the ground; this moves the picture until that spot is over its ring's middle, or as near as its place allows.
 /// </summary>
 public sealed class StandingImage : Image
 {
-    /// <summary>The share of the way the foot moves to the middle: all of it would look pushed aside.</summary>
-    public const double Settle = 0.5;
+    /// <summary>How far the picture may lean out of its own place on either side.</summary>
+    public static readonly StyledProperty<double> OverhangProperty = AvaloniaProperty.Register<StandingImage, double>(nameof(Overhang), 28);
 
     private const int Sample = 32;
 
-    private double _foot;
+    static StandingImage() => AffectsArrange<StandingImage>(OverhangProperty);
 
     protected override Type StyleKeyOverride => typeof(Image);
+
+    public double Overhang
+    {
+        get => GetValue(OverhangProperty);
+        set => SetValue(OverhangProperty, value);
+    }
+
+    /// <summary>What touches the ground, from 0 (the picture's left edge) to 1.</summary>
+    public (double From, double To) Ground { get; private set; } = (0.3, 0.7);
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
         if (change.Property == SourceProperty)
         {
-            _foot = Foot(Source as Bitmap);
+            Ground = GroundOf(Source as Bitmap);
         }
     }
 
     protected override void ArrangeCore(Rect finalRect)
     {
-        // Never out of its own place: the next piece stands right beside it.
         var width = DesiredSize.Width - Margin.Left - Margin.Right;
-        var room = Math.Max(0, (finalRect.Width - DesiredSize.Width) / 2);
-        base.ArrangeCore(finalRect.Translate(new Vector(Math.Clamp(-_foot * Settle * width, -room, room), 0)));
+        var room = Math.Max(0, (finalRect.Width - DesiredSize.Width) / 2) + Overhang;
+        var shift = (0.5 - ((Ground.From + Ground.To) / 2)) * width;
+        base.ArrangeCore(finalRect.Translate(new Vector(Math.Clamp(shift, -room, room), 0)));
     }
 
-    /// <summary>Where the picture touches the ground: from -0.5 (its left edge) through 0 (its middle) to 0.5.</summary>
-    public static double Foot(Bitmap? picture)
+    /// <summary>The part of the picture's width its lowest eighth takes up.</summary>
+    public static (double From, double To) GroundOf(Bitmap? picture)
     {
         if (picture is null || picture.PixelSize.Width < 1 || picture.PixelSize.Height < 1)
         {
-            return 0;
+            return (0.3, 0.7);
         }
 
         try
@@ -60,19 +69,16 @@ public sealed class StandingImage : Image
                 pinned.Free();
             }
 
-            // The lowest eighth that has anything in it.
             bool Solid(int x, int y) => pixels[(((y * Sample) + x) * 4) + 3] > 128;
             var lowest = Enumerable.Range(0, Sample).LastOrDefault(y => Enumerable.Range(0, Sample).Any(x => Solid(x, y)), -1);
-            var touching = (from y in Enumerable.Range(lowest - (Sample / 8), (Sample / 8) + 1)
-                            where y >= 0
-                            from x in Enumerable.Range(0, Sample)
-                            where Solid(x, y)
-                            select x + 0.5).ToList();
-            return touching.Count == 0 ? 0 : (touching.Average() / Sample) - 0.5;
+            var touching = Enumerable.Range(0, Sample)
+                .Where(x => Enumerable.Range(Math.Max(0, lowest - (Sample / 8)), Math.Min(lowest, Sample / 8) + 1).Any(y => Solid(x, y)))
+                .ToList();
+            return touching.Count == 0 ? (0.3, 0.7) : ((double)touching[0] / Sample, (touching[^1] + 1.0) / Sample);
         }
         catch (Exception e) when (e is NotSupportedException or ArgumentException or InvalidOperationException)
         {
-            return 0; // a picture that can't be read just stands as it is
+            return (0.3, 0.7); // a picture that can't be read just stands as it is
         }
     }
 }

@@ -594,7 +594,8 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
         var noLevel = Figures.Skip(1).Where(f => f.IsReported && !f.HasLevel).Select(f => f.Label.ToLowerInvariant()).ToList();
         var notReported = missing.Count > 0 ? $"the {string.Join(" and ", missing)} {(missing.Count == 1 ? "isn't" : "aren't")} reported by this device" : null;
         var waiting = noLevel.Count > 0 ? $"No level from the {string.Join(" and ", noLevel)} yet" : null;
-        HasBatteryGap = !components || waiting is not null || notReported is not null;
+        HasBatteryGap = components ? waiting is not null || notReported is not null
+            : HasBuds || !HasSummary; // one level is all a headset has to say
         BatteryReasonText = !HasSummary && !components
             ? IsConnected ? "This device reports no battery level" : "Connect the device to read its battery"
             : !components ? WaitsForDriver ? "Connect the earbuds to read each bud and the case" : "Left, right and case aren't reported for this device"

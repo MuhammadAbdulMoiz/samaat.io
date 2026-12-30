@@ -5,9 +5,11 @@
              xmlns:c="using:Samaat.App.Shared.Controls"
              xmlns:conn="using:Samaat.App.Features.Connections"
              xmlns:shell="using:Samaat.App.Shell"
+             xmlns:shared="using:Samaat.App.Shared"
              xmlns:parts="using:Samaat.App.Shared.Parts"
              x:Class="Samaat.App.Features.Overview.OverviewPage"
-             x:DataType="overview:DeviceViewModel">
+             x:DataType="overview:DeviceViewModel"
+             ClipToBounds="False">
   <!-- Under the stage: what the earbuds let in beside the battery over the day, then where the sound goes -->
   <StackPanel Classes="stagger" Spacing="16">
 
@@ -15,32 +17,51 @@
     <c:SplitPanel Classes="soundAndBattery" Classes.quiet="{Binding NoiseControl.IsUnavailable}" Spacing="16">
       <Border Classes="panel" DataContext="{Binding NoiseControl}" x:DataType="sound:NoiseControlViewModel">
         <Panel>
-          <StackPanel Spacing="16">
-            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+          <DockPanel>
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" ColumnSpacing="12" Margin="0,0,0,16">
               <TextBlock Text="Noise control" Classes="panelTitle" />
               <TextBlock Grid.Column="1" Text="{Binding CaptionText}" Classes="meta" IsVisible="{Binding !IsUnavailable}" VerticalAlignment="Center"
                          HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding CaptionText}" />
             </Grid>
             <parts:NoiseModes />
-          </StackPanel>
+          </DockPanel>
           <ProgressBar Classes="busy" IsVisible="{Binding IsBusy}" VerticalAlignment="Top" Margin="-20,-20,-20,0" />
         </Panel>
       </Border>
       <parts:BatteryToday />
     </c:SplitPanel>
 
-    <!-- This computer's state in one row, and the way to the Links tab -->
+    <!-- Where the sound can come from, in one row, and the way to the Links tab -->
     <Button Classes="rowLink" DataContext="{Binding Connections}" x:DataType="conn:ConnectionsViewModel" AutomationProperties.Name="Open Links"
             Command="{Binding $parent[Window].((shell:MainWindowViewModel)DataContext).NavigateCommand}"
             CommandParameter="{x:Static shell:AppSection.Connections}">
-      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
-        <PathIcon Data="{StaticResource Icon.Laptop}" Width="20" Height="20" />
-        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-          <TextBlock Text="{Binding ThisComputerText}" FontWeight="SemiBold" />
-          <TextBlock Classes="meta" TextWrapping="Wrap" Text="{Binding LimitText}" IsVisible="{Binding HasMultipoint}" />
-          <TextBlock Classes="meta" TextWrapping="Wrap" Text="{Binding UnavailableText}" IsVisible="{Binding !HasMultipoint}" />
-        </StackPanel>
-        <PathIcon Grid.Column="2" Data="{StaticResource Icon.ChevronRight}" Width="14" Height="14" />
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <!-- Everything they're connected to right now, when they say so; otherwise just this computer -->
+        <ItemsControl ItemsSource="{Binding ConnectedHosts}" IsVisible="{Binding HasConnectedHosts}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:AdaptiveColumns MinColumnWidth="200" MaxColumns="3" Spacing="16" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="conn:HostViewModel">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Border Classes="hostTile" Classes.on="{Binding IsActive}">
+                  <PathIcon Data="{Binding IconKey, Converter={x:Static shared:Converters.IconByKey}}" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="meta" Text="{Binding StateText}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" IsVisible="{Binding !HasConnectedHosts}">
+          <Border Classes="hostTile"><PathIcon Data="{StaticResource Icon.Laptop}" /></Border>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+            <TextBlock Text="{Binding ThisComputerText}" FontWeight="SemiBold" />
+            <TextBlock Classes="meta" TextWrapping="Wrap" Text="{Binding LimitText}" IsVisible="{Binding HasMultipoint}" />
+            <TextBlock Classes="meta" TextWrapping="Wrap" Text="{Binding UnavailableText}" IsVisible="{Binding !HasMultipoint}" />
+          </StackPanel>
+        </Grid>
+        <PathIcon Grid.Column="1" Data="{StaticResource Icon.ChevronRight}" Width="14" Height="14" />
       </Grid>
     </Button>
   </StackPanel>

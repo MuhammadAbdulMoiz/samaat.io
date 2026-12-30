@@ -15,7 +15,7 @@
   <Style Selector="StackPanel.onStage Ellipse.dot">
     <Setter Property="Width" Value="8" />
     <Setter Property="Height" Value="8" />
-    <Setter Property="Fill" Value="{DynamicResource Samaat.Stage.Track}" />
+    <Setter Property="Fill" Value="{DynamicResource Samaat.Stage.Dim}" />
   </Style>
   <Style Selector="StackPanel.onStage Ellipse.dot.on">
     <Setter Property="Fill" Value="{DynamicResource Samaat.Stage.Live}" />
@@ -207,6 +207,20 @@
   <Style Selector="Button.key.selected ui|ModeGlyph">
     <Setter Property="Foreground" Value="{DynamicResource Samaat.OnChoice}" />
   </Style>
+  <Style Selector="Border.hostTile">
+    <Setter Property="Width" Value="40" />
+    <Setter Property="Height" Value="40" />
+    <Setter Property="CornerRadius" Value="{StaticResource Samaat.Radius.Tile}" />
+    <Setter Property="Background" Value="{DynamicResource Samaat.Well}" />
+  </Style>
+  <Style Selector="Button.rowLink Border.hostTile PathIcon">
+    <Setter Property="Width" Value="20" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Muted}" />
+  </Style>
+  <Style Selector="Button.rowLink Border.hostTile.on PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Accent}" />
+  </Style>
   <Style Selector="Ellipse.awayDot">
     <Setter Property="Width" Value="4" />
     <Setter Property="Height" Value="4" />
@@ -219,6 +233,7 @@
   </Style>
   <Style Selector="Button.key">
     <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="MinHeight" Value="{StaticResource Samaat.Size.Row}" />
@@ -228,16 +243,12 @@
   <Style Selector="Button.key.tall">
     <Setter Property="MinHeight" Value="96" />
   </Style>
-  <Style Selector="Button.key /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector="Button.key /template/ ContentPresenter#PART_ContentPresenter, Button.key:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.key:disabled /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
   </Style>
-  <Style Selector="Button.key:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector="Button.key:pointerover:not(.selected) /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource Samaat.Surface2}" />
-  </Style>
-  <Style Selector="Button.key.selected /template/ ContentPresenter#PART_ContentPresenter, Button.key.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource Samaat.Choice}" />
-    <Setter Property="BoxShadow" Value="{StaticResource Samaat.Shadow.Key}" />
   </Style>
   <Style Selector="Button.key TextBlock">
     <Setter Property="Foreground" Value="{DynamicResource Samaat.Muted}" />
@@ -247,9 +258,6 @@
   <Style Selector="Button.key.selected TextBlock">
     <Setter Property="Foreground" Value="{DynamicResource Samaat.OnChoice}" />
     <Setter Property="FontWeight" Value="SemiBold" />
-  </Style>
-  <Style Selector="Button.key:disabled">
-    <Setter Property="Opacity" Value="0.45" />
   </Style>
 
   <!-- A panel that is one way through to another page -->

@@ -55,6 +55,11 @@ public sealed partial class ConnectionsViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<HostViewModel> Hosts { get; } = [];
 
+    /// <summary>The ones connected right now, the one that plays first: Overview's row.</summary>
+    public IReadOnlyList<HostViewModel> ConnectedHosts => [.. Hosts.Where(h => h.IsConnected).OrderByDescending(h => h.IsActive)];
+
+    public bool HasConnectedHosts => Hosts.Any(h => h.IsConnected);
+
     public Task PendingCommand { get; private set; } = Task.CompletedTask;
 
     [ObservableProperty]
@@ -142,6 +147,9 @@ public sealed partial class ConnectionsViewModel : ObservableObject, IDisposable
             {
                 Hosts.Add(new HostViewModel(host, _feature.Options, IsConnected, SwitchAsync, DisconnectAsync));
             }
+
+            OnPropertyChanged(nameof(ConnectedHosts));
+            OnPropertyChanged(nameof(HasConnectedHosts));
 
             var allowed = state.MultipointEnabled ? _feature.Options.MaxConnections : 1;
             ShowNoHosts = Hosts.Count == 0;

@@ -35,14 +35,14 @@ public sealed class StageGlow : Control
     public override void Render(DrawingContext context)
     {
         var dark = ActualThemeVariant != ThemeVariant.Light;
-        var color = StageTone.For(Tone, dark, Light).Wall;
-        var strength = dark ? 0.42 : 0.35;
-        Color At(double share) => Color.FromArgb((byte)(255 * strength * share), color.R, color.G, color.B);
+        // Starts as the stage's own front edge, so the two meet without a line.
+        var color = StageTone.For(Tone, dark, Light).Front;
+        Color At(double share) => Color.FromArgb((byte)(255 * share), color.R, color.G, color.B);
         context.FillRectangle(new LinearGradientBrush
         {
             StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
             EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
-            GradientStops = [new GradientStop(At(1), 0), new GradientStop(At(0.45), 0.35), new GradientStop(At(0), 1)],
+            GradientStops = [new GradientStop(At(1), 0), new GradientStop(At(0.55), 0.4), new GradientStop(At(0), 1)],
         }, new Rect(Bounds.Size));
     }
 }

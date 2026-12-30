@@ -34,8 +34,8 @@ public sealed class BatteryRing : Control
     {
         GradientStops =
         [
-            new GradientStop(Color.FromArgb(0xB0, 0, 0, 0), 0),
-            new GradientStop(Color.FromArgb(0x48, 0, 0, 0), 0.55),
+            new GradientStop(Color.FromArgb(0x78, 0, 0, 0), 0),
+            new GradientStop(Color.FromArgb(0x30, 0, 0, 0), 0.55),
             new GradientStop(Color.FromArgb(0, 0, 0, 0), 1),
         ],
     };
@@ -43,21 +43,32 @@ public sealed class BatteryRing : Control
     static BatteryRing()
     {
         AffectsMeasure<BatteryRing>(TiltProperty, ThicknessProperty);
-        AffectsRender<BatteryRing>(TiltProperty, ValueProperty, HasValueProperty, ThicknessProperty, TrackBrushProperty, ValueBrushProperty);
+        AffectsRender<BatteryRing>(TiltProperty, ValueProperty, FilledProperty, HasValueProperty, ThicknessProperty, TrackBrushProperty, ValueBrushProperty);
     }
 
-    // A new data context is a different device: jump to its level, because gliding from the previous device's level
+    /// <summary>0 to 1: how much of the level has been drawn. A device that just came on fills its rings from empty.</summary>
+    public static readonly StyledProperty<double> FilledProperty = AvaloniaProperty.Register<BatteryRing, double>(nameof(Filled), 1);
+
+    // A new data context is a different device: its ring fills from empty, because gliding from the previous device's level
     // would read as a battery change that never happened. Value updates for the same device still glide.
     protected override void OnDataContextBeginUpdate()
     {
         base.OnDataContextBeginUpdate();
         SetValue(TransitionsProperty, null);
+        Filled = 0;
     }
 
     protected override void OnDataContextEndUpdate()
     {
         base.OnDataContextEndUpdate();
         ClearValue(TransitionsProperty);
+        Filled = 1;
+    }
+
+    public double Filled
+    {
+        get => GetValue(FilledProperty);
+        set => SetValue(FilledProperty, value);
     }
 
     public double Value
@@ -124,7 +135,7 @@ public sealed class BatteryRing : Control
             context.DrawEllipse(null, new Pen(TrackBrush, Thickness), center, radius, depth);
         }
 
-        var fraction = Math.Clamp(Value / 100.0, 0, 1);
+        var fraction = Math.Clamp(Value * Filled / 100.0, 0, 1);
         if (!HasValue || ValueBrush is null || fraction <= 0)
         {
             return;

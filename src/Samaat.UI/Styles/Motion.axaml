@@ -92,7 +92,7 @@
     <Setter Property="Transitions">
       <Transitions>
         <ColorTransition Property="Tone" Duration="0:0:0.42" Easing="0.23,1,0.32,1" />
-        <DoubleTransition Property="Reach" Duration="0:0:0.42" Easing="0.23,1,0.32,1" />
+        <DoubleTransition Property="Reach" Duration="0:0:0.7" Easing="0.23,1,0.32,1" />
         <DoubleTransition Property="Light" Duration="0:0:0.6" Easing="0.23,1,0.32,1" />
       </Transitions>
     </Setter>
@@ -111,6 +111,33 @@
         <ColorTransition Property="Tone" Duration="0:0:0.42" Easing="0.23,1,0.32,1" />
         <DoubleTransition Property="Light" Duration="0:0:0.6" Easing="0.23,1,0.32,1" />
       </Transitions>
+    </Setter>
+  </Style>
+  <!-- The big number counts up in step with the rings -->
+  <Style Selector=":is(Control).motion TextBlock.stageFigure">
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="ui:LevelFigure.Count" Duration="0:0:0.7" Easing="0.23,1,0.32,1" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <!-- The light under the chosen key slides to the next one -->
+  <Style Selector=":is(Control).motion ui|SlidingKeys">
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="From" Duration="0:0:0.32" Easing="0.23,1,0.32,1" />
+        <DoubleTransition Property="To" Duration="0:0:0.32" Easing="0.23,1,0.32,1" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector=":is(Control).motion Button.key TextBlock">
+    <Setter Property="Transitions">
+      <Transitions><BrushTransition Property="Foreground" Duration="0:0:0.2" /></Transitions>
+    </Setter>
+  </Style>
+  <Style Selector=":is(Control).motion Button.key ui|ModeGlyph">
+    <Setter Property="Transitions">
+      <Transitions><BrushTransition Property="Foreground" Duration="0:0:0.2" /></Transitions>
     </Setter>
   </Style>
   <!-- The chosen noise mode draws itself: the ring closes, the sound comes in -->

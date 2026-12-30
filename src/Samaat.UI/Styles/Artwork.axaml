@@ -92,6 +92,13 @@
     <Setter Property="Stroke" Value="{DynamicResource Samaat.OnChoice}" />
     <Setter Property="AxisBrush" Value="{DynamicResource Samaat.Faint}" />
   </Style>
+  <!-- The light under the chosen key. The keys themselves draw no background, and stay as they are while a choice is sent. -->
+  <Style Selector="ui|SlidingKeys">
+    <Setter Property="Light" Value="{DynamicResource Samaat.Choice}" />
+  </Style>
+  <Style Selector="Border.keyWell.off ui|SlidingKeys">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
   <Style Selector="ui|DayBars">
     <Setter Property="Fill" Value="{DynamicResource Samaat.Level}" />
     <Setter Property="ChargeBrush" Value="{DynamicResource Samaat.Accent}" />
