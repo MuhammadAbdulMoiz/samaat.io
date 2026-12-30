@@ -64,6 +64,7 @@ On the Sound page, the default output can be played on up to 3 other outputs at 
 ### Move earbuds to and from a phone, and the Android app ([details](modules/phone-handoff.md))
 - **Any earbuds:** the computer coordinates each move (check the phone → disconnect here → phone connects → reconnect here if it doesn't), so single-connection earbuds work. Moves start from either side; progress shows on both.
 - **Pairing:** ECDH P-256 with a commitment and a 6-digit comparison code; sessions are AES-256-GCM over TCP. The computer is found by a UDP beacon sent only while pairing is open; paired phones dial the address they stored. Secrets are DPAPI-encrypted on Windows (owner-only file elsewhere). The computer listens only while a phone is paired or pairing is open, and serves at most 4 handshakes at once.
+- **Two links, picked by itself:** Wi-Fi when both are on it, otherwise Bluetooth straight between the two, opened for a move and closed after a minute without use. A link that drops in the middle of a move is replaced by the other one. Not tried on real radios yet.
 - **Desktop:** Settings → Phone (pair, paired phones, forget) and the Links page's **Your phone** card.
 - **Android app:** in its own repo, [samaat-mobile](https://github.com/MuhammadAbdulMoiz/samaat-mobile) (`Samaat.Mobile` shared UI, `Samaat.Platform.Android`, `Samaat.Android`, and a phone preview for laptops), building this repo's shared projects from a submodule. Connecting on Android tries the hidden profile methods, then asks the user for one tap. Not run on a phone yet.
 
