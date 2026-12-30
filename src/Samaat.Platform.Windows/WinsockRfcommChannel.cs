@@ -60,6 +60,26 @@ internal sealed class WinsockRfcommChannel : IRfcommChannel
         }
     }
 
+    /// <summary>Connects to an RFCOMM service by its id; Windows looks up the channel. Works without a Windows pairing when the other side allows it.</summary>
+    /// <exception cref="IOException">Out of range, off, or the service isn't there.</exception>
+    public static async Task<Socket> ConnectAsync(ulong address, Guid service, CancellationToken cancellationToken)
+    {
+        var socket = new Socket(AfBth, SocketType.Stream, BthProtoRfcomm);
+        try
+        {
+            using var abort = cancellationToken.Register(socket.Dispose);
+            await Task.Run(() => socket.Connect(new BluetoothEndPoint(address, 0, service)), CancellationToken.None);
+            cancellationToken.ThrowIfCancellationRequested();
+            return socket;
+        }
+        catch (Exception ex)
+        {
+            socket.Dispose();
+            cancellationToken.ThrowIfCancellationRequested();
+            throw new IOException("The Bluetooth connection didn't open.", ex);
+        }
+    }
+
     public async Task WriteAsync(ReadOnlyMemory<byte> data, CancellationToken cancellationToken = default)
     {
         await _writeLock.WaitAsync(cancellationToken);
@@ -122,8 +142,8 @@ internal sealed class WinsockRfcommChannel : IRfcommChannel
         return ValueTask.CompletedTask;
     }
 
-    /// <summary>SOCKADDR_BTH: family, 64-bit address, service class GUID (zero), RFCOMM channel.</summary>
-    private sealed class BluetoothEndPoint(ulong address, byte channel) : EndPoint
+    /// <summary>SOCKADDR_BTH: family, 64-bit address, service class GUID (zero when dialling a channel), RFCOMM channel (zero when dialling a service).</summary>
+    internal sealed class BluetoothEndPoint(ulong address, byte channel, Guid service = default) : EndPoint
     {
         public override AddressFamily AddressFamily => AfBth;
 
@@ -135,6 +155,12 @@ internal sealed class WinsockRfcommChannel : IRfcommChannel
             for (var i = 0; i < 8; i++)
             {
                 bytes[2 + i] = (byte)(address >> (8 * i));
+            }
+
+            var id = service.ToByteArray();
+            for (var i = 0; i < id.Length; i++)
+            {
+                bytes[10 + i] = id[i];
             }
 
             bytes[26] = channel;
