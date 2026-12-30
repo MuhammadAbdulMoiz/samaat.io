@@ -19,5 +19,5 @@
   "verifiedFirmware": [],
   // Product photo (user-supplied), background removed; shown in the device rail.
   "image": "qc-headphones.png",
-  "notes": "Battery and the current noise mode (Quiet/Aware) are read over BMAP on raw RFCOMM channel 8/9, read-only, no mode switching yet. If BMAP doesn't answer, the battery is the one Windows shows (Hands-Free). See docs/protocols/bose-bmap.md."
+  "notes": "Battery and noise mode (Quiet, Aware) over BMAP on raw RFCOMM channel 8/9. The noise mode can be changed. If BMAP doesn't answer, the battery is the one Windows shows (Hands-Free). See docs/protocols/bose-bmap.md and docs/decisions/2026-12-30-noise-switching.md."
 }

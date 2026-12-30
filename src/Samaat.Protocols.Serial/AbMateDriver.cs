@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ported from https://github.com/karem505/omarchy-oraimo-freepods @ 2a21d85220d1028f96bcbcf74955cbf5bcbf9f85, scripts/freepods-ctl and docs/PROTOCOL.md, Copyright (c) 2026 Abo-Elmakarem Shohoud, MIT.
-// Changes: rewritten in C#; reading only (battery and the current noise mode).
+// Changes: rewritten in C#; only the battery and the noise mode.
 
 using Samaat.Core.Battery;
 using Samaat.Core.Drivers;
@@ -46,7 +46,10 @@ internal static class AbMateFrame
 
     /// <summary>Asks for info items: each id is followed by a zero length.</summary>
     public static byte[] AskInfo(byte number, params byte[] ids) =>
-        [number, AbMateMessage.DeviceInfo, Request, 0x00, (byte)(ids.Length * 2), .. ids.SelectMany(id => new byte[] { id, 0x00 })];
+        Encode(number, AbMateMessage.DeviceInfo, [.. ids.SelectMany(id => new byte[] { id, 0x00 })]);
+
+    public static byte[] Encode(byte number, byte command, params ReadOnlySpan<byte> payload) =>
+        [number, command, Request, 0x00, (byte)payload.Length, .. payload];
 }
 
 internal sealed class AbMateReader : IFrameReader<AbMateMessage>
@@ -115,7 +118,7 @@ internal sealed class AbMateReader : IFrameReader<AbMateMessage>
     }
 }
 
-/// <summary>oraimo FreePods 4, on Bluetrum's "AB Mate" protocol: both sides, the case and the current noise mode.</summary>
+/// <summary>oraimo FreePods 4, on Bluetrum's "AB Mate" protocol: both sides, the case and the noise mode.</summary>
 public sealed class AbMateDriver : SerialDriver<AbMateMessage>
 {
     public const string DriverId = "ab-mate";
@@ -124,6 +127,7 @@ public sealed class AbMateDriver : SerialDriver<AbMateMessage>
 
     private const byte Battery = 0x01;
     private const byte Noise = 0x0C;
+    private const byte SetNoiseMode = 0x2C;
     private const byte LargestPacket = 0xFF;
 
     private static readonly BatteryComponent[] Parts = [BatteryComponent.Left, BatteryComponent.Right, BatteryComponent.Case];
@@ -151,6 +155,14 @@ public sealed class AbMateDriver : SerialDriver<AbMateMessage>
                 [2] => NoiseMode.Transparency,
                 _ => null,
             },
+
+            // Answered with 0 when it worked.
+            SetNoise = mode =>
+            [
+                new(AbMateFrame.Encode(3, SetNoiseMode, (byte)(mode switch { NoiseMode.NoiseCancelling => 1, NoiseMode.Transparency => 2, _ => 0 })),
+                    m => m is { Command: SetNoiseMode, Type: AbMateFrame.Reply },
+                    m => m.Payload is not [0x00, ..]),
+            ],
         };
 
     private static SerialQuestion<AbMateMessage> Ask(byte number, byte item) => new(AbMateFrame.AskInfo(number, item), m => m.Item(item) is not null);

@@ -94,7 +94,6 @@ public sealed class SerialTests
         Assert.Equal(100, opened.Percent(BatteryComponent.Combined));
         Assert.Equal(ChargingState.NotCharging, opened.Battery.Current.Get(BatteryComponent.Combined)!.Charging);
         Assert.Equal(NoiseMode.NoiseCancelling, opened.Noise.Current.Mode);
-        Assert.Equal(CapabilityAccess.ReadOnly, opened.Noise.Access);
         Assert.Equal(Guid.Parse("a2129ff3-081b-4c45-8afe-469d9c4842ec"), Assert.Single(opened.Transports.Opened));
     }
 
@@ -331,6 +330,31 @@ public sealed class SerialTests
         Assert.Equal((75, 70, null), (opened.Percent(BatteryComponent.Left), opened.Percent(BatteryComponent.Right), opened.Percent(BatteryComponent.Case)));
     }
 
+    // ---- Baseus (baseus-desktop's recordings) ----
+
+    [Fact]
+    public async Task BowieMc1_ReadsBothSidesAndTheCase()
+    {
+        var opened = await OpenAsync("baseus.bowie-mc1", new() { ["BA 02"] = "AA 02 64 00 64 01", ["BA 01"] = "AA 27 64 00|AA 30 00|AA 19 01 21 15 21 15" });
+
+        Assert.Equal((100, 100, 100), (opened.Percent(BatteryComponent.Left), opened.Percent(BatteryComponent.Right), opened.Percent(BatteryComponent.Case)));
+        Assert.Single(opened.Features);
+    }
+
+    [Fact]
+    public async Task Bp1Ultra_ReadsBatteryAndNoise()
+    {
+        var opened = await OpenAsync("baseus.bass-bp1-ultra", new()
+        {
+            ["78 9C 00 0A 02 01 01 02 A8 52"] = "78 9C 00 0E 02 01 05 02 64 00 64 01 2C 56",
+            ["78 9C 00 0A 02 01 01 FF 29 93"] = "78 9C 00 0C 02 01 03 27 64 00 6D 60",
+            ["78 9C 00 0A 02 01 01 33 7C 93"] = "78 9C 00 0E 02 01 05 33 00 05 01 05 4A 0E",
+        });
+
+        Assert.Equal((100, 100, 100), (opened.Percent(BatteryComponent.Left), opened.Percent(BatteryComponent.Right), opened.Percent(BatteryComponent.Case)));
+        Assert.Equal(NoiseMode.Off, opened.Noise.Current.Mode);
+    }
+
     // ---- oraimo ----
 
     // A real FreePods 4's items (omarchy-oraimo-freepods, tests/test_protocol.py): 50, 30 and 73 %, transparency.
@@ -492,13 +516,13 @@ public sealed class SerialTests
 
     public static TheoryData<string> EntryIds =>
     [
-        .. GaiaModels.Ids, .. EarFunDriver.EntryIds, .. EdifierDriver.EntryIds, .. OneMoreDriver.EntryIds, .. RaceDriver.EntryIds, .. AbMateDriver.EntryIds,
+        .. GaiaModels.Ids, .. EarFunDriver.EntryIds, .. EdifierDriver.EntryIds, .. OneMoreDriver.EntryIds, .. RaceDriver.EntryIds, .. AbMateDriver.EntryIds, .. BaseusDriver.EntryIds,
     ];
 
     [Fact]
     public void ModelTables_MatchTheShippedCatalog()
     {
-        string[] drivers = [GaiaDriver.DriverId, EarFunDriver.DriverId, EdifierDriver.DriverId, OneMoreDriver.DriverId, RaceDriver.DriverId, AbMateDriver.DriverId];
+        string[] drivers = [GaiaDriver.DriverId, EarFunDriver.DriverId, EdifierDriver.DriverId, OneMoreDriver.DriverId, RaceDriver.DriverId, AbMateDriver.DriverId, BaseusDriver.DriverId];
         var shipped = DeviceCatalog.FromDirectory(Devices).Entries.Where(e => drivers.Contains(e.Driver)).ToList();
 
         Assert.Equal(shipped.Select(e => e.Id).Order(), EntryIds.Cast<object[]>().Select(row => (string)row[0]).Order());
@@ -523,16 +547,6 @@ public sealed class SerialTests
 
         Assert.Empty(opened.Features);
         Assert.NotEmpty(opened.Transports.Opened);
-    }
-
-    [Fact]
-    public async Task ChangingTheMode_IsRefusedAndSendsNothing()
-    {
-        var opened = await OpenAsync("sennheiser.momentum-4", Momentum4);
-        var before = opened.Asked.Count;
-
-        Assert.Equal(CommandStatus.Unsupported, (await opened.Noise.SetModeAsync(NoiseMode.Off)).Status);
-        Assert.Equal(before, opened.Asked.Count);
     }
 
     [Theory]

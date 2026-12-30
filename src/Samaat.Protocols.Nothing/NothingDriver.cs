@@ -11,7 +11,8 @@ namespace Samaat.Protocols.Nothing;
 
 /// <summary>
 /// Nothing and CMF earbuds over RFCOMM: battery, noise control and EQ presets. It asks the model id first and
-/// gives nothing for a model it doesn't know. It changes settings only on models checked on hardware. With <c>allowWrites</c> false the noise and EQ setters don't send.
+/// gives nothing for a model it doesn't know. The noise command is the same on every model, so it can be changed on all
+/// of them; the EQ preset only on models checked on hardware. With <c>allowWrites</c> false neither setter sends.
 /// </summary>
 public sealed class NothingDriver(bool allowWrites = true, TimeSpan? commandTimeout = null) : IEarbudDriver
 {
@@ -50,11 +51,6 @@ public sealed class NothingDriver(bool allowWrites = true, TimeSpan? commandTime
                 SamaatLog.Info("Nothing", "The device didn't report a known model");
                 await DisposeQuietlyAsync(session, channel);
                 return [];
-            }
-
-            if (!model.Verified)
-            {
-                session.ForbidWrites();
             }
 
             var battery = await session.RequestAsync(NothingCommands.Battery, [], cancellationToken);

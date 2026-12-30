@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ported from https://github.com/melianmiko/OpenFreebuds @ d362277b14e5be3cebcf654e2d97cd1855717f55, openfreebuds/driver/huawei/package.py, utils.py and driver/generic.py, Copyright (c) melianmiko and contributors, GPL-3.0.
-// Changes: rewritten in C# onto Samaat.Transport (IRfcommChannel) and Samaat.Core features; reading only.
+// Changes: rewritten in C# onto Samaat.Transport (IRfcommChannel) and Samaat.Core features; only the battery and the noise mode.
 
 using System.Buffers.Binary;
 using Samaat.Core.Drivers;
@@ -26,16 +26,26 @@ internal static class HuaweiFrame
     /// <summary>A question: the command with the wanted parameters left empty.</summary>
     public static byte[] Read(ushort command, params ReadOnlySpan<byte> types)
     {
-        var length = 3 + (2 * types.Length);
+        var parameters = new byte[2 * types.Length];
+        for (var i = 0; i < types.Length; i++)
+        {
+            parameters[2 * i] = types[i];
+        }
+
+        return Encode(command, parameters);
+    }
+
+    /// <summary>A change: the command with one parameter filled in.</summary>
+    public static byte[] Change(ushort command, byte type, params ReadOnlySpan<byte> value) => Encode(command, [type, (byte)value.Length, .. value]);
+
+    private static byte[] Encode(ushort command, ReadOnlySpan<byte> parameters)
+    {
+        var length = 3 + parameters.Length;
         var frame = new byte[HeaderLength + length + ChecksumLength];
         frame[0] = Start;
         BinaryPrimitives.WriteUInt16BigEndian(frame.AsSpan(1), (ushort)length);
         BinaryPrimitives.WriteUInt16BigEndian(frame.AsSpan(4), command);
-        for (var i = 0; i < types.Length; i++)
-        {
-            frame[6 + (2 * i)] = types[i];
-        }
-
+        parameters.CopyTo(frame.AsSpan(6));
         BinaryPrimitives.WriteUInt16BigEndian(frame.AsSpan(HeaderLength + length), Crc(frame.AsSpan(0, HeaderLength + length)));
         return frame;
     }

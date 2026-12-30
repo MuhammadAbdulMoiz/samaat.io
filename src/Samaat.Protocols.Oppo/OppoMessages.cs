@@ -1,20 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ported from https://github.com/spizganed/QuickBuds @ 4c593a31a89005b0e9c334776f374cc2390a06bc, core/src/msg.rs, core/src/cmd.rs and docs/OPPO-PROTOCOL.md sections 6, 8, 10, 11, 13 and 14 (the parts it marks as captured or tested), Copyright (C) 2026 spizganed, GPL-3.0-or-later.
-// Changes: rewritten in C# onto Samaat.Transport (IRfcommChannel) and Samaat.Core features; reading only.
+// Changes: rewritten in C# onto Samaat.Transport (IRfcommChannel) and Samaat.Core features; only the battery and the noise mode.
 
 using System.Buffers.Binary;
 using Samaat.Core.Battery;
+using Samaat.Core.Commands;
 using Samaat.Core.NoiseControl;
 
 namespace Samaat.Protocols.Oppo;
 
-/// <summary>The commands Samaat uses. All of them ask or listen; none changes a setting.</summary>
+/// <summary>The commands Samaat uses. All of them ask or listen, except the one that changes the noise mode.</summary>
 internal static class OppoCommands
 {
     public const ushort Reply = 0x8000;
     public const ushort Handshake = 0x0100;
     public const ushort Battery = 0x0106;
     public const ushort NoiseMode = 0x010C;
+    public const ushort SetNoiseMode = 0x0404;
     public const ushort OfferedEvents = 0x0200;
     public const ushort Event = 0x0204;
     public const ushort Subscribe = 0x0205;
@@ -90,6 +92,14 @@ internal static class OppoMessages
         return BinaryPrimitives.ReadUInt32LittleEndian(mask);
     }
 
+    /// <summary>What the device says to a change: 0 is fine, 0E means no earbud is in an ear, anything else is a no.</summary>
+    public static CommandResult? Refusal(OppoMessage answer) => answer.Payload switch
+    {
+        [0x00, ..] => null,
+        [0x0E, ..] => CommandResult.Rejected("Put an earbud in your ear first, then try again."),
+        _ => CommandResult.Rejected("The earbuds refused the change."),
+    };
+
     /// <summary>The subscribe payload for the events the device offers, or null when it offers none Samaat wants.</summary>
     public static byte[]? SubscribeTo(OppoMessage offered)
     {
@@ -138,6 +148,17 @@ internal static class OppoNoiseModes
         OppoNoiseBits.None => [],
         OppoNoiseBits.OnePlusAdaptive => [NoiseMode.Off, NoiseMode.NoiseCancelling, NoiseMode.Adaptive, NoiseMode.Transparency],
         _ => [NoiseMode.Off, NoiseMode.NoiseCancelling, NoiseMode.Transparency],
+    };
+
+    /// <summary>The payload that switches to a mode: one bit, in as few bytes as hold it. It isn't always the bit the device reports afterwards.</summary>
+    public static byte[] Set(OppoNoiseBits bits, NoiseMode mode) => (bits, mode) switch
+    {
+        (OppoNoiseBits.Realme, NoiseMode.NoiseCancelling) => [0x01, 0x01, 0x08],
+        (OppoNoiseBits.Realme, NoiseMode.Transparency) => [0x01, 0x01, 0x02],
+        (_, NoiseMode.NoiseCancelling) => [0x01, 0x01, 0x02],
+        (_, NoiseMode.Transparency) => [0x01, 0x01, 0x04],
+        (_, NoiseMode.Adaptive) => [0x01, 0x01, 0x00, 0x08],
+        _ => [0x01, 0x01, 0x01],
     };
 
     public static NoiseMode? ModeOf(OppoNoiseBits bits, uint raw) => (bits, raw) switch

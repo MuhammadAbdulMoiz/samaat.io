@@ -28,6 +28,14 @@ internal sealed class FakeOppoEarbuds
 
     public List<OppoMessage> Received { get; } = [];
 
+    /// <summary>The status they answer a change with; null for no answer. With 0 they take the mode on.</summary>
+    public byte? ChangeStatus { get; set; } = 0;
+
+    /// <summary>How many more times the old mode is told after a change: upstream saw it for about 0.2 seconds.</summary>
+    public int StaleReads { get; set; }
+
+    private byte[]? _next;
+
     public FakeOppoEarbuds()
     {
         Channel = new FakeRfcommChannel { Respond = Answer };
@@ -41,11 +49,32 @@ internal sealed class FakeOppoEarbuds
         {
             0x0100 => [0x00, 0xFF, 0x77, 0x5A, 0xEA, 0x67, 0x0E, 0x20, 0x07],
             0x0106 => Battery,
-            0x010C => Noise,
+            0x010C => TellNoise(),
+            0x0404 => Change(message.Payload),
             0x0200 => Offered,
             _ => null,
         };
         return reply is null ? [] : [OppoFrame.Encode((ushort)(message.Command | 0x8000), message.Sequence, reply)];
+    }
+
+    private byte[]? TellNoise()
+    {
+        if (_next is not null && StaleReads-- <= 0)
+        {
+            (Noise, _next) = (_next, null);
+        }
+
+        return Noise;
+    }
+
+    private byte[]? Change(byte[] payload)
+    {
+        if (ChangeStatus == 0)
+        {
+            _next = [0, .. payload];
+        }
+
+        return ChangeStatus is { } status ? [status] : null;
     }
 
     public void Push(params byte[] payload) => Channel.Emit(OppoFrame.Encode(0x0204, 0xFF, payload));
@@ -262,22 +291,64 @@ public sealed class OppoTests
     }
 
     [Fact]
-    public async Task OnlyQuestionsTheSubscriptionAndTheTimeAreEverWritten_AndTheSetterSaysWhy()
-    {
-        var earbuds = new FakeOppoEarbuds();
-        var features = await OpenAsync("oneplus.buds-4", earbuds);
-        var noise = features.OfType<INoiseControlFeature>().Single();
+    public void TheChange_MatchesTheCapturedOne() =>
+        Assert.Equal(Hex("AA 0A 00 00 04 04 06 03 00 01 01 01"), OppoFrame.Encode(OppoCommands.SetNoiseMode, 6, OppoNoiseModes.Set(OppoNoiseBits.OnePlus, NoiseMode.Off)));
 
-        foreach (var mode in noise.Options.Modes)
+    private static async Task<CommandResult> SwitchAsync(string entry, FakeOppoEarbuds earbuds, NoiseMode mode, Action<INoiseControlFeature>? then = null)
+    {
+        var time = new FakeTimeProvider();
+        var features = await new OppoDriver().OpenAsync(Context(entry, new FakeRfcommTransports((_, _) => Task.FromResult<IRfcommChannel?>(earbuds.Channel)), time));
+        var noise = features.OfType<INoiseControlFeature>().Single();
+        Assert.Equal(CapabilityAccess.ReadWrite, noise.Access);
+        var change = noise.SetModeAsync(mode);
+        for (var i = 0; i < 200 && !change.IsCompleted; i++)
         {
-            Assert.Equal(CommandStatus.Unsupported, (await noise.SetModeAsync(mode)).Status);
+            time.Advance(TimeSpan.FromMilliseconds(100));
+            await Task.Delay(1);
         }
 
-        await features.OfType<IBatteryFeature>().Single().RefreshAsync();
+        then?.Invoke(noise);
+        return await change;
+    }
+
+    [Theory]
+
+    // QuickBuds, OPPO-PROTOCOL.md section 14: the values captured for each family.
+    [InlineData("oneplus.buds-4", NoiseMode.Off, "010101")]
+    [InlineData("oneplus.buds-4", NoiseMode.NoiseCancelling, "010102")]
+    [InlineData("oneplus.buds-4", NoiseMode.Transparency, "010104")]
+    [InlineData("realme.buds-t300", NoiseMode.NoiseCancelling, "010108")]
+    [InlineData("realme.buds-t300", NoiseMode.Transparency, "010102")]
+    public async Task AChange_SendsTheFamilysBit_AndReadsItBack(string entry, NoiseMode mode, string payload)
+    {
+        // Each family starts from a mode of its own that isn't the one asked for; the old mode is still told once.
+        var earbuds = new FakeOppoEarbuds { Noise = entry.StartsWith("oneplus", StringComparison.Ordinal) ? [0, 1, 1, 0x00, 0x08] : [0, 1, 1, 0x01], StaleReads = 1 };
+
+        var result = await SwitchAsync(entry, earbuds, mode, noise => Assert.Equal(mode, noise.Current.Mode));
+
+        Assert.Equal(CommandResult.Confirmed, result);
+        Assert.Equal(payload, Convert.ToHexString(Assert.Single(earbuds.Received, m => m.Command == 0x0404).Payload));
+    }
+
+    [Fact]
+    public async Task ARefusedChange_SaysWhy_AndKeepsTheMode()
+    {
+        // 0E is what the earbuds answer when none of them is worn (upstream's note).
+        var earbuds = new FakeOppoEarbuds { ChangeStatus = 0x0E };
+
+        var result = await SwitchAsync("oneplus.buds-4", earbuds, NoiseMode.Transparency, noise => Assert.Equal(NoiseMode.Off, noise.Current.Mode));
+
+        Assert.Equal(CommandResult.Rejected("Put an earbud in your ear first, then try again."), result);
+    }
+
+    [Fact]
+    public async Task NothingButTheKnownMessagesIsEverWritten()
+    {
+        var earbuds = new FakeOppoEarbuds();
+        await SwitchAsync("oneplus.buds-4", earbuds, NoiseMode.Transparency);
         earbuds.Channel.Emit(OppoFrame.Encode(0x0500, 1, []));
 
-        Assert.Equal(CapabilityAccess.ReadOnly, noise.Access);
-        Assert.All(earbuds.Received, m => Assert.Contains(m.Command, new ushort[] { 0x0100, 0x0106, 0x010C, 0x0200, 0x0205, 0x8500 }));
+        Assert.All(earbuds.Received, m => Assert.Contains(m.Command, new ushort[] { 0x0100, 0x0106, 0x010C, 0x0200, 0x0205, 0x0404, 0x8500 }));
     }
 
     [Fact]

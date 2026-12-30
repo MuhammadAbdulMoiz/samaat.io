@@ -11,5 +11,5 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "noise.anc", "noise.transparency"],
   "verifiedFirmware": [],
-  "notes": "Works with Bose QuietComfort Earbuds II over BMAP on a numbered Bluetooth channel. Battery and noise mode are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+  "notes": "Works with Bose QuietComfort Earbuds II over BMAP on a numbered Bluetooth channel. Battery and noise mode are read-only for now. The noise mode can't be changed: nobody has published changing it. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
 }

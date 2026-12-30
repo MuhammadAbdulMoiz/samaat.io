@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ported from https://github.com/melianmiko/OpenFreebuds @ d362277b14e5be3cebcf654e2d97cd1855717f55, openfreebuds/driver/huawei/driver/generic.py and driver/per_model/*.py, Copyright (c) melianmiko and contributors, GPL-3.0.
-// Changes: rewritten in C# onto Samaat.Transport (IRfcommChannel) and Samaat.Core features; reading only.
+// Changes: rewritten in C# onto Samaat.Transport (IRfcommChannel) and Samaat.Core features; only the battery and the noise mode.
 
 using Samaat.Core.Battery;
+using Samaat.Core.Commands;
 using Samaat.Core.Devices;
 using Samaat.Core.Diagnostics;
 using Samaat.Core.Drivers;
@@ -13,7 +14,7 @@ namespace Samaat.Protocols.Huawei;
 
 /// <summary>
 /// HUAWEI FreeBuds, FreeClip and FreeLace, and the HONOR earbuds that share their RFCOMM protocol: battery, and the
-/// current noise mode on models that have one. It only asks and listens; it never sends a command that changes a setting.
+/// noise mode on models that have one. The noise mode is the only setting it ever changes.
 /// </summary>
 public sealed class HuaweiDriver : IEarbudDriver
 {
@@ -98,12 +99,43 @@ public sealed class HuaweiDriver : IEarbudDriver
             return [];
         }
 
+        // The dynamic strength, until the device tells the one it uses. It tells a strength of 0 while cancelling is off.
+        byte strength = 3;
+        void Remember(HuaweiMessage message)
+        {
+            if (HuaweiMessages.Strength(message) is { } reported and <= 3 && (HuaweiMessages.Noise(message) == NoiseMode.NoiseCancelling || (reported > 0 && HuaweiMessages.Noise(message) == NoiseMode.Off)))
+            {
+                strength = reported;
+            }
+        }
+
+        async Task<CommandResult?> ChangeAsync(NoiseMode wanted, CancellationToken ct)
+        {
+            const byte asItWas = 0xFF;
+            var with = (model.Strength, wanted) switch
+            {
+                (HuaweiStrength.Last, _) or (HuaweiStrength.LastForCancelling, NoiseMode.NoiseCancelling) => strength,
+                (_, NoiseMode.Off) => (byte)0,
+                _ => asItWas,
+            };
+            return await link.AskAsync(HuaweiCommands.ChangeNoiseMode(wanted, with), m => m.Command == HuaweiCommands.SetNoiseMode, ReplyTimeout, ct) is { } answer && HuaweiMessages.Refuses(answer)
+                ? CommandResult.Rejected("The earbuds refused the change.")
+                : null;
+        }
+
+        async Task<NoiseMode?> ReadNoiseAsync(CancellationToken ct) =>
+            await link.AskAsync(HuaweiCommands.ReadNoiseMode, m => HuaweiMessages.Noise(m) is not null, ReplyTimeout, ct) is { } now ? HuaweiMessages.Noise(now) : null;
+
         ReportedNoiseMode? noise = null;
         if (model.HasNoiseMode
             && await link.AskAsync(HuaweiCommands.ReadNoiseMode, m => HuaweiMessages.Noise(m) is not null, ReplyTimeout, cancellationToken) is { } noiseReply
             && HuaweiMessages.Noise(noiseReply) is { } mode)
         {
-            noise = new ReportedNoiseMode([NoiseMode.Off, NoiseMode.NoiseCancelling, NoiseMode.Transparency], mode, ReadOnlyMessage);
+            Remember(noiseReply);
+            noise = new ReportedNoiseMode([NoiseMode.Off, NoiseMode.NoiseCancelling, NoiseMode.Transparency], mode, ReadOnlyMessage)
+            {
+                Switch = new NoiseSwitch(ChangeAsync, ReadNoiseAsync, link.Time),
+            };
         }
 
         var battery = new ReportedBattery(
@@ -127,6 +159,7 @@ public sealed class HuaweiDriver : IEarbudDriver
             }
             else if (HuaweiMessages.Noise(message) is { } reported)
             {
+                Remember(message);
                 noise?.Report(reported);
             }
             else if (noise is not null && HuaweiMessages.SaysNoiseChanged(message))

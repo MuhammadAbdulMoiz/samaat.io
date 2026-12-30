@@ -33,7 +33,7 @@ public sealed class SonyV2Tests
         ["6617"] = "67 17 01 01 01 00 14",
     };
 
-    private sealed record Opened(IReadOnlyList<IFeature> Features, FakeRfcommChannel Channel, FakeRfcommTransports Transports)
+    private sealed record Opened(IReadOnlyList<IFeature> Features, FakeRfcommChannel Channel, FakeRfcommTransports Transports, FakeTimeProvider Time)
     {
         public IReadOnlyList<string> Asked => Channel.Written
             .Select(f => Assert.Single(new SonyReader().Feed(f)))
@@ -70,13 +70,17 @@ public sealed class SonyV2Tests
         var time = new FakeTimeProvider();
         var context = new DriverContext(new DeviceSignals("Sony"), new CatalogEntry(entry, "Sony", "Sony", SonyDriver.DriverId, new DeviceMatch(), false, [], new HashSet<FeatureId>()), transports, time);
         var opening = new SonyDriver(allowWrites).OpenAsync(context);
-        for (var i = 0; i < 200 && !opening.IsCompleted; i++)
+        await DriveAsync(opening, time);
+        return new Opened(await opening, channel, transports, time);
+    }
+
+    private static async Task DriveAsync(Task task, FakeTimeProvider time)
+    {
+        for (var i = 0; i < 200 && !task.IsCompleted; i++)
         {
             time.Advance(TimeSpan.FromMilliseconds(100));
             await Task.Delay(1);
         }
-
-        return new Opened(await opening, channel, transports);
     }
 
     [Fact]
@@ -174,10 +178,44 @@ public sealed class SonyV2Tests
         await Assert.ThrowsAsync<InvalidOperationException>(() => session.SendCommandAsync([0x22, 0x00], CancellationToken.None));
     }
 
-    [Fact]
-    public async Task V2IsReadOnly_EvenWhenTheDriverAllowsWrites()
+    [Theory]
+    [InlineData(NoiseMode.NoiseCancelling, "68 17 01 01 00 00 14", "67 17 01 01 00 00 14")]
+    [InlineData(NoiseMode.Off, "68 17 01 00 00 00 14", "67 17 01 00 00 00 14")]
+    public async Task AModelSonyBridgeNames_ChangesItsMode_AndReadsItBack(NoiseMode mode, string sent, string after)
     {
-        var opened = await OpenAsync("sony.wf-1000xm5", Xm5Buds, allowWrites: true);
+        var script = Xm5Buds;
+        var opened = await OpenAsync("sony.wf-1000xm5", script, allowWrites: true);
+        var device = opened.Channel.Respond!;
+        opened.Channel.Respond = frame =>
+        {
+            if (Assert.Single(new SonyReader().Feed(frame)).Payload is [0x68, ..])
+            {
+                script["6617"] = after;
+            }
+
+            return device(frame);
+        };
+
+        var change = opened.Noise.SetModeAsync(mode);
+        await DriveAsync(change, opened.Time);
+
+        Assert.Equal(CommandResult.Confirmed, await change);
+        Assert.Equal(CapabilityAccess.ReadWrite, opened.Noise.Access);
+        Assert.Equal([sent.Replace(" ", ""), "6617"], opened.Asked.TakeLast(2));
+        Assert.Equal(mode, opened.Noise.Current.Mode);
+    }
+
+    [Theory]
+
+    // Type 19 answers: nobody has written to these. And a WF-C710N, which nobody names although it answers type 17.
+    [InlineData("sony.wf-1000xm6", "6619", "67 19 01 01 01 00 14")]
+    [InlineData("sony.wf-c710n", "6617", "67 17 01 01 01 00 14")]
+    public async Task OtherModelsStayReadOnly_EvenWhenTheDriverAllowsWrites(string entry, string question, string answer)
+    {
+        var script = Xm5Buds;
+        script.Remove("6617");
+        script[question] = answer;
+        var opened = await OpenAsync(entry, script, allowWrites: true);
         var before = opened.Asked.Count;
 
         Assert.Equal(CapabilityAccess.ReadOnly, opened.Noise.Access);

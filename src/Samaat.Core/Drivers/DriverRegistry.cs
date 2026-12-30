@@ -20,6 +20,9 @@ public interface IEarbudDriver
     /// <summary>True when the driver's features re-open their own session after the earbuds return (on RefreshAsync). False: the platform rebuilds the device on reconnect.</summary>
     bool ReconnectsItself => false;
 
+    /// <summary>How long opening may take, for a driver that first has to look for the earbuds. Null: the platform's own limit.</summary>
+    TimeSpan? OpenBudget => null;
+
     Task<IReadOnlyList<IFeature>> OpenAsync(DriverContext context, CancellationToken cancellationToken = default);
 }
 

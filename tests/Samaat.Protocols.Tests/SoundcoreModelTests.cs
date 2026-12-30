@@ -6,6 +6,7 @@
 using Microsoft.Extensions.Time.Testing;
 using Samaat.Core.Battery;
 using Samaat.Core.Capabilities;
+using Samaat.Core.Commands;
 using Samaat.Core.Devices;
 using Samaat.Core.Drivers;
 using Samaat.Core.Equalizer;
@@ -89,7 +90,7 @@ public sealed class SoundcoreModelTests
         { "soundcore.p30i", "00010706FFFF30312E363530312E303030303030303030303030303030303030FEFEB4647D82879687967878000000000000000000000AFFFF636FFFFF4444350251000100FF003101000001020100000000000000000000000000", 70, 60, null, -1, NoiseMode.Off },
     };
 
-    private static async Task<(IReadOnlyList<IFeature> Features, FakeRfcommChannel Channel)> OpenAsync(string entry, byte[] body)
+    private static async Task<(IReadOnlyList<IFeature> Features, FakeRfcommChannel Channel)> OpenAsync(string entry, byte[] body, bool allowWrites = false, FakeTimeProvider? time = null)
     {
         var channel = new FakeRfcommChannel();
         channel.Emit(SoundcoreVectors.Inbound(1, 1, body));
@@ -98,8 +99,8 @@ public sealed class SoundcoreModelTests
             new DeviceSignals("Soundcore"),
             new CatalogEntry(entry, "Soundcore", "Soundcore", SoundcoreDriver.DriverId, new DeviceMatch(), false, [], new HashSet<FeatureId>()),
             transports,
-            new FakeTimeProvider());
-        return (await new SoundcoreDriver().OpenAsync(context), channel);
+            time ?? new FakeTimeProvider());
+        return (await new SoundcoreDriver(allowWrites).OpenAsync(context), channel);
     }
 
     [Theory]
@@ -133,6 +134,81 @@ public sealed class SoundcoreModelTests
         {
             Assert.Null(SoundcoreState.TryParse(model, new SoundcoreMessage(1, 1, bytes[..length])));
         }
+    }
+
+    /// <summary>
+    /// The mode, and the whole group the source sends for it from that model's recorded state. Those marked * are
+    /// upstream's own test frames; the rest follow its rules for the model (same bytes back, with the mode in byte 0).
+    /// </summary>
+    [Theory]
+    [InlineData("soundcore.space-q45", NoiseMode.Off, "02 50 00 01 00 05")] // *
+    [InlineData("soundcore.liberty-4-nc", NoiseMode.Off, "02 50 01 00 01 01 03")] // *
+    [InlineData("soundcore.space-2", NoiseMode.Transparency, "01 5F FF 00 00 01")] // *
+    [InlineData("soundcore.q20i", NoiseMode.Transparency, "01 3F 02 FF")]
+    [InlineData("soundcore.life-q30", NoiseMode.Transparency, "01 00 00 00")]
+    [InlineData("soundcore.life-tune", NoiseMode.Off, "02 00 01 00")]
+    [InlineData("soundcore.space-one", NoiseMode.Transparency, "01 50 01 00 01 05")] // the mode again in byte 2
+    [InlineData("soundcore.space-one-pro", NoiseMode.NoiseCancelling, "00 50 01 01 00 05")]
+    [InlineData("soundcore.space-a40", NoiseMode.NoiseCancelling, "00 30 00 01 00 00")]
+    [InlineData("soundcore.liberty-3-pro", NoiseMode.Transparency, "01 30 00 00 01 01")]
+    [InlineData("soundcore.liberty-4-pro", NoiseMode.NoiseCancelling, "00 05 00 00")] // one scale: 5 is the lightest noise cancelling
+    [InlineData("soundcore.liberty-4-pro", NoiseMode.Transparency, "01 07 00 00")] // and 7 the lightest transparency
+    [InlineData("soundcore.liberty-5", NoiseMode.Transparency, "01 50 00 00 00 00 00")]
+    [InlineData("soundcore.p30i", NoiseMode.NoiseCancelling, "00 51 00 01 00 FF 00")]
+    [InlineData("soundcore.r50i-nc", NoiseMode.Transparency, "01 55 01 00 01 FF 01")] // the mode again in byte 2
+    [InlineData("soundcore.p31i", NoiseMode.Transparency, "01 50 00 02 00 00 00 00")]
+    [InlineData("soundcore.p40i", NoiseMode.Off, "02 51 00 02 01 00 01")]
+    [InlineData("soundcore.sport-x20", NoiseMode.Transparency, "01 22 01 00 00 FF")]
+    public async Task AChange_SendsTheModelsWholeGroup_AndReadsTheStateBack(string entry, NoiseMode mode, string group)
+    {
+        Assert.True(SoundcoreModels.TryGet(entry, out var model));
+        var state = Convert.FromHexString((string)States.First(s => (string)s[0] == entry)[1]);
+        var time = new FakeTimeProvider();
+        var (features, channel) = await OpenAsync(entry, state, allowWrites: true, time);
+        var noise = Assert.Single(features.OfType<INoiseControlFeature>());
+        Assert.Equal(CapabilityAccess.ReadWrite, noise.Access);
+        byte[]? sent = null;
+        channel.Respond = frame =>
+        {
+            if (frame.AsSpan().SequenceEqual(SoundcoreVectors.RequestState))
+            {
+                return [SoundcoreVectors.Inbound(1, 1, state)];
+            }
+
+            Assert.Equal([0x06, 0x81], frame[5..7]);
+            sent = frame[9..^1];
+            sent.CopyTo(state, model.SoundModesOffset!.Value);
+            return [SoundcoreVectors.Inbound(6, 0x81)];
+        };
+
+        var result = await SwitchAsync(noise, mode, time);
+
+        Assert.Equal(CommandResult.Confirmed, result);
+        Assert.Equal(group.Replace(" ", ""), Convert.ToHexString(sent!));
+        Assert.Equal(mode, noise.Current.Mode);
+    }
+
+    [Fact]
+    public async Task Liberty4_IsReadOnly_AndNothingIsSent()
+    {
+        var (features, channel) = await OpenAsync("soundcore.liberty-4", Convert.FromHexString((string)States.Single(s => (string)s[0] == "soundcore.liberty-4")[1]), allowWrites: true);
+        var noise = Assert.Single(features.OfType<INoiseControlFeature>());
+
+        Assert.Equal(CapabilityAccess.ReadOnly, noise.Access);
+        Assert.Equal(CommandStatus.Unsupported, (await noise.SetModeAsync(NoiseMode.Transparency)).Status);
+        Assert.All(channel.Written, f => Assert.Equal(SoundcoreVectors.RequestState, f));
+    }
+
+    private static async Task<CommandResult> SwitchAsync(INoiseControlFeature noise, NoiseMode mode, FakeTimeProvider time)
+    {
+        var change = noise.SetModeAsync(mode);
+        for (var i = 0; i < 200 && !change.IsCompleted; i++)
+        {
+            time.Advance(TimeSpan.FromMilliseconds(100));
+            await Task.Delay(1);
+        }
+
+        return await change;
     }
 
     [Fact]

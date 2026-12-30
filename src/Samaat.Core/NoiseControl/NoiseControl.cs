@@ -68,6 +68,9 @@ public interface INoiseControlFeature : IFeature
     /// <summary>ReadOnly when the device's mode can be read but Samaat can't change it yet.</summary>
     CapabilityAccess Access => CapabilityAccess.ReadWrite;
 
+    /// <summary>How long a setter may take before the caller gives up on it. Longer for earbuds that are slow to switch.</summary>
+    TimeSpan CommandTimeout => CommandRunner.DefaultTimeout;
+
     /// <summary>Raised whenever the device reports new settings, including changes made on the buds. Any thread.</summary>
     event EventHandler<NoiseControlState>? Changed;
 

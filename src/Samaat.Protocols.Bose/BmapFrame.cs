@@ -11,11 +11,19 @@ internal sealed record BmapPacket(byte Block, byte Function, byte Operator, byte
 internal static class BmapFrame
 {
     public const byte OperatorGet = 0x01;
+    public const byte OperatorSetGet = 0x02;
     public const byte OperatorStatus = 0x03;
     public const byte OperatorError = 0x04;
+    public const byte OperatorStart = 0x05;
 
-    /// <summary>A question; the only kind of packet Samaat sends.</summary>
+    /// <summary>A question.</summary>
     public static byte[] Get(byte block, byte function) => [block, function, OperatorGet, 0x00];
+
+    /// <summary>Changes a value; most models answer with the new one.</summary>
+    public static byte[] Set(byte block, byte function, params ReadOnlySpan<byte> payload) => [block, function, OperatorSetGet, (byte)payload.Length, .. payload];
+
+    /// <summary>Starts an action, such as another audio mode.</summary>
+    public static byte[] Start(byte block, byte function, params ReadOnlySpan<byte> payload) => [block, function, OperatorStart, (byte)payload.Length, .. payload];
 }
 
 /// <summary>Reassembles packets from RFCOMM chunks, which can split a packet or carry several.</summary>

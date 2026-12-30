@@ -67,7 +67,7 @@ public sealed class NothingModelTests
 
     [Theory]
     [MemberData(nameof(Reports))]
-    public async Task AnOwnersReport_GivesWhatItSays_AndNothingIsEverWrittenToTheDevice(
+    public async Task AnOwnersReport_GivesWhatItSays_AndThePresetIsReadOnly(
         string model, string battery, string noise, string preset, int? first, int? right, int? caseLevel, NoiseMode? mode, int? presetId)
     {
         var channel = Device(model, battery, noise, preset);
@@ -86,11 +86,36 @@ public sealed class NothingModelTests
         Assert.Equal(CommandStatus.Unsupported, (await eq.SetPresetAsync(1)).Status);
         if (features.OfType<INoiseControlFeature>().SingleOrDefault() is { } control)
         {
-            Assert.Equal(CapabilityAccess.ReadOnly, control.Access);
-            Assert.Equal(CommandStatus.Unsupported, (await control.SetModeAsync(NoiseMode.NoiseCancelling)).Status);
+            Assert.Equal((CapabilityAccess.ReadWrite, Verification.Unverified), (control.Access, control.Verification));
         }
 
         Assert.DoesNotContain(channel.Written, f => NothingCommands.IsWrite(Assert.Single(new NothingReader().Feed(f)).Command));
+    }
+
+    [Theory]
+    [InlineData("71b1", NoiseMode.Off, "010500")]
+    [InlineData("95b1", NoiseMode.Transparency, "010700")]
+    [InlineData("95b1", NoiseMode.NoiseCancelling, "010100")]
+    public async Task AnUntriedModel_ChangesItsMode_AndReadsItBack(string model, NoiseMode mode, string payload)
+    {
+        // The change ear-web sends to every Nothing and CMF model: F00F with 01, the mode and 00.
+        var now = mode == NoiseMode.Off ? "010700020100" : "010500020100";
+        var channel = Device(model, "0206500350", now, "00");
+        var noise = (await OpenAsync(channel)).OfType<INoiseControlFeature>().Single();
+        var before = channel.Respond!;
+        var after = Device(model, "0206500350", payload + "020100", "00").Respond!;
+        channel.Respond = frame => Assert.Single(new NothingReader().Feed(frame)).Command == 0xF00F ? Switch(frame) : before(frame);
+        byte[][] Switch(byte[] frame)
+        {
+            var request = Assert.Single(new NothingReader().Feed(frame));
+            Assert.Equal(payload, Convert.ToHexString(request.Payload));
+            before = after;
+            return [NothingFrame.Encode(NothingCommands.ReplyTo(request.Command), request.Seq, [])];
+        }
+
+        Assert.Equal(CommandResult.Confirmed, await noise.SetModeAsync(mode));
+
+        Assert.Equal(mode, noise.Current.Mode);
     }
 
     [Theory]

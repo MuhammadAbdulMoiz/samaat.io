@@ -35,4 +35,18 @@ public interface IDeviceTransports
 
     /// <summary>The BLE side of the same physical device, if there is one.</summary>
     IGattClient? Gatt { get; }
+
+    /// <summary>The paired device's own Bluetooth address, to check that something found nearby is really it. Null when unknown.</summary>
+    ulong? Address => null;
+
+    /// <summary>
+    /// Listens for LE devices nearby, for at most <paramref name="duration"/>, and returns one advert per address.
+    /// <paramref name="enough"/> sees each advert as it fills up and ends the listening when it returns true.
+    /// Empty when the platform can't listen, may not, or the paired device isn't connected.
+    /// </summary>
+    Task<IReadOnlyList<LowEnergyAdvert>> ListenAsync(TimeSpan duration, Func<LowEnergyAdvert, bool> enough, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<LowEnergyAdvert>>([]);
+
+    /// <summary>Connects to a device <see cref="ListenAsync"/> found. Null when it doesn't answer.</summary>
+    Task<ILowEnergyLink?> ConnectAsync(LowEnergyAdvert advert, CancellationToken cancellationToken = default) => Task.FromResult<ILowEnergyLink?>(null);
 }

@@ -15,8 +15,8 @@ using Samaat.Transport;
 namespace Samaat.Protocols.Tests;
 
 /// <summary>
-/// Everything here is SYNTHETIC: built from docs/protocols/sony.md and from the set-command serializer in
-/// SonyHeadphonesClient @ 5620e8ed (MIT). The init reply 01 00 40 10 is the example given in the protocol note.
+/// Everything here is SYNTHETIC: built from docs/protocols/sony.md, with the noise commands of SonyBridge's own
+/// tests @ d4d1cdb9 (MIT). The init reply 01 00 40 10 is the example given in the protocol note.
 /// </summary>
 public sealed class SonyTests
 {
@@ -146,31 +146,29 @@ public sealed class SonyTests
         Assert.Equal([7], Assert.Single(reader.Feed(Wire(0x0C, 0, 7))).Payload);
     }
 
-    // ---- set command (translated from SonyHeadphonesClient's serializer) ----
+    // ---- the noise command (SonyBridge's own test values) ----
 
     [Fact]
-    public void NcAsm_TransparencyAtLevel5WithVoice()
+    public void NoiseCommandV1_MatchesSonyBridge()
     {
-        Assert.Equal(Hex("68 02 11 01 00 01 01 05"), SonyNcAsmCommand.Build(0x11, voice: 1, level: 5));
+        var last = new SonyNoiseReport(NoiseMode.Off, Voice: 0, AmbientLevel: 20) { CancellingType = 2, AmbientType = 1 };
+
+        Assert.Equal(Hex("68 02 11 02 02 01 00 00"), SonyNoiseCommand.V1(NoiseMode.NoiseCancelling, last));
+        Assert.Equal(Hex("68 02 11 02 00 01 00 14"), SonyNoiseCommand.V1(NoiseMode.Transparency, last));
+        Assert.Equal(Hex("68 02 11 02 00 01 00 01"), SonyNoiseCommand.V1(NoiseMode.Transparency, last with { AmbientLevel = 1 }));
+        Assert.Equal(Hex("68 02 00 02 00 01 00 00"), SonyNoiseCommand.V1(NoiseMode.Off, last));
     }
 
     [Fact]
-    public void NcAsm_Level0IsDual_Level1IsSingle()
+    public void NoiseCommandV2_MatchesSonyBridge()
     {
-        Assert.Equal(Hex("68 02 11 01 02 01 00 00"), SonyNcAsmCommand.Build(0x11, 0, 0));
-        Assert.Equal(Hex("68 02 11 01 01 01 00 01"), SonyNcAsmCommand.Build(0x11, 0, 1));
-    }
+        var last = new SonyNoiseReport(NoiseMode.Off, Voice: 0, AmbientLevel: 10) { TypeV2 = 0x17 };
 
-    [Fact]
-    public void NcAsm_NoiseCancellingUsesEffect0AndLevelFF()
-    {
-        Assert.Equal(Hex("68 02 00 01 00 01 00 FF"), SonyNcAsmCommand.Build(0x00, 0, 0xFF));
-    }
+        Assert.Equal(Hex("68 17 01 01 00 01 0A"), SonyNoiseCommand.V2(NoiseMode.NoiseCancelling, last with { Voice = 1 }));
+        Assert.Equal(Hex("68 17 01 01 01 00 0A"), SonyNoiseCommand.V2(NoiseMode.Transparency, last));
 
-    [Fact]
-    public void NcAsm_RejectsALevelAbove19ThatIsNotFF()
-    {
-        Assert.Throws<ArgumentOutOfRangeException>(() => SonyNcAsmCommand.Build(0x11, 0, 20));
+        // The level is never 0, and anything the headset can't mean becomes the middle.
+        Assert.Equal(Hex("68 17 01 00 00 00 0A"), SonyNoiseCommand.V2(NoiseMode.Off, last with { AmbientLevel = 0 }));
     }
 
     // ---- driver ----
@@ -559,51 +557,61 @@ public sealed class SonyTests
         var channel = new FakeRfcommChannel();
         await using var session = new SonySession(channel, false, new FakeTimeProvider(), TimeSpan.FromSeconds(2));
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => session.SendCommandAsync(SonyNcAsmCommand.Build(0x11, 0, 5), CancellationToken.None));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => session.SendCommandAsync(SonyNoiseCommand.V1(NoiseMode.Off, new SonyNoiseReport(NoiseMode.Off, 0, 0)), CancellationToken.None));
         Assert.Empty(channel.Written);
     }
 
-    [Fact]
-    public async Task Writes_TransparencySendsTheExactFrameKeepingVoiceAndLevel_AndConfirmsOnAck()
+    /// <summary>Opens a headset that takes on the mode it is told: from the command on, the noise question gets <paramref name="after"/>.</summary>
+    private static async Task<(CommandResult Result, INoiseControlFeature Noise, Opened Opened)> SwitchAsync(string entry, Dictionary<string, byte[]> script, NoiseMode mode, string? after)
     {
-        var opened = await OpenXm3Async(true);
-        var noise = opened.Features.OfType<INoiseControlFeature>().Single();
-        var seq = (byte)(1 - opened.SentCommands[^1].Seq);
+        var opened = await OpenAsync(entry, script, allowWrites: true);
+        var device = opened.Channel.Respond!;
+        opened.Channel.Respond = frame =>
+        {
+            if (Assert.Single(Decode(frame)).Payload is [0x68, ..] && after is not null)
+            {
+                script["6602"] = Hex(after);
+            }
 
-        var result = await noise.SetModeAsync(NoiseMode.Transparency);
+            return device(frame);
+        };
+        var noise = opened.Features.OfType<INoiseControlFeature>().Single();
+        return (await Drive(noise.SetModeAsync(mode), opened.Time, TimeSpan.FromSeconds(10)), noise, opened);
+    }
+
+    [Theory]
+
+    // It was on ambient level 5 with focus on voice; both go back, and noise cancelling is counted the way it reports it.
+    [InlineData(NoiseMode.Transparency, "68 02 11 00 00 00 01 05", "67 02 01 00 00 00 01 05")]
+    [InlineData(NoiseMode.Off, "68 02 00 00 00 00 01 00", "67 02 00 00 00 00 01 05")]
+    public async Task Writes_ChangeTheMode_KeepWhatTheHeadsetReported_AndReadItBack(NoiseMode mode, string sent, string after)
+    {
+        var (result, noise, opened) = await SwitchAsync("sony.wh-1000xm3", Xm3Script, mode, after);
 
         Assert.Equal(CommandResult.Confirmed, result);
         Assert.Equal(CapabilityAccess.ReadWrite, noise.Access);
-        var expected = Wire(0x0C, seq, 0x68, 0x02, 0x11, 0x01, 0x00, 0x01, 0x01, 0x05);
-        Assert.Contains(opened.Channel.Written, f => f.SequenceEqual(expected));
-        Assert.Equal(NoiseMode.Transparency, noise.Current.Mode);
+        Assert.Equal([sent.Replace(" ", ""), "6602"], opened.SentCommands.TakeLast(2).Select(m => Convert.ToHexString(m.Payload)));
+        Assert.Equal(mode, noise.Current.Mode);
     }
 
     [Fact]
-    public async Task Writes_NoiseCancellingSendsEffect0AndLevelFF()
+    public async Task Writes_ACommandTheHeadsetIgnores_IsReportedAsNotTaken()
     {
-        var script = Xm3Script;
-        script["6602"] = Hex("67 02 00 00 00 00 00 00");
-        var opened = await OpenAsync("sony.wh-1000xm3", script, allowWrites: true);
-        var noise = opened.Features.OfType<INoiseControlFeature>().Single();
+        var (result, noise, _) = await SwitchAsync("sony.wh-1000xm3", Xm3Script, NoiseMode.Transparency, after: null);
 
-        var result = await noise.SetModeAsync(NoiseMode.NoiseCancelling);
-
-        Assert.True(result.Succeeded);
-        Assert.Equal(Hex("68 02 00 01 00 01 00 FF"), opened.SentCommands[^1].Payload);
+        Assert.Equal(CommandResult.Rejected("The earbuds didn't take the change. Noise cancelling is on."), result);
         Assert.Equal(NoiseMode.NoiseCancelling, noise.Current.Mode);
     }
 
     [Fact]
-    public async Task Writes_OffIsUnsupportedAndWritesNothing()
+    public async Task Writes_StayOffOnAModelNobodyTriedThemOn()
     {
-        var opened = await OpenXm3Async(true);
+        var opened = await OpenAsync("sony.wf-1000xm3", BudsScript, allowWrites: true);
+        var noise = opened.Features.OfType<INoiseControlFeature>().Single();
         var writes = opened.Channel.Written.Count;
 
-        var result = await opened.Features.OfType<INoiseControlFeature>().Single().SetModeAsync(NoiseMode.Off);
-
-        Assert.Equal(CommandStatus.Unsupported, result.Status);
-        Assert.Equal("Turning noise control off isn't supported yet.", result.Message);
+        Assert.Equal(CapabilityAccess.ReadOnly, noise.Access);
+        Assert.Equal(CommandStatus.Unsupported, (await noise.SetModeAsync(NoiseMode.Transparency)).Status);
         Assert.Equal(writes, opened.Channel.Written.Count);
     }
 
@@ -614,7 +622,7 @@ public sealed class SonyTests
         opened.Channel.Respond = _ => [];
         var noise = opened.Features.OfType<INoiseControlFeature>().Single();
 
-        var result = await Drive(noise.SetModeAsync(NoiseMode.Transparency), opened.Time, TimeSpan.FromSeconds(3));
+        var result = await Drive(noise.SetModeAsync(NoiseMode.Transparency), opened.Time, TimeSpan.FromSeconds(30));
 
         Assert.Equal(CommandStatus.TimedOut, result.Status);
         Assert.Equal(NoiseMode.NoiseCancelling, noise.Current.Mode);
@@ -626,7 +634,7 @@ public sealed class SonyTests
         var opened = await OpenXm3Async(true);
         opened.Channel.WriteFails = new IOException("gone");
 
-        var result = await opened.Features.OfType<INoiseControlFeature>().Single().SetModeAsync(NoiseMode.Transparency);
+        var result = await Drive(opened.Features.OfType<INoiseControlFeature>().Single().SetModeAsync(NoiseMode.Transparency), opened.Time, TimeSpan.FromSeconds(10));
 
         Assert.Equal(CommandStatus.Failed, result.Status);
     }

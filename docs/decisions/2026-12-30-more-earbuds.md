@@ -113,6 +113,6 @@ Commits and copyright lines are in [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NO
 2. Any new model: the battery matches the brand's app, and the noise mode follows the button on the earbuds. Then Info > Copy report.
 3. Android can't open a channel by number, so Bose models need the serial port record there, and FreeBuds models on channel 16 may show only the phone's own battery.
 
-## What's left
+## What came next
 
-Switching the noise mode on these models. The set commands are known for most brands, but the rule needs our own captures, or the owner's decision to change the rule. Then the Bluetooth LE search above.
+The Bluetooth LE search and switching the noise mode, on the owner's decision of the same day: [noise switching and the search](2026-12-30-noise-switching.md). JBL's older LE models, QCY and Baseus from the table above are in there.

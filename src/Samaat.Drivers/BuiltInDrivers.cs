@@ -18,15 +18,19 @@ namespace Samaat.Drivers;
 /// </summary>
 public static class BuiltInDrivers
 {
-    /// <summary>A fresh instance of every shipped driver. Drivers hold no shared state, but each registry gets its own.</summary>
+    /// <summary>
+    /// A fresh instance of every shipped driver. Drivers hold no shared state, but each registry gets its own.
+    /// The owner decided on Dec 30, 2026 that the noise mode may be changed on every model whose command is known
+    /// (docs/decisions/2026-12-30-noise-switching.md). Everything else stays read-only until it is checked on hardware.
+    /// </summary>
     public static IReadOnlyList<IEarbudDriver> Create() =>
     [
         new JieliDriver(),
         new FastPairDriver(),
         new BoseBmapDriver(),
-        new SamsungDriver(),
-        new SoundcoreDriver(),
-        new SonyDriver(),
+        new SamsungDriver(allowWrites: true),
+        new SoundcoreDriver(allowWrites: true),
+        new SonyDriver(allowWrites: true),
         new NothingDriver(),
         new OppoDriver(),
         new HuaweiDriver(),
@@ -36,6 +40,10 @@ public static class BuiltInDrivers
         new OneMoreDriver(),
         new RaceDriver(),
         new AbMateDriver(),
+        new JblDriver(),
+        new JblProtocol4Driver(),
+        new QcyDriver(),
+        new BaseusDriver(),
     ];
 
     /// <summary>

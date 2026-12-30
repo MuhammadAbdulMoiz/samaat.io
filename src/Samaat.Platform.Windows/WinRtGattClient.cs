@@ -7,7 +7,7 @@ using Samaat.Core.Diagnostics;
 namespace Samaat.Platform.Windows;
 
 /// <summary><see cref="IGattClient"/> over WinRT's <see cref="BluetoothLEDevice"/>.</summary>
-internal sealed class WinRtGattClient(BluetoothLEDevice device) : IGattClient, IDisposable
+internal sealed class WinRtGattClient(BluetoothLEDevice device) : ILowEnergyLink, IDisposable
 {
     private readonly List<GattDeviceService> _services = [];
 
@@ -32,6 +32,12 @@ internal sealed class WinRtGattClient(BluetoothLEDevice device) : IGattClient, I
 
         _services.Clear();
         device.Dispose();
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        Dispose();
+        return ValueTask.CompletedTask;
     }
 
     internal static byte[] ToArray(IBuffer buffer)
