@@ -142,6 +142,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     public partial bool CloseToTray { get; set; }
 
     [ObservableProperty]
+    public partial bool TrayBattery { get; set; }
+
+    [ObservableProperty]
     public partial bool StartWithWindows { get; set; }
 
     public bool StartupSupported { get; }
@@ -184,6 +187,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         IncludeCase = IncludeCase,
         SystemNotifications = SystemNotifications,
         CloseToTray = CloseToTray,
+        TrayBattery = TrayBattery,
         StartWithWindows = StartWithWindows,
         TrayHintShown = _trayHintShown,
         ShareDelays = new Dictionary<string, int>(_shareDelays),
@@ -230,6 +234,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     partial void OnSystemNotificationsChanged(bool value) => Changed();
 
     partial void OnCloseToTrayChanged(bool value) => Changed();
+
+    partial void OnTrayBatteryChanged(bool value) => Changed();
 
     partial void OnStartWithWindowsChanged(bool value)
     {
@@ -334,6 +340,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             IncludeCase = settings.IncludeCase;
             SystemNotifications = settings.SystemNotifications;
             CloseToTray = settings.CloseToTray;
+            TrayBattery = settings.TrayBattery;
             StartWithWindows = settings.StartWithWindows;
             _shareDelays = new Dictionary<string, int>(settings.ShareDelays);
             _artworkChoices = new Dictionary<string, string>(settings.ArtworkChoices);

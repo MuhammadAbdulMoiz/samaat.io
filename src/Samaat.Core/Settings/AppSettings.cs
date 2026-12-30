@@ -52,6 +52,9 @@ public sealed record AppSettings
 
     public bool CloseToTray { get; init; } = true;
 
+    /// <summary>The tray icon shows the battery level; off keeps the plain Samaat icon.</summary>
+    public bool TrayBattery { get; init; } = true;
+
     public bool StartWithWindows { get; init; }
 
     /// <summary>True once the "still running in the tray" hint has been shown.</summary>

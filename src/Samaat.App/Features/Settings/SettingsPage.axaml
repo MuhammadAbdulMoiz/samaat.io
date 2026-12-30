@@ -318,6 +318,18 @@
 <Border Classes="row">
 <Grid ColumnDefinitions="Auto,*,Auto" MinHeight="40">
   <Border Classes="optionIcon" VerticalAlignment="Center">
+    <PathIcon Data="{StaticResource Icon.BatteryCharge}" Width="16" Height="16" />
+  </Border>
+  <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+    <TextBlock Text="Battery on the tray icon" />
+    <TextBlock Text="Shows the charge next to the clock. Off shows the Samaat logo" Classes="meta" TextWrapping="Wrap" />
+  </StackPanel>
+  <ToggleSwitch Grid.Column="2" Classes="share" IsChecked="{Binding TrayBattery}" AutomationProperties.Name="Battery on the tray icon" />
+</Grid>
+</Border>
+<Border Classes="row">
+<Grid ColumnDefinitions="Auto,*,Auto" MinHeight="40">
+  <Border Classes="optionIcon" VerticalAlignment="Center">
     <PathIcon Data="{StaticResource Icon.Power}" Width="16" Height="16" />
   </Border>
   <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">

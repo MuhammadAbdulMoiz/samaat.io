@@ -50,7 +50,7 @@ Host list with states, switch / connect / disconnect, a multipoint switch, and a
 Redrawn earbud artwork and charging badges, a compact stat strip, toasts that hide themselves plus an alert counter, animated rings and page cross-fades, layouts that work down to 640 px, and automated WCAG contrast tests.
 
 ### Settings ([details](modules/settings.md))
-Theme, accent preset, reduce motion, battery alert thresholds, case alerts, system notifications, keep running in the tray, start with Windows. Saved to `%APPDATA%/Samaat/settings.json`; bad files fall back to defaults.
+Theme, accent preset, reduce motion, battery alert thresholds, case alerts, system notifications, keep running in the tray, battery on the tray icon, start with Windows. Saved to `%APPDATA%/Samaat/settings.json`; bad files fall back to defaults.
 
 ### Bluetooth details and device profiles ([details](modules/info.md))
 The **Details** page shows vendor and product ID, address, advertised services, support tier and battery source, and the `devices/<vendor>/<model>.json` profile DB names known models. First profile: Zero Lifestyle Quantum Zbuds. Two device databases exist for now: master's `DeviceCatalog` (driver resolution) and our `DeviceProfileDb` (display name and details). They read the same `devices/` folder and should be unified later.
@@ -68,7 +68,7 @@ On the Sound page, the default output can be played on up to 3 other outputs at 
 - **Android app:** in its own repo, [samaat-mobile](https://github.com/MuhammadAbdulMoiz/samaat-mobile) (`Samaat.Mobile` shared UI, `Samaat.Platform.Android`, `Samaat.Android`, and a phone preview for laptops), building this repo's shared projects from a submodule. Connecting on Android tries the hidden profile methods, then asks the user for one tap. Not run on a phone yet.
 
 ### Tray and notifications ([details](modules/tray.md))
-Tray icon with battery tooltip and menu, close to tray, `--minimized`, and Windows notifications for low battery (verified on one PC only).
+Tray icon that shows the battery level and charging, with a tooltip per bud and a menu, close to tray, `--minimized`, and Windows notifications for low battery (verified on one PC only).
 
 ### Tools
 - `samaat-cli`: prints what Samaat detects for each device (including identified profile, IDs and services), with `--watch` for live changes. Used for hardware checks.
