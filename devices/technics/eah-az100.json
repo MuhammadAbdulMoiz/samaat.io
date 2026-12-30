@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware by Samaat: from technics-az100 (https://github.com/benk7557/technics-az100-windows-app @ fe4ce85c), which was tested on one. A lead, not evidence.
+  "id": "technics.eah-az100",
+  "displayName": "Technics EAH-AZ100",
+  "manufacturer": "Technics",
+  "driver": "airoha-race",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "EAH-AZ100".
+    "namePattern": "EAH-AZ100"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  "notes": "Works with Technics EAH-AZ100 over the control service of its Airoha chip. Battery and noise mode are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

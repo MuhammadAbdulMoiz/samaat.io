@@ -1,9 +1,12 @@
 using Samaat.Core.Drivers;
 using Samaat.Protocols.Bose;
 using Samaat.Protocols.FastPair;
+using Samaat.Protocols.Huawei;
 using Samaat.Protocols.Jieli;
 using Samaat.Protocols.Samsung;
 using Samaat.Protocols.Nothing;
+using Samaat.Protocols.Oppo;
+using Samaat.Protocols.Serial;
 using Samaat.Protocols.Soundcore;
 using Samaat.Protocols.Sony;
 
@@ -25,6 +28,14 @@ public static class BuiltInDrivers
         new SoundcoreDriver(),
         new SonyDriver(),
         new NothingDriver(),
+        new OppoDriver(),
+        new HuaweiDriver(),
+        new GaiaDriver(),
+        new EarFunDriver(),
+        new EdifierDriver(),
+        new OneMoreDriver(),
+        new RaceDriver(),
+        new AbMateDriver(),
     ];
 
     /// <summary>

@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware by Samaat: from an owner's device report in PairFree (https://github.com/Omega-Destroyer/PairFree @ 67877f47, data/sennheiser/reports). A lead, not evidence.
+  "id": "sennheiser.momentum-5",
+  "displayName": "MOMENTUM 5",
+  "manufacturer": "Sennheiser",
+  "driver": "gaia",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "MOMENTUM 5".
+    "namePattern": "^MOMENTUM 5$|^M5AEBT"
+  },
+  "verified": false,
+  "features": ["battery.combined", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  "notes": "Works with MOMENTUM 5 over the Bluetooth serial link, with the brand's own GAIA commands. Battery and noise mode are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

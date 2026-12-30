@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware: name and features come from OpenSCQ30's model list (https://github.com/Oppzippy/OpenSCQ30 @ b9d2bab0, README and lib/src/devices/soundcore/a3330.rs). A lead, not evidence.
+  "id": "soundcore.c30i",
+  "displayName": "Soundcore C30i",
+  "manufacturer": "Soundcore",
+  "driver": "soundcore-spp",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "Soundcore C30i".
+    "namePattern": "^(Anker )?Soundcore C30i$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case"],
+  "verifiedFirmware": [],
+  "notes": "Works with Soundcore C30i over Soundcore's RFCOMM protocol, ported from OpenSCQ30. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

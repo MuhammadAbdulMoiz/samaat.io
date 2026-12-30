@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware: model from SonyBridge (https://github.com/AmitRajput-Dev/SonyBridge @ d4d1cdb9, README.md); protocol in docs/protocols/sony.md. A lead, not evidence.
+  "id": "sony.wh-ch520",
+  "displayName": "WH-CH520",
+  "manufacturer": "Sony",
+  "driver": "sony-mdr",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "WH-CH520".
+    "namePattern": "WH-CH520"
+  },
+  "verified": false,
+  "features": ["battery.combined"],
+  "verifiedFirmware": [],
+  "notes": "Works with WH-CH520 over Sony's RFCOMM protocol (v2). Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

@@ -26,7 +26,11 @@ internal sealed class SonySession(IRfcommChannel channel, bool allowWrites, Time
     private byte _seq;
     private int _disposed;
 
-    public bool AllowWrites => allowWrites;
+    /// <summary>Only the v1 set command was ported, so a v2 headset is read-only whatever the driver allows.</summary>
+    public bool AllowWrites => allowWrites && !IsV2;
+
+    /// <summary>Set once, from the init reply, before the first query.</summary>
+    public bool IsV2 { get; set; }
 
     public TimeProvider Time => time;
 
@@ -52,9 +56,14 @@ internal sealed class SonySession(IRfcommChannel channel, bool allowWrites, Time
     /// <summary>Sends a command and waits for its ACK: Confirmed, TimedOut with none, Failed if the write fails. Throws <see cref="InvalidOperationException"/> for the set command when writes are off.</summary>
     public async Task<CommandResult> SendCommandAsync(byte[] payload, CancellationToken cancellationToken)
     {
-        if (!allowWrites && payload is [SonyNcAsmCommand.CommandType, ..])
+        if (!AllowWrites && payload is [SonyNcAsmCommand.CommandType, ..])
         {
             throw new InvalidOperationException("This session is read-only.");
+        }
+
+        if (!IsV2 && payload is [SonyCommands.BatteryQueryV2, ..])
+        {
+            throw new InvalidOperationException("On a v1 headset this turns the power off.");
         }
 
         // One command at a time, so an ACK can only confirm the command that is waiting for it.

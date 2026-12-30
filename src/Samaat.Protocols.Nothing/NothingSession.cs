@@ -30,7 +30,7 @@ internal sealed class NothingSession(IRfcommChannel channel, bool allowWrites, T
     private TaskCompletionSource<NothingMessage>? _pending;
     private int _disposed;
 
-    public bool AllowWrites => allowWrites;
+    public bool AllowWrites { get; private set; } = allowWrites;
 
     public TimeProvider Time => time;
 
@@ -69,7 +69,7 @@ internal sealed class NothingSession(IRfcommChannel channel, bool allowWrites, T
 
     private async Task<(NothingMessage? Reply, bool Failed)> SendAsync(ushort command, byte[] payload, CancellationToken cancellationToken)
     {
-        if (NothingCommands.IsWrite(command) && !allowWrites)
+        if (NothingCommands.IsWrite(command) && !AllowWrites)
         {
             throw new InvalidOperationException("This session is read-only.");
         }
@@ -130,6 +130,9 @@ internal sealed class NothingSession(IRfcommChannel channel, bool allowWrites, T
         channel.Closed -= OnClosed;
         await channel.DisposeAsync();
     }
+
+    /// <summary>Turns writes off for good, for a model nobody has tried them on.</summary>
+    internal void ForbidWrites() => AllowWrites = false;
 
     /// <summary>Queues messages in order until <see cref="Release"/>, so pushes before the features subscribe aren't lost.</summary>
     internal void Hold()

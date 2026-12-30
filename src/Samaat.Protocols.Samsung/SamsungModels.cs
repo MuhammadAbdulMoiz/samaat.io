@@ -27,6 +27,8 @@ internal static class SamsungModels
         ["samsung.galaxy-buds3-pro"] = new(SppNew, false, 9, true),
         ["samsung.galaxy-buds3-fe"] = new(SppNew, false, 9, true),
         ["samsung.galaxy-buds-core"] = new(SppNew, false, 9, true),
+        ["samsung.galaxy-buds4"] = new(SppNew, false, 9, true),
+        ["samsung.galaxy-buds4-pro"] = new(SppNew, false, 9, true),
     };
 
     public static IReadOnlyCollection<string> Ids => Table.Keys;

@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware by Samaat: from BoatBar (https://github.com/vaaibhavsharma/BoatBar @ fb2816b6), which was tested on one. A lead, not evidence.
+  "id": "boat.nirvana-lucid",
+  "displayName": "boAt Nirvana Lucid",
+  "manufacturer": "boAt",
+  "driver": "airoha-race",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "Nirvana Lucid".
+    "namePattern": "Nirvana Lucid"
+  },
+  "verified": false,
+  "features": ["battery.combined", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  "notes": "Works with boAt Nirvana Lucid over the control service of its Airoha chip. Battery and noise mode are read-only for now. Left and right are shown apart only when the earbuds say which one leads. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

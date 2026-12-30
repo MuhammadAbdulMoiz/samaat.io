@@ -1,4 +1,4 @@
-# Sony headphones, protocol v1: what Samaat sends and reads
+# Sony headphones: what Samaat sends and reads
 
 Status: **written from other projects, not from our own captures.** Samaat's `sony-mdr` driver
 (`src/Samaat.Protocols.Sony`) reads battery and the current noise mode and shows them read-only. Every model
@@ -48,7 +48,7 @@ Samaat counts these acknowledgements as part of reading, not as writes: without 
 The host sends the command `00 00`. The headphones reply with a command whose first byte is `01`:
 
 - 4 payload bytes (for example `01 00 40 10` on a WH-1000XM3): **protocol v1**, which this note covers.
-- 8 bytes: protocol v2 (the WF-1000XM4 and later models). Samaat's driver gives no features for v2.
+- 8 bytes: protocol v2 (the WF-1000XM4 and later models), [below](#protocol-v2).
 
 ## Battery
 
@@ -95,13 +95,24 @@ writes stay off until we have our own captures.
 | Catalog entry | Battery asked | Noise mode asked | Note |
 |---|---|---|---|
 | `sony.wh-1000xm3` | headset | yes | v1 per Gadgetbridge's init example |
-| `sony.wh-1000xm4` | headset | yes | Assumed v1; if it answers v2 the driver gives nothing |
+| `sony.wh-1000xm4` | headset | yes | Assumed v1; if it answers v2 the driver reads that instead |
 | `sony.wf-1000xm3` | left/right and case | yes | |
 | `sony.mdr-xb950bt` | headset | no (no noise cancelling) | Not in Gadgetbridge; SonyHeadphonesClient reports it works. A lead only |
 
 The driver offers only what got a well-formed reply, so a model that ignores a request just loses that feature.
 
+## Protocol v2
+
+Added 2026-12-30 from [SonyBridge](https://github.com/AmitRajput-Dev/SonyBridge) @ `d4d1cdb9` (MIT) and the device reports in [PairFree](https://github.com/Omega-Destroyer/PairFree) ([decision](../decisions/2026-12-30-more-earbuds.md)). Same frames; service `956C7B26-D49A-4BA8-B03F-B17D393CB6E2`. The driver tries the model's own service first, then the other, and the init reply decides the protocol.
+
+| Ask | Reply (push) | Payload |
+|---|---|---|
+| `22 00` headset; `22 01` or `22 09` both buds; `22 0A` case | `23 t` (`25 t`) | as in v1 |
+| `66 t`, where `t` is `15`, `17` or `19` by model | `67 t` (`69 t`) | `01`, on, ambient, ... : on `00` is off; ambient `01` is transparency, else noise cancelling |
+
+**On a v1 headset `22` turns the power off.** The session refuses to send it unless the init reply said v2, and a test covers that. Everything on v2 is read-only.
+
 ## Not covered
 
-EQ, virtual sound and sound position reads, speak-to-chat, touch controls, protocol v2 (XM4 buds, XM5 and later),
+EQ, virtual sound and sound position reads, speak-to-chat, touch controls,
 and anything learned from our own captures (none yet).

@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware by Samaat: from an owner's device report in PairFree (https://github.com/Omega-Destroyer/PairFree @ 67877f47, data/denon/reports). A lead, not evidence.
+  "id": "denon.perl-pro",
+  "displayName": "Denon PerL Pro",
+  "manufacturer": "Denon",
+  "driver": "gaia",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "Denon PerL Pro".
+    "namePattern": "^(Denon )?PerL Pro( \\d{3})?$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case"],
+  "verifiedFirmware": [],
+  "notes": "Works with Denon PerL Pro over the Bluetooth serial link, with the brand's own GAIA commands. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware by Samaat: from hdb630-control-macos (https://github.com/hatemosphere/hdb630-control-macos @ af0a2307, docs/02-gaia-v3-commands.md), which was tested on one. A lead, not evidence.
+  "id": "sennheiser.hdb-630",
+  "displayName": "HDB 630",
+  "manufacturer": "Sennheiser",
+  "driver": "gaia",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "HDB 630".
+    "namePattern": "^HDB 630$"
+  },
+  "verified": false,
+  "features": ["battery.combined", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  "notes": "Works with HDB 630 over the Bluetooth serial link, with the brand's own GAIA commands. Battery and noise mode are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

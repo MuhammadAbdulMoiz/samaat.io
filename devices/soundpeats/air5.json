@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware by Samaat: from Soundpeats Island (https://github.com/rameezraja-dev/soundpeats-island @ e3b8b6af), which was tested on one. A lead, not evidence.
+  "id": "soundpeats.air5",
+  "displayName": "SOUNDPEATS Air5",
+  "manufacturer": "SOUNDPEATS",
+  "driver": "gaia",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "SOUNDPEATS Air5".
+    "namePattern": "^SOUNDPEATS Air5$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  "notes": "Works with SOUNDPEATS Air5 over the Bluetooth serial link, with the brand's own GAIA commands. Battery and noise mode are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

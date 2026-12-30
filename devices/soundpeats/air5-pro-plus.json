@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware by Samaat: from an owner's device report in PairFree (https://github.com/Omega-Destroyer/PairFree @ 67877f47, data/soundpeats/reports). A lead, not evidence.
+  "id": "soundpeats.air5-pro-plus",
+  "displayName": "SOUNDPEATS Air5 Pro+",
+  "manufacturer": "SOUNDPEATS",
+  "driver": "gaia",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "SOUNDPEATS Air5 Pro+".
+    "namePattern": "^SOUNDPEATS Air5 Pro\\+$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  "notes": "Works with SOUNDPEATS Air5 Pro+ over the Bluetooth serial link, with the brand's own GAIA commands. Battery and noise mode are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

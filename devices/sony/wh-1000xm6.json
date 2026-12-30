@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware: model from SonyBridge (https://github.com/AmitRajput-Dev/SonyBridge @ d4d1cdb9, README.md); protocol in docs/protocols/sony.md. A lead, not evidence.
+  "id": "sony.wh-1000xm6",
+  "displayName": "WH-1000XM6",
+  "manufacturer": "Sony",
+  "driver": "sony-mdr",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "WH-1000XM6".
+    "namePattern": "WH-1000XM6"
+  },
+  "verified": false,
+  "features": ["battery.combined", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  "notes": "Works with WH-1000XM6 over Sony's RFCOMM protocol (v2). Battery and noise mode are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

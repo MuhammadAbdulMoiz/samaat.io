@@ -115,7 +115,7 @@ public sealed class SonyNoiseControlFeature : INoiseControlFeature, IAsyncDispos
 
     private void OnMessage(byte[] payload)
     {
-        if (SonyNoiseReport.TryParse(payload) is not { } report)
+        if ((_session.IsV2 ? SonyNoiseReport.TryParseV2(payload) : SonyNoiseReport.TryParse(payload)) is not { } report)
         {
             return;
         }

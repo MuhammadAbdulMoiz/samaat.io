@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware by Samaat: from bosectl (https://github.com/aaronsb/bosectl @ 67386bff), which was tested on one. A lead, not evidence.
+  "id": "bose.qc45",
+  "displayName": "Bose QuietComfort 45",
+  "manufacturer": "Bose",
+  "driver": "bose-bmap",
+  "match": {
+    // Matched against the Bluetooth name.
+    "namePattern": "^(LE-)?Bose (QC ?45|QuietComfort 45)$"
+  },
+  "verified": false,
+  "features": ["battery.combined", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  "notes": "Works with Bose QuietComfort 45 over BMAP on a numbered Bluetooth channel. Battery and noise mode are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

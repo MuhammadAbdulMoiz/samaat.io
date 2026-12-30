@@ -23,6 +23,9 @@ public sealed class ArchitectureTests
     private const string Soundcore = "Samaat.Protocols.Soundcore";
     private const string Nothing = "Samaat.Protocols.Nothing";
     private const string Sony = "Samaat.Protocols.Sony";
+    private const string Oppo = "Samaat.Protocols.Oppo";
+    private const string Huawei = "Samaat.Protocols.Huawei";
+    private const string Serial = "Samaat.Protocols.Serial";
     private const string Windows = "Samaat.Platform.Windows";
 
     /// <summary>Which projects each source project may reference. Anything not listed is a layering violation.</summary>
@@ -44,13 +47,16 @@ public sealed class ArchitectureTests
         [Soundcore] = [Core, Transport],
         [Nothing] = [Core, Transport],
         [Sony] = [Core, Transport],
+        [Oppo] = [Core, Transport],
+        [Huawei] = [Core, Transport],
+        [Serial] = [Core, Transport],
 
         // Feature modules beside Core.
         [Handoff] = [Core],
         [Simulator] = [Core],
 
         // The single list of shipped drivers.
-        [Drivers] = [Core, Transport, Jieli, FastPair, Bose, Samsung, Soundcore, Sony, Nothing],
+        [Drivers] = [Core, Transport, Jieli, FastPair, Bose, Samsung, Soundcore, Sony, Nothing, Oppo, Huawei, Serial],
 
         // A platform implements Core, Transport and Handoff contracts, and reads the standard Battery Service.
         [Windows] = [Core, Transport, Handoff, Standard],

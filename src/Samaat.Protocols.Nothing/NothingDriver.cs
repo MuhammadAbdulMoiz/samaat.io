@@ -11,13 +11,15 @@ namespace Samaat.Protocols.Nothing;
 
 /// <summary>
 /// Nothing and CMF earbuds over RFCOMM: battery, noise control and EQ presets. It asks the model id first and
-/// gives nothing for a model it doesn't know. With <c>allowWrites</c> false the noise and EQ setters don't send.
+/// gives nothing for a model it doesn't know. It changes settings only on models checked on hardware. With <c>allowWrites</c> false the noise and EQ setters don't send.
 /// </summary>
 public sealed class NothingDriver(bool allowWrites = true, TimeSpan? commandTimeout = null) : IEarbudDriver
 {
     public const string DriverId = "nothing-spp";
 
     internal const string ReadOnlyMessage = "Changing this on Nothing devices is turned off.";
+
+    internal const string UntriedMessage = "Changing this on this model isn't supported yet.";
 
     private const int ModelAttempts = 2;
 
@@ -50,18 +52,23 @@ public sealed class NothingDriver(bool allowWrites = true, TimeSpan? commandTime
                 return [];
             }
 
+            if (!model.Verified)
+            {
+                session.ForbidWrites();
+            }
+
             var battery = await session.RequestAsync(NothingCommands.Battery, [], cancellationToken);
             var anc = await session.RequestAsync(NothingCommands.AncRead, [], cancellationToken);
-            var eq = await session.RequestAsync(NothingCommands.EqRead, [], cancellationToken);
+            var eq = await session.RequestAsync(model.EqRead, [], cancellationToken);
 
             // The first feature built owns the channel.
             var features = new List<IFeature>();
             if (battery is { Payload.Length: > 0 } b)
             {
-                features.Add(new NothingBatteryFeature(session, b, features.Count == 0));
+                features.Add(new NothingBatteryFeature(session, model, b, features.Count == 0));
             }
 
-            if (anc is { } a && NothingAnc.RawOf(a) is not null)
+            if (model.NoiseModes.Count > 0 && anc is { } a && NothingAnc.RawOf(a) is { } raw && NothingAnc.ModeOf(model, raw) is not null)
             {
                 features.Add(new NothingNoiseControlFeature(session, model, a, features.Count == 0));
             }

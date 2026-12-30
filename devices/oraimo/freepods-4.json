@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware by Samaat: from FreePods for Omarchy (https://github.com/karem505/omarchy-oraimo-freepods @ 2a21d852), which was tested on one. A lead, not evidence.
+  "id": "oraimo.freepods-4",
+  "displayName": "oraimo FreePods 4",
+  "manufacturer": "oraimo",
+  "driver": "ab-mate",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "oraimo FreePods 4".
+    "namePattern": "^oraimo FreePods 4$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  "notes": "Works with oraimo FreePods 4 over its Bluetrum chip's serial protocol. Battery and noise mode are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}
