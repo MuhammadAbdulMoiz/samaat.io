@@ -261,6 +261,26 @@ public class CoordinatorTests
     }
 
     [Fact]
+    public async Task Progress_AlwaysEndsWithTheOutcome()
+    {
+        var reports = new List<HandoffProgress>();
+        var progress = new SyncProgress(reports.Add);
+
+        await Run(HandoffDirection.ToPhone, progress);
+        Assert.Equal((HandoffStage.Done, HandoffOutcome.Moved, false), (reports[^1].Stage, reports[^1].Outcome, reports[^1].Failed));
+
+        // Refused after "Checking…" was on both screens: without an ending they would show it for ever.
+        _phone.PrepareResults.Enqueue(CommandResult.Rejected("Bluetooth is off"));
+        _device.Connection = ConnectionState.Connected;
+        await Run(HandoffDirection.ToPhone, progress);
+        Assert.Equal((HandoffStage.Done, HandoffOutcome.NotStarted, true), (reports[^1].Stage, reports[^1].Outcome, reports[^1].Failed));
+
+        _phone.ConnectResults.Enqueue(CommandResult.Rejected("no"));
+        await Run(HandoffDirection.ToPhone, progress);
+        Assert.Equal((HandoffStage.Done, HandoffOutcome.RolledBack, true), (reports[^1].Stage, reports[^1].Outcome, reports[^1].Failed));
+    }
+
+    [Fact]
     public async Task AddressIsNormalized_ForThePhone()
     {
         _device.Identity = _device.Identity with { Details = new DeviceDetails { Address = "aa-bb-cc-dd-ee-01" } };

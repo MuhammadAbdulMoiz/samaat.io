@@ -100,8 +100,15 @@ public sealed record ReleaseAudioMessage(string Address) : PeerMessage
     public override bool ExpectsReply => true;
 }
 
-/// <summary>Computer → phone: where a move is, for the phone's screen.</summary>
-public sealed record HandoffProgressMessage(string Address, HandoffDirection Direction, HandoffStage Stage, string Text) : PeerMessage;
+/// <summary>
+/// Computer → phone: where a move is, for the phone's screen. <see cref="Outcome"/> comes with <see cref="HandoffStage.Done"/>;
+/// an older computer leaves it out.
+/// </summary>
+public sealed record HandoffProgressMessage(string Address, HandoffDirection Direction, HandoffStage Stage, string Text, HandoffOutcome? Outcome = null) : PeerMessage
+{
+    /// <summary>The move is over and the earbuds aren't where the user asked for them to be.</summary>
+    public bool Failed => Outcome is { } outcome and not HandoffOutcome.Moved;
+}
 
 /// <summary>The answer to a request. <see cref="Outcome"/> is set for <see cref="StartHandoffMessage"/>.</summary>
 public sealed record ReplyMessage(int ReplyTo, CommandStatus Status, string? Message = null, HandoffOutcome? Outcome = null) : PeerMessage
@@ -133,7 +140,7 @@ public static class MessageCodec
     {
         try
         {
-            return JsonSerializer.Deserialize(utf8, HandoffJson.Default.PeerMessage);
+            return Checked(JsonSerializer.Deserialize(utf8, HandoffJson.Default.PeerMessage));
         }
         catch (JsonException)
         {
@@ -144,6 +151,34 @@ public static class MessageCodec
             return null;
         }
     }
+
+    /// <summary>
+    /// The one place every message passes on its way in: words are made safe to show, a list is capped, and a message
+    /// without the fields it needs counts as malformed, so no handler has to defend itself.
+    /// </summary>
+    private static PeerMessage? Checked(PeerMessage? message) => message switch
+    {
+        HelloMessage hello => hello with { Name = PeerText.Name(hello.Name), Platform = PeerText.Name(hello.Platform) },
+        DeviceListMessage { Devices: null } => null,
+        DeviceListMessage list => list with
+        {
+            Devices = [.. list.Devices
+                .Where(d => d is { Address: { Length: > 0 and <= PeerText.MaxName } })
+                .Take(PeerText.MaxDevices)
+                .Select(d => d with { Name = PeerText.Name(d.Name, "Earbuds") })],
+        },
+        StartHandoffMessage m => IsMove(m.Address, m.Direction) ? m : null,
+        PrepareMessage m => IsMove(m.Address, m.Direction) ? m : null,
+        ConnectAudioMessage m => IsAddress(m.Address) ? m : null,
+        ReleaseAudioMessage m => IsAddress(m.Address) ? m : null,
+        HandoffProgressMessage m => IsMove(m.Address, m.Direction) && Enum.IsDefined(m.Stage) && (m.Outcome is not { } outcome || Enum.IsDefined(outcome)) ? m with { Text = PeerText.Message(m.Text) ?? "" } : null,
+        ReplyMessage m => Enum.IsDefined(m.Status) ? m with { Message = PeerText.Message(m.Message) } : null,
+        _ => message,
+    };
+
+    private static bool IsMove(string? address, HandoffDirection direction) => IsAddress(address) && Enum.IsDefined(direction);
+
+    private static bool IsAddress(string? address) => address is { Length: > 0 and <= PeerText.MaxName };
 
     /// <summary>Bluetooth addresses in one form on both sides: upper-case, colon-separated.</summary>
     public static string NormalizeAddress(string address) =>

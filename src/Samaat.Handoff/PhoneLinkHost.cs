@@ -67,7 +67,10 @@ public sealed class PairingRequest
 
     public string Code => _session.Code;
 
-    /// <summary>Completes false when the phone declines or goes away, so the prompt can close.</summary>
+    /// <summary>True when the computer dropped this request because the pairing window ran out before anyone answered.</summary>
+    public bool HasExpired { get; internal set; }
+
+    /// <summary>Completes false when the phone declines or goes away, or the request expires, so the prompt can close.</summary>
     public Task<bool> PhoneDecision => _session.PeerDecision;
 
     /// <summary>True once both sides accepted and the phone is stored.</summary>
@@ -105,6 +108,7 @@ public sealed class PhoneLinkHost : IAsyncDisposable
     // The one pairing at a time: null, a reservation while a phone's handshake runs, or the PairingSession waiting for answers.
     // Taken under _gate before the handshake starts, so phones that arrive together can't all get a prompt.
     private object? _pairingSlot;
+    private PairingRequest? _pairingRequest;
     private bool _pairingOpen;
     // Counts pairing windows, so a handshake that began in a window that has since closed can't raise a prompt.
     private int _pairingWindow;
@@ -192,11 +196,24 @@ public sealed class PhoneLinkHost : IAsyncDisposable
 
     public void ClosePairing()
     {
+        PairingSession? unanswered;
         lock (_gate)
         {
             _pairingOpen = false;
             _pairingTimer?.Dispose();
             _pairingTimer = null;
+            // A code nobody answered ends with its window: left alone it would stay on screen, still able to pair, and keep
+            // the next phone out. One the user has accepted waits for the phone (PairingAnswerTimeout).
+            unanswered = _pairingSlot is PairingSession { IsAnswered: false } session ? session : null;
+            if (unanswered is not null && _pairingRequest is { } request)
+            {
+                request.HasExpired = true;
+            }
+        }
+
+        if (unanswered is not null)
+        {
+            _ = SamaatLog.Guard("Phone link", "Ending an unanswered pairing", () => EndPairingAsync(unanswered));
         }
 
         UpdateListening();
@@ -510,10 +527,12 @@ public sealed class PhoneLinkHost : IAsyncDisposable
 
         // Pairing may have closed while the handshake ran (the user cancelled, or the window ran out): no prompt then.
         bool stillOpen;
+        var request = new PairingRequest(session, AnswerPairingAsync);
         lock (_gate)
         {
             stillOpen = _pairingOpen && _pairingWindow == window && ReferenceEquals(_pairingSlot, reservation);
             _pairingSlot = stillOpen ? session : ReferenceEquals(_pairingSlot, reservation) ? null : _pairingSlot;
+            _pairingRequest = stillOpen ? request : _pairingRequest;
         }
 
         if (!stillOpen)
@@ -532,7 +551,7 @@ public sealed class PhoneLinkHost : IAsyncDisposable
             }
         }, TaskScheduler.Default);
 
-        PairingRequested?.Invoke(this, new PairingRequest(session, AnswerPairingAsync));
+        PairingRequested?.Invoke(this, request);
         return true;
     }
 
@@ -581,6 +600,7 @@ public sealed class PhoneLinkHost : IAsyncDisposable
             }
 
             _pairingSlot = null;
+            _pairingRequest = null;
         }
 
         await session.DisposeAsync();
@@ -675,7 +695,7 @@ public sealed class PhoneLinkHost : IAsyncDisposable
         {
             try
             {
-                await session.Channel.SendAsync(new HandoffProgressMessage(address, direction, value.Stage, value.Text));
+                await session.Channel.SendAsync(new HandoffProgressMessage(address, direction, value.Stage, value.Text, value.Outcome));
             }
             catch (Exception ex) when (ex is IOException or ObjectDisposedException)
             {

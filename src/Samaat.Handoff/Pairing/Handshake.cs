@@ -52,7 +52,8 @@ public sealed record HandshakeFrame(string Kind)
     {
         if (Kind == Refused)
         {
-            throw new HandshakeException(Error ?? "The other device refused.") { Refused = true };
+            // These words come from a device nobody has checked yet, and they go on the screen.
+            throw new HandshakeException(PeerText.Message(Error) is { Length: > 0 } reason ? reason : "The other device refused.") { Refused = true };
         }
 
         return Kind == kind ? this : throw new HandshakeException($"Expected '{kind}' but got '{Kind}'.");
@@ -101,6 +102,9 @@ public sealed class PairingSession : IAsyncDisposable
 
     /// <summary>Store this only when <see cref="CompleteAsync"/> returned true.</summary>
     public byte[] Secret { get; }
+
+    /// <summary>True once this side accepted or declined.</summary>
+    internal bool IsAnswered => Volatile.Read(ref _decided) != 0;
 
     /// <summary>The other user's answer: true accepted, false declined or the connection dropped.</summary>
     public Task<bool> PeerDecision { get; }
@@ -197,7 +201,7 @@ public static class Handshake
         var secret = KeyDerivation.PairingSecret(shared, nonce, computerNonce);
         var code = KeyDerivation.ComparisonCode(shared, publicKey, computerKey, nonce, computerNonce);
         var (toComputer, toPhone) = KeyDerivation.PairConfirmKeys(secret, nonce, computerNonce);
-        return new PairingSession(frames, Required(reply.PeerId, "id"), Discovery.Beacon.Clip(reply.Name ?? "Computer"), code, secret, toComputer, toPhone);
+        return new PairingSession(frames, Required(reply.PeerId, "id"), PeerText.Name(reply.Name, "Computer"), code, secret, toComputer, toPhone);
     }
 
     /// <summary>Computer: answer a <see cref="HandshakeFrame.PairStart"/> already read from the connection.</summary>
@@ -228,7 +232,7 @@ public static class Handshake
         var secret = KeyDerivation.PairingSecret(shared, phoneNonce, nonce);
         var code = KeyDerivation.ComparisonCode(shared, phoneKey, publicKey, phoneNonce, nonce);
         var (toComputer, toPhone) = KeyDerivation.PairConfirmKeys(secret, phoneNonce, nonce);
-        return new PairingSession(frames, phoneId, Discovery.Beacon.Clip(start.Name ?? "Phone"), code, secret, toPhone, toComputer);
+        return new PairingSession(frames, phoneId, PeerText.Name(start.Name, "Phone"), code, secret, toPhone, toComputer);
     }
 
     /// <summary>Phone: open an encrypted session with a computer it's paired with.</summary>

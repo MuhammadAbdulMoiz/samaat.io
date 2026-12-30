@@ -117,7 +117,8 @@ public sealed partial class PhoneLinkViewModel : ObservableObject, IAsyncDisposa
 
     private void ShowRequest(PairingRequest request)
     {
-        var prompt = new PairingPromptViewModel(request, async paired =>
+        ErrorText = null;
+        var prompt = new PairingPromptViewModel(request, async (accepted, paired) =>
         {
             if (ReferenceEquals(Request?.Source, request))
             {
@@ -127,6 +128,10 @@ public sealed partial class PhoneLinkViewModel : ObservableObject, IAsyncDisposa
             if (paired)
             {
                 _onMessage?.Invoke($"{request.PhoneName} is paired. You can now move earbuds between it and this computer.");
+            }
+            else if (accepted)
+            {
+                ErrorText = $"Pairing with {request.PhoneName} didn't finish. It was cancelled there, or the phone didn't answer.";
             }
 
             Refresh();
@@ -142,7 +147,9 @@ public sealed partial class PhoneLinkViewModel : ObservableObject, IAsyncDisposa
                     if (ReferenceEquals(Request, prompt) && !prompt.IsAnswering)
                     {
                         Request = null;
-                        ErrorText = $"{request.PhoneName} cancelled pairing.";
+                        ErrorText = request.HasExpired
+                            ? $"Nobody answered {request.PhoneName} in time. Choose Pair a phone to try again."
+                            : $"{request.PhoneName} cancelled pairing.";
                     }
                 });
             }
@@ -205,9 +212,10 @@ public sealed class PairedPhoneViewModel
 /// <summary>A phone asking to pair: both screens show <see cref="Code"/>.</summary>
 public sealed partial class PairingPromptViewModel : ObservableObject
 {
-    private readonly Func<bool, Task> _done;
+    private readonly Func<bool, bool, Task> _done;
 
-    public PairingPromptViewModel(PairingRequest request, Func<bool, Task> done)
+    /// <param name="done">Called with this side's answer and whether the two ended up paired.</param>
+    public PairingPromptViewModel(PairingRequest request, Func<bool, bool, Task> done)
     {
         Source = request;
         _done = done;
@@ -232,7 +240,7 @@ public sealed partial class PairingPromptViewModel : ObservableObject
     {
         IsAnswering = true;
         var paired = await Source.AcceptAsync();
-        await _done(paired);
+        await _done(true, paired);
     }
 
     [RelayCommand]
@@ -240,6 +248,6 @@ public sealed partial class PairingPromptViewModel : ObservableObject
     {
         IsAnswering = true;
         await Source.DeclineAsync();
-        await _done(false);
+        await _done(false, false);
     }
 }

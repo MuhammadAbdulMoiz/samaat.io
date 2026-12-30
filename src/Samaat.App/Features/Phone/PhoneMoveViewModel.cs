@@ -117,7 +117,7 @@ public sealed partial class PhoneMoveViewModel : ObservableObject, IDisposable
         {
             ProgressText = null;
             ResultText = activity.Progress.Text;
-            ResultIsError = false;
+            ResultIsError = activity.Progress.Failed;
         }
         else
         {
