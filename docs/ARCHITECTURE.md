@@ -135,4 +135,4 @@ with its last 40 lines. Expected events (a phone dropping, a cancelled command) 
 
 - `DeviceCatalog` (driver matching) and `DeviceProfileDb` (artwork and identity) both parse `devices/**/*.json`, each with its own DTO. Merging them into one parsed model would remove the duplicated parsing rules.
 - `AppOptions` chooses platform services with `#if SAMAAT_WINDOWS` in each factory method. A single platform-services object per OS would keep that choice in one place once a second desktop platform arrives.
-- The largest classes, `DeviceViewModel` (634 lines), `PhoneLinkHost` (1,030) and `PhoneLinkClient` (930), are the first candidates to split.
+- The largest classes, `DeviceViewModel` (634 lines), `PhoneLinkHost` (995) and `PhoneLinkClient` (884), are the first candidates to split.
