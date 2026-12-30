@@ -94,6 +94,14 @@ public class DesignSystemTests
         Assert.Empty(Violations(file, Attribute("CornerRadius", "(2|6|7|8|10)")));
     }
 
+    /// <summary>A transform keyframe puts a transform on every control it could match and breaks press feedback: use ui:Motion.</summary>
+    [Theory]
+    [MemberData(nameof(MarkupFiles))]
+    public void Markup_AnimatesMovementThroughMotion(string file)
+    {
+        Assert.Empty(Violations(file, new Regex(@"Property=""(Translate|Rotate|Scale|Skew|Rotate3D)Transform\.")));
+    }
+
     /// <summary>The sparkle reads as "AI magic". Samaat has none, so every icon names what it does (unslop audit).</summary>
     [Theory]
     [MemberData(nameof(MarkupFiles))]

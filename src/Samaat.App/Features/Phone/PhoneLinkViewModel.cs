@@ -19,6 +19,9 @@ public sealed partial class PhoneLinkViewModel : ObservableObject, IAsyncDisposa
     private readonly List<IEarbudDevice> _tracked = [];
     private IReadOnlyList<IEarbudDevice> _devices = [];
 
+    // Kept here, not on the row: the rows are rebuilt whenever a phone comes or goes, and the question must survive that.
+    private string? _confirmingForget;
+
     /// <param name="createHost">Builds the host around a function that returns this computer's current devices.</param>
     public PhoneLinkViewModel(Func<Func<IReadOnlyList<IEarbudDevice>>, PhoneLinkHost> createHost, Action<Action>? post = null, Action<string>? onMessage = null)
     {
@@ -163,8 +166,9 @@ public sealed partial class PhoneLinkViewModel : ObservableObject, IAsyncDisposa
         Phones.Clear();
         foreach (var phone in phones)
         {
-            Phones.Add(new PairedPhoneViewModel(phone, id =>
+            Phones.Add(new PairedPhoneViewModel(phone, phone.Id == _confirmingForget, ConfirmForget, id =>
             {
+                _confirmingForget = null;
                 _host.Forget(id);
                 Refresh();
             }));
@@ -172,6 +176,16 @@ public sealed partial class PhoneLinkViewModel : ObservableObject, IAsyncDisposa
 
         OnPropertyChanged(nameof(HasPhones));
         PhonesChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>One question at a time: asking about another phone withdraws the first.</summary>
+    private void ConfirmForget(string? id)
+    {
+        _confirmingForget = id;
+        foreach (var phone in Phones)
+        {
+            phone.IsConfirming = phone.Id == id;
+        }
     }
 
     public async ValueTask DisposeAsync()
@@ -185,14 +199,19 @@ public sealed partial class PhoneLinkViewModel : ObservableObject, IAsyncDisposa
     }
 }
 
-public sealed class PairedPhoneViewModel
+/// <summary>A paired phone in Settings. Forgetting it means pairing again, so it asks first.</summary>
+public sealed partial class PairedPhoneViewModel : ObservableObject
 {
-    public PairedPhoneViewModel(PhoneStatus phone, Action<string> forget)
+    /// <param name="confirm">Called with this phone's id to ask the question, and with null to withdraw it.</param>
+    public PairedPhoneViewModel(PhoneStatus phone, bool confirming, Action<string?> confirm, Action<string> forget)
     {
         Id = phone.Id;
         Name = phone.Name;
         IsOnline = phone.Online;
         StatusText = phone.Online ? "Connected" : "Not connected · open Samaat on the phone";
+        IsConfirming = confirming;
+        AskForgetCommand = new RelayCommand(() => confirm(Id));
+        KeepCommand = new RelayCommand(() => confirm(null));
         ForgetCommand = new RelayCommand(() => forget(Id));
     }
 
@@ -204,7 +223,20 @@ public sealed class PairedPhoneViewModel
 
     public string StatusText { get; }
 
+    [ObservableProperty]
+    public partial bool IsConfirming { get; set; }
+
     public string ForgetAccessibleName => $"Forget {Name}";
+
+    public string ConfirmText => $"Forget {Name}? To move earbuds again, you'd pair the two from scratch.";
+
+    public string KeepAccessibleName => $"Keep {Name}";
+
+    public string ConfirmAccessibleName => $"Forget {Name} and end the pairing";
+
+    public IRelayCommand AskForgetCommand { get; }
+
+    public IRelayCommand KeepCommand { get; }
 
     public IRelayCommand ForgetCommand { get; }
 }

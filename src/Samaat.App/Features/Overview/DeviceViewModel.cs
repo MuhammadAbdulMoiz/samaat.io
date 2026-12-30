@@ -85,7 +85,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
         ContainsWords(_device.Identity.Model, _device.Identity.Manufacturer) ? null : _device.Identity.Manufacturer,
         // The profile names the model when Windows didn't report maker or model.
         _device.Identity.Manufacturer is null && _device.Identity.Model is null ? _profile?.DisplayName : _device.Identity.Model,
-        _device.Identity.FirmwareVersion is { } fw ? $"Firmware {fw}" : null,
+        _device.Identity.FirmwareVersion is { } fw ? $"Firmware\u00A0{fw}" : null,
     }.Where(s => !string.IsNullOrWhiteSpace(s) && !ContainsWords(Name, s))); // don't repeat the title
 
     // Whole words only: "HP" must not match inside "SHP-9500".
@@ -164,15 +164,20 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
 
     /// <summary>The rail shows the split photo: all three parts exist and the device reports each bud.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ArtworkShowsLevels))]
     public partial bool ShowArtworkParts { get; set; }
 
-    /// <summary>One faint silhouette with a "?" badge: no photo, and the device reports a combined level.</summary>
+    /// <summary>One picture with a "?": no photo, and the device reports a combined level.</summary>
     [ObservableProperty]
     public partial bool ShowUnknownSingle { get; set; }
 
-    /// <summary>Faint left bud, right bud and case with "?" badges, each with its own figure.</summary>
+    /// <summary>The drawn left bud, right bud and case, with one "?" badge, each with its own figure.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ArtworkShowsLevels))]
     public partial bool ShowUnknownPieces { get; set; }
+
+    /// <summary>The artwork gives each piece its own level, so the rail doesn't repeat one of them in large type.</summary>
+    public bool ArtworkShowsLevels => ShowArtworkParts || ShowUnknownPieces;
 
     /// <summary>The "Change look" menu: Automatic, the two unknown looks, then every model that has a photo.</summary>
     [ObservableProperty]
@@ -526,6 +531,8 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
         var components = Figures.Skip(1).Any(f => f.IsReported);
         var shown = components ? Figures.ToList() : [overall];
         ShowsComponentFigures = components;
+        // A headset, or buds that share one level, have no "lowest bud"; the phone app words it the same way.
+        Figures[0].Label = components ? "Lowest bud" : "Battery";
         if (!ShownFigures.SequenceEqual(shown))
         {
             ShownFigures.Clear();

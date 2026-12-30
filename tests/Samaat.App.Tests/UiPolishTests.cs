@@ -133,6 +133,7 @@ public class ResponsivePanelTests
         Layout(panel, 700);
 
         Assert.True(panel.IsStacked);
+        Assert.Equal(220, secondary.Bounds.X);
         Assert.Equal(0, secondary.Bounds.Y);
         Assert.Equal(166, primary.Bounds.Y);
         Assert.Equal(700, primary.Bounds.Width);

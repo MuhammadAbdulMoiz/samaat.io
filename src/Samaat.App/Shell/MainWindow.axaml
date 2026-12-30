@@ -107,9 +107,9 @@
                 </MenuFlyout>
               </Button.Flyout>
             </Button>
-            <Button Classes="nav" Command="{Binding RefreshDevicesCommand}" ToolTip.Tip="Refresh devices" AutomationProperties.Name="Refresh devices">
+            <Button Classes="nav" Classes.working="{Binding RefreshDevicesCommand.IsRunning}" Command="{Binding RefreshDevicesCommand}" ToolTip.Tip="Refresh devices" AutomationProperties.Name="Refresh devices">
               <StackPanel Orientation="Horizontal" Spacing="12">
-                <PathIcon Data="{StaticResource Icon.Refresh}" />
+                <PathIcon Classes="turns" Data="{StaticResource Icon.Refresh}" />
                 <TextBlock Classes="full" Text="Refresh devices" />
               </StackPanel>
             </Button>
@@ -191,7 +191,7 @@
     </Border>
 
     <Grid Grid.Column="1">
-      <ScrollViewer>
+      <ScrollViewer x:Name="Workspace">
         <!-- Bottom margin leaves room to scroll the last panel clear of a toast -->
         <Panel Margin="24,24,24,96">
 
@@ -223,11 +223,12 @@
               <TransitioningContentControl x:Name="PageHost" Content="{Binding DevicePage}" PageTransition="{x:Null}" />
             </StackPanel>
 
-            <StackPanel Width="260" Spacing="16" DataContext="{Binding SelectedDevice}" x:DataType="overview:DeviceViewModel">
+            <!-- The rail: which earbuds, how charged, connected or not. It stays in view while the panels scroll (MainWindow.HoldRail). -->
+            <StackPanel x:Name="Rail" Width="260" Spacing="16" VerticalAlignment="Top" DataContext="{Binding SelectedDevice}" x:DataType="overview:DeviceViewModel">
               <StackPanel Spacing="4">
                 <!-- Wraps in full: with MaxLines, Avalonia drops the overflow without an ellipsis, so a cut name would look complete -->
-                <TextBlock Text="{Binding Name}" Classes="title" TextWrapping="Wrap" />
-                <TextBlock Text="{Binding Subtitle}" Classes="muted" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Name}" Classes="title" TextWrapping="Wrap" TextAlignment="Center" />
+                <TextBlock Text="{Binding Subtitle}" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" />
               </StackPanel>
 
               <!-- The artwork sits on the canvas: no card -->
@@ -253,15 +254,17 @@
                 </Button.Flyout>
               </Button>
 
-              <StackPanel Spacing="2" AutomationProperties.Name="{Binding BatteryAccessibleText}">
-                <StackPanel Orientation="Horizontal">
+              <!-- Not when the artwork above already gives each piece its own level: the same number twice reads as two readings -->
+              <StackPanel x:Name="RailFigure" Spacing="2" HorizontalAlignment="Center" IsVisible="{Binding !ArtworkShowsLevels}"
+                          AutomationProperties.Name="{Binding BatteryAccessibleText}">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                   <TextBlock Classes="figure" Text="{Binding SummaryFigure}" />
                   <TextBlock Classes="unit" Text="{Binding SummaryUnit}" />
                 </StackPanel>
-                <TextBlock Classes="meta" Text="{Binding BatterySourceMeta}" />
+                <TextBlock Classes="meta" Text="{Binding BatterySourceMeta}" HorizontalAlignment="Center" />
               </StackPanel>
 
-              <StackPanel Orientation="Horizontal" Spacing="8" ToolTip.Tip="{Binding TierDescription}">
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" ToolTip.Tip="{Binding TierDescription}">
                 <Ellipse Classes="dot" Classes.on="{Binding IsConnected}" VerticalAlignment="Center" />
                 <TextBlock Classes="muted" Text="{Binding StatusLineText}" />
               </StackPanel>

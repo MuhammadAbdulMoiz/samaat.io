@@ -1,9 +1,10 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="using:Samaat.App.Shared.Controls"
+        xmlns:ui="using:Samaat.UI.Controls"
         xmlns:overview="using:Samaat.App.Features.Overview">
   <Styles.Resources>
-    <!-- A device's own picture when there is one; otherwise a pair of buds, or headphones for a headset -->
+    <!-- A device's own picture when there is one; otherwise Samaat's drawing of a pair of buds, or headphones for a headset -->
     <DataTemplate x:Key="DeviceThumb" x:DataType="overview:DeviceViewModel">
       <Border Classes="deviceThumb">
         <Panel>
@@ -16,8 +17,8 @@
                 <Binding Path="!HasArtworkImage" />
               </MultiBinding>
             </StackPanel.IsVisible>
-            <Viewbox Height="18"><Canvas Width="40" Height="56"><Path Classes="thumbGlyph" Data="{StaticResource Glyph.Bud}" /></Canvas></Viewbox>
-            <Viewbox Height="18" RenderTransform="scaleX(-1)"><Canvas Width="40" Height="56"><Path Classes="thumbGlyph" Data="{StaticResource Glyph.Bud}" /></Canvas></Viewbox>
+            <ui:BudArt Piece="LeftBud" Height="22" />
+            <ui:BudArt Piece="RightBud" Height="22" />
           </StackPanel>
           <PathIcon Classes="thumbGlyph" Data="{StaticResource Icon.Headphones}" Width="18" Height="18">
             <PathIcon.IsVisible>
@@ -73,14 +74,8 @@
   <Style Selector="Button.deviceRow.current Border.deviceThumb">
     <Setter Property="BorderBrush" Value="{DynamicResource Samaat.Accent}" />
   </Style>
-  <Style Selector="Path.thumbGlyph">
-    <Setter Property="Fill" Value="{DynamicResource Samaat.Muted}" />
-  </Style>
   <Style Selector="PathIcon.thumbGlyph">
     <Setter Property="Foreground" Value="{DynamicResource Samaat.Muted}" />
-  </Style>
-  <Style Selector="Button.deviceRow.current Path.thumbGlyph">
-    <Setter Property="Fill" Value="{DynamicResource Samaat.Accent}" />
   </Style>
   <Style Selector="Button.deviceRow.current PathIcon.thumbGlyph">
     <Setter Property="Foreground" Value="{DynamicResource Samaat.Accent}" />
@@ -108,7 +103,8 @@
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
   </Style>
   <Style Selector="Border.sidebar.compact Button.deviceRow">
-    <Setter Property="Padding" Value="4,6" />
+    <!-- 3 px: the 36 px thumbnail needs all of the 44 px row less its border, or its edge is cut off -->
+    <Setter Property="Padding" Value="3,6" />
   </Style>
   <Style Selector="Button.nav /template/ ContentPresenter#PART_ContentPresenter, Button.deviceRow /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="Transparent" />

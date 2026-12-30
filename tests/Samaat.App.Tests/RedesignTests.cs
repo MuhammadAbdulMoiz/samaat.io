@@ -277,7 +277,7 @@ public class RedesignShellTests
         var pro = vm.Devices.Single(d => d.Name == "Simulated Buds Pro");
         var headset = vm.Devices.Single(d => d.Name == "Simulated Headset");
 
-        Assert.Equal(["Lowest bud"], headset.ShownFigures.Select(f => f.Label));
+        Assert.Equal(["Battery"], headset.ShownFigures.Select(f => f.Label));
         Assert.False(headset.ShowsComponentFigures);
         Assert.Equal("Left, right and case aren't reported for this device", headset.BatteryReasonText);
         Assert.Equal(["Lowest bud", "Left bud", "Right bud", "Case"], pro.ShownFigures.Select(f => f.Label));
@@ -289,7 +289,8 @@ public class RedesignShellTests
         vm.SelectDeviceCommand.Execute(headset);
         Pump();
         var visible = All<TextBlock>(window).Where(t => t.IsEffectivelyVisible).Select(t => t.Text).ToList();
-        Assert.Contains("Lowest bud", visible);
+        Assert.Contains("Battery", visible);
+        Assert.DoesNotContain("Lowest bud", visible);
         Assert.DoesNotContain("Right bud", visible);
         Assert.DoesNotContain("Case", visible);
 

@@ -47,7 +47,7 @@
     <Setter Property="Foreground" Value="{DynamicResource Samaat.Accent}" />
   </Style>
 
-  <!-- Disclosure rows for collapsed sections: a plain toggle with no expand animation, so reduce-motion needs no special case -->
+  <!-- Disclosure rows for collapsed sections: a plain toggle; only its arrow turns -->
   <Style Selector="ToggleButton.disclosure">
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -63,6 +63,7 @@
     <Setter Property="Width" Value="12" />
     <Setter Property="Height" Value="12" />
     <Setter Property="Foreground" Value="{DynamicResource Samaat.Muted}" />
+    <Setter Property="RenderTransform" Value="rotate(0deg)" />
   </Style>
   <Style Selector="ToggleButton.disclosure:checked PathIcon.chevron">
     <Setter Property="RenderTransform" Value="rotate(180deg)" />
@@ -172,9 +173,6 @@
   </Style>
   <Style Selector="Border.figureTile.unreported">
     <Setter Property="Background" Value="Transparent" />
-  </Style>
-  <Style Selector="Path.tileGlyph">
-    <Setter Property="Fill" Value="{DynamicResource Samaat.Faint}" />
   </Style>
   <!-- One tile (only Lowest bud is reported) stays tile-sized instead of stretching across the panel -->
   <Style Selector="ItemsControl.figures.single">

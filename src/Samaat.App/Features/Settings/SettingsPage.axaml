@@ -4,11 +4,12 @@
              xmlns:set="using:Samaat.Core.Settings"
              xmlns:phone="using:Samaat.App.Features.Phone"
              xmlns:c="using:Samaat.App.Shared.Controls"
+             xmlns:ui="using:Samaat.UI.Controls"
              xmlns:uilogo="using:Samaat.UI"
              x:Class="Samaat.App.Features.Settings.SettingsPage"
              x:DataType="vm:SettingsViewModel">
   <!-- Settings: one panel per topic, every row an icon tile, a label with one line of meaning, and its control -->
-  <StackPanel Spacing="16" MaxWidth="720" HorizontalAlignment="Left">
+  <StackPanel Classes="stagger" Spacing="16" MaxWidth="720" HorizontalAlignment="Left">
 
     <StackPanel Spacing="4">
       <TextBlock Text="Settings" Classes="title" />
@@ -58,7 +59,7 @@
         </Border>
 
         <!-- Waiting for the phone to dial in -->
-        <Border Classes="row" IsVisible="{Binding ShowWaiting}">
+        <Border Classes="row appear" IsVisible="{Binding ShowWaiting}">
           <Grid ColumnDefinitions="*,Auto">
             <StackPanel Spacing="8" VerticalAlignment="Center">
               <ProgressBar Classes="busy" />
@@ -69,7 +70,7 @@
         </Border>
 
         <!-- A phone asked: compare the code -->
-        <Border Classes="row" IsVisible="{Binding HasRequest}">
+        <Border Classes="row appear" IsVisible="{Binding HasRequest}">
           <StackPanel Spacing="8" DataContext="{Binding Request}" x:DataType="phone:PairingPromptViewModel">
             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
             <TextBlock Text="{Binding Code}" Classes="number" FontSize="{StaticResource Samaat.FontSize.Code}" FontWeight="SemiBold" LetterSpacing="2"
@@ -88,6 +89,7 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="phone:PairedPhoneViewModel">
               <Border Classes="row">
+                <StackPanel>
                 <Grid ColumnDefinitions="Auto,*,Auto" MinHeight="40">
                   <Border Classes="optionIcon" Classes.on="{Binding IsOnline}" VerticalAlignment="Center">
                     <PathIcon Data="{StaticResource Icon.Phone}" Width="16" Height="16" />
@@ -99,9 +101,22 @@
                       <TextBlock Text="{Binding StatusText}" Classes="meta" />
                     </StackPanel>
                   </StackPanel>
-                  <Button Grid.Column="2" Classes="subtle" Content="Forget" Command="{Binding ForgetCommand}"
-                          AutomationProperties.Name="{Binding ForgetAccessibleName}" VerticalAlignment="Center" />
+                  <Button Grid.Column="2" Classes="subtle" Content="Forget" Command="{Binding AskForgetCommand}" IsVisible="{Binding !IsConfirming}"
+                          ui:FocusOn.Shown="True" AutomationProperties.Name="{Binding ForgetAccessibleName}" VerticalAlignment="Center" />
                 </Grid>
+                <!-- Forgetting can't be undone from here, so it asks first -->
+                <Border Classes="strip appear" Margin="0,8,0,0" IsVisible="{Binding IsConfirming}">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <TextBlock Text="{Binding ConfirmText}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="4,0,0,0" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                      <Button Classes="subtle" Content="Keep" Command="{Binding KeepCommand}" IsVisible="{Binding IsConfirming}"
+                              ui:FocusOn.Shown="True" AutomationProperties.Name="{Binding KeepAccessibleName}" />
+                      <Button Classes="danger" Content="Forget" Command="{Binding ForgetCommand}"
+                              AutomationProperties.Name="{Binding ConfirmAccessibleName}" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+                </StackPanel>
               </Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
@@ -182,7 +197,7 @@
   </Border>
   <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
     <TextBlock Text="Reduce motion" />
-    <TextBlock Text="Turns off fades and gliding values. Follows Windows until you change it." Classes="meta" TextWrapping="Wrap" />
+    <TextBlock Text="Shows changes at once, without animation. Follows Windows until you change it." Classes="meta" TextWrapping="Wrap" />
   </StackPanel>
   <ToggleSwitch Grid.Column="2" Classes="share" IsChecked="{Binding ReduceMotion}" AutomationProperties.Name="Reduce motion" />
 </Grid>

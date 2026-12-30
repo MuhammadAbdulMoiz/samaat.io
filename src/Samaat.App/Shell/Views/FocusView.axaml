@@ -55,9 +55,9 @@
                     <TextBlock Text="Disconnect" />
                   </StackPanel>
                 </Button>
-                <Button Classes="icon" Command="{Binding RefreshCommand}" Margin="8,0,0,0"
+                <Button Classes="icon" Classes.working="{Binding RefreshCommand.IsRunning}" Command="{Binding RefreshCommand}" Margin="8,0,0,0"
                         ToolTip.Tip="Ask the device for fresh battery levels" AutomationProperties.Name="Refresh battery">
-                  <PathIcon Data="{StaticResource Icon.Refresh}" />
+                  <PathIcon Classes="turns" Data="{StaticResource Icon.Refresh}" />
                 </Button>
               </WrapPanel>
             </Grid>

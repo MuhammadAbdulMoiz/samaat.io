@@ -6,7 +6,7 @@
              x:Class="Samaat.App.Features.Info.InfoPage"
              x:DataType="overview:DeviceViewModel">
   <!-- Diagnostics: recognition and a feature meter up top, what works as a two-column grid, the rest grouped, raw detail last -->
-  <StackPanel Spacing="16" DataContext="{Binding Info}" x:DataType="info:DeviceInfoViewModel">
+  <StackPanel Classes="stagger" Spacing="16" DataContext="{Binding Info}" x:DataType="info:DeviceInfoViewModel">
 
     <!-- How the device was recognised, how much works, and the report for bug filing -->
     <Border Classes="panel">

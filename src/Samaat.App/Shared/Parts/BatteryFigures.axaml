@@ -3,6 +3,7 @@
              xmlns:overview="using:Samaat.App.Features.Overview"
              xmlns:shared="using:Samaat.App.Shared"
              xmlns:c="using:Samaat.App.Shared.Controls"
+             xmlns:ui="using:Samaat.UI.Controls"
              x:Class="Samaat.App.Shared.Parts.BatteryFigures"
              x:DataType="overview:DeviceViewModel">
   <!-- Lowest bud, left, right and case as tiles; "–" where the device reports nothing. Overview and Focus both use it. -->
@@ -16,14 +17,10 @@
           <StackPanel Classes="cell" Classes.unreported="{Binding !IsReported}" Spacing="4">
             <Grid ColumnDefinitions="*,Auto">
               <TextBlock Text="{Binding Label}" Classes="meta" VerticalAlignment="Center" />
-              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" MinHeight="16" VerticalAlignment="Center">
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" MinHeight="24" VerticalAlignment="Center">
                 <Image Source="{Binding Photo}" Height="24" MaxWidth="32" Stretch="Uniform" IsVisible="{Binding Photo, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <Viewbox Height="16" IsVisible="{Binding ShowsBudGlyph}" RenderTransform="{Binding IsRightBud, Converter={x:Static shared:Converters.MirrorIf}}">
-                  <Canvas Width="40" Height="56"><Path Classes="tileGlyph" Data="{StaticResource Glyph.Bud}" /></Canvas>
-                </Viewbox>
-                <Viewbox Height="14" IsVisible="{Binding ShowsCaseGlyph}">
-                  <Canvas Width="64" Height="48"><Path Classes="tileGlyph" Data="{StaticResource Glyph.Case}" /></Canvas>
-                </Viewbox>
+                <ui:BudArt Height="24" Piece="LeftBud" IsVisible="{Binding ShowsBudGlyph}" RenderTransform="{Binding IsRightBud, Converter={x:Static shared:Converters.MirrorIf}}" />
+                <ui:BudArt Height="20" Piece="Case" IsVisible="{Binding ShowsCaseGlyph}" />
                 <PathIcon Data="{StaticResource Icon.BatteryCharge}" Width="14" Height="14" Foreground="{DynamicResource Samaat.Accent}"
                           IsVisible="{Binding IsCharging}" />
               </StackPanel>

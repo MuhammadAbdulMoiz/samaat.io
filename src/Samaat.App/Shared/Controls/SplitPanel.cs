@@ -114,7 +114,8 @@ public sealed class SplitPanel : Panel
         {
             var (ph, sh) = (primary.DesiredSize.Height, secondary.DesiredSize.Height);
             primary.Arrange(new Rect(0, secondaryFirst ? sh + Spacing : 0, finalSize.Width, ph));
-            secondary.Arrange(new Rect(0, secondaryFirst ? 0 : ph + Spacing, sw, sh));
+            // On top it's a heading for what follows, so it sits in the middle of the column.
+            secondary.Arrange(new Rect(secondaryFirst ? (finalSize.Width - sw) / 2 : 0, secondaryFirst ? 0 : ph + Spacing, sw, sh));
         }
         else
         {

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Input;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avalonia.Controls;
@@ -19,7 +20,7 @@ public partial class MainWindow : Window
 
     public const double GlanceMinWidth = 400;
 
-
+    private MainWindowViewModel? _viewModel;
     private SettingsViewModel? _settings;
 
     public MainWindow()
@@ -27,6 +28,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         SizeChanged += (_, _) => UpdateCompact();
         Opened += (_, _) => UpdateCompact();
+        Workspace.ScrollChanged += (_, _) => HoldRail();
         DataContextChanged += (_, _) => Attach();
     }
 
@@ -40,8 +42,41 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>
+    /// Keeps the rail in view while the panels beside it scroll. Stacked above them (narrow window), or taller than the
+    /// window, it scrolls away as before.
+    /// </summary>
+    private void HoldRail()
+    {
+        var room = DeviceLayout.Bounds.Height - Rail.Bounds.Height;
+        var held = !DeviceLayout.IsStacked && Rail.Bounds.Height <= Workspace.Viewport.Height
+            ? Math.Clamp(Workspace.Offset.Y, 0, Math.Max(0, room))
+            : 0;
+        Rail.RenderTransform = held > 0 ? new TranslateTransform(0, held) : null;
+    }
+
+    // Every page starts at its top: the scroll position belongs to the page that was left, not the one that opens.
+    private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(MainWindowViewModel.Section) or nameof(MainWindowViewModel.SelectedDevice))
+        {
+            Workspace.Offset = default;
+        }
+    }
+
     private void Attach()
     {
+        if (_viewModel is not null)
+        {
+            _viewModel.PropertyChanged -= OnViewModelChanged;
+        }
+
+        _viewModel = ViewModel;
+        if (_viewModel is not null)
+        {
+            _viewModel.PropertyChanged += OnViewModelChanged;
+        }
+
         if (_settings is not null)
         {
             _settings.PropertyChanged -= OnSettingsChanged;
@@ -67,13 +102,20 @@ public partial class MainWindow : Window
         else if (e.PropertyName == nameof(SettingsViewModel.Dashboard))
         {
             ApplyLayout();
+            Workspace.Offset = default;
             // Let the bindings show the new layout first, then rescue keyboard focus if it was left on a hidden control.
             Dispatcher.UIThread.Post(KeepFocus, DispatcherPriority.Loaded);
         }
     }
 
-    // The window class turns off value glides, press feedback and the busy-bar sweep in the styles (Gauges.axaml).
-    private void ApplyMotion() => Classes.Set("reduce-motion", _settings?.ReduceMotion == true);
+    // "motion" turns on every shared animation (Samaat.UI, Motion.axaml); "reduce-motion" turns off the few that older
+    // styles always have: value glides, press feedback and the busy-bar sweep (Gauges.axaml).
+    private void ApplyMotion()
+    {
+        var reduce = _settings?.ReduceMotion == true;
+        Classes.Set("reduce-motion", reduce);
+        Classes.Set("motion", !reduce);
+    }
 
     private void ApplyLayout() =>
         MinWidth = _settings?.Dashboard == DashboardView.Glance ? GlanceMinWidth : StandardMinWidth;

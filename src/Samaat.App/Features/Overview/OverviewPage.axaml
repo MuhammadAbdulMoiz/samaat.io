@@ -10,7 +10,7 @@
              x:Class="Samaat.App.Features.Overview.OverviewPage"
              x:DataType="overview:DeviceViewModel">
   <!-- Overview: battery tiles first, then one row each for noise control and links, each leading to its tab -->
-  <StackPanel Spacing="16">
+  <StackPanel Classes="stagger" Spacing="16">
 
     <!-- Battery: overall, left, right, case; "–" where the device reports nothing -->
     <Border Classes="panel">
@@ -21,9 +21,9 @@
             <TextBlock Text="{Binding BatteryReasonText}" Classes="meta" TextWrapping="Wrap" />
           </StackPanel>
           <TextBlock Grid.Column="1" Classes="meta" Text="{Binding LastUpdatedText, StringFormat='Updated {0}'}" IsVisible="{Binding HasLastUpdate}" VerticalAlignment="Center" Margin="12,0,8,0" />
-          <Button Grid.Column="2" Classes="icon" Command="{Binding RefreshCommand}" VerticalAlignment="Center"
+          <Button Grid.Column="2" Classes="icon" Classes.working="{Binding RefreshCommand.IsRunning}" Command="{Binding RefreshCommand}" VerticalAlignment="Center"
                   ToolTip.Tip="Ask the device for fresh battery levels" AutomationProperties.Name="Refresh battery">
-            <PathIcon Data="{StaticResource Icon.Refresh}" />
+            <PathIcon Classes="turns" Data="{StaticResource Icon.Refresh}" />
           </Button>
         </Grid>
 

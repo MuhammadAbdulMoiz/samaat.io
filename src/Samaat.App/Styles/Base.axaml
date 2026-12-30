@@ -126,14 +126,14 @@
   </Style>
 
   <!-- Buttons: 32 px high, radius 6 -->
-  <Style Selector="Button.icon, Button.subtle, Button.primary, Button.ghost">
+  <Style Selector="Button.icon, Button.subtle, Button.primary, Button.danger, Button.ghost">
     <Setter Property="MinHeight" Value="{StaticResource Samaat.Size.Control}" />
     <Setter Property="CornerRadius" Value="{StaticResource Samaat.Radius.Control}" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
   </Style>
   <!-- Press feedback: a slight shrink while held, 160 ms on a strong ease-out. Reduce motion drops it (Gauges.axaml). -->
-  <Style Selector="Button.icon, Button.subtle, Button.primary, Button.ghost, Button.option, Button.layoutCard">
+  <Style Selector="Button.icon, Button.subtle, Button.primary, Button.danger, Button.ghost, Button.option, Button.layoutCard">
     <Setter Property="Transitions">
       <Transitions>
         <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16">
@@ -142,7 +142,7 @@
       </Transitions>
     </Setter>
   </Style>
-  <Style Selector="Button.icon:pressed, Button.subtle:pressed, Button.primary:pressed, Button.ghost:pressed, Button.option:pressed, Button.layoutCard:pressed">
+  <Style Selector="Button.icon:pressed, Button.subtle:pressed, Button.primary:pressed, Button.danger:pressed, Button.ghost:pressed, Button.option:pressed, Button.layoutCard:pressed">
     <Setter Property="RenderTransform" Value="scale(0.97)" />
   </Style>
   <Style Selector="Button.icon">
@@ -155,7 +155,7 @@
     <Setter Property="Height" Value="16" />
     <Setter Property="Foreground" Value="{DynamicResource Samaat.Text}" />
   </Style>
-  <Style Selector="Button.subtle, Button.primary">
+  <Style Selector="Button.subtle, Button.primary, Button.danger">
     <Setter Property="Padding" Value="12,0" />
   </Style>
   <Style Selector="Button.icon /template/ ContentPresenter#PART_ContentPresenter, Button.subtle /template/ ContentPresenter#PART_ContentPresenter">
@@ -175,6 +175,14 @@
     <Setter Property="Background" Value="{DynamicResource Samaat.Accent}" />
     <Setter Property="Foreground" Value="{DynamicResource Samaat.OnAccent}" />
     <Setter Property="Opacity" Value="0.9" />
+  </Style>
+  <!-- A step that ends something, only ever beside a way out -->
+  <Style Selector="Button.danger /template/ ContentPresenter#PART_ContentPresenter, Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.danger:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Samaat.CriticalSoft}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Samaat.Critical}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Critical}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style Selector="Button.ghost">
     <Setter Property="Padding" Value="8,0" />
@@ -212,8 +220,12 @@
     <Setter Property="Background" Value="{DynamicResource Samaat.Accent}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Samaat.Accent}" />
   </Style>
+  <!-- The knob moves by transform, not alignment, so it can slide (Samaat.UI, Motion.axaml): 34 px inside, a 12 px knob, 3 px either side -->
+  <Style Selector="ToggleSwitch /template/ Ellipse#Knob">
+    <Setter Property="RenderTransform" Value="translateX(0px)" />
+  </Style>
   <Style Selector="ToggleSwitch:checked /template/ Ellipse#Knob">
-    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="RenderTransform" Value="translateX(16px)" />
     <Setter Property="Fill" Value="{DynamicResource Samaat.OnAccent}" />
   </Style>
   <Style Selector="ToggleSwitch:focus-visible /template/ Border#Track">

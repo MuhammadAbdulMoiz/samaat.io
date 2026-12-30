@@ -4,11 +4,12 @@
              xmlns:overview="using:Samaat.App.Features.Overview"
              xmlns:phone="using:Samaat.App.Features.Phone"
              xmlns:shared="using:Samaat.App.Shared"
+             xmlns:ui="using:Samaat.UI.Controls"
              x:Class="Samaat.App.Features.Connections.ConnectionsPage"
              x:DataType="overview:DeviceViewModel">
   <!-- Links: this computer first (state, one action, one line of meaning), then every other device the earbuds know.
        Row anatomy follows the Share audio card: 32 px icon tile, name over meta, quiet actions on the right. -->
-  <StackPanel Spacing="16">
+  <StackPanel Classes="stagger" Spacing="16">
 
     <!-- This computer -->
     <Border Classes="panel">
@@ -117,8 +118,29 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
 
+        <!-- Where the earbuds are, and where a move has got to -->
+        <Border x:Name="MovePicture" Classes="strip" IsVisible="{Binding ShowTrack}" AutomationProperties.Name="{Binding TrackText}" Padding="12">
+          <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" RowSpacing="4" ColumnSpacing="12" MaxWidth="480">
+            <Border Classes="optionIcon" Classes.on="{Binding IsOnComputer}" HorizontalAlignment="Center">
+              <PathIcon Data="{StaticResource Icon.Laptop}" Width="16" Height="16" />
+            </Border>
+            <ui:MoveTrack Grid.Column="1" Position="{Binding TrackPosition}">
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <ui:BudArt Piece="LeftBud" Height="32" />
+                <ui:BudArt Piece="RightBud" Height="32" />
+              </StackPanel>
+            </ui:MoveTrack>
+            <Border Grid.Column="2" Classes="optionIcon" Classes.on="{Binding IsOnPhone}" HorizontalAlignment="Center">
+              <PathIcon Data="{StaticResource Icon.Phone}" Width="16" Height="16" />
+            </Border>
+            <TextBlock Grid.Row="1" Text="This computer" Classes="meta" HorizontalAlignment="Center" />
+            <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding TrackPhoneName}" Classes="meta" HorizontalAlignment="Center"
+                       MaxWidth="160" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding TrackPhoneName}" />
+          </Grid>
+        </Border>
+
         <TextBlock Text="{Binding ProgressText}" Classes="meta" IsVisible="{Binding ShowProgress}" TextWrapping="Wrap" />
-        <TextBlock Text="{Binding ResultText}" Classes="meta" TextWrapping="Wrap" IsVisible="{Binding ShowSuccess}" />
+        <TextBlock Text="{Binding ResultText}" Classes="meta appear" TextWrapping="Wrap" IsVisible="{Binding ShowSuccess}" />
         <Border Classes="alert critical" IsVisible="{Binding ShowFailure}" HorizontalAlignment="Left">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <PathIcon Data="{StaticResource Icon.Warning}" Width="14" Height="14" />

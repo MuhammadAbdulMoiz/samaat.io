@@ -6,7 +6,7 @@
              xmlns:audio="using:Samaat.Core.Audio"
              x:Class="Samaat.App.Features.Sound.SoundPage"
              x:DataType="overview:DeviceViewModel">
-  <StackPanel Spacing="16">
+  <StackPanel Classes="stagger" Spacing="16">
   <StackPanel Spacing="16" DataContext="{Binding NoiseControl}" x:DataType="sound:NoiseControlViewModel">
 
     <!-- Mode -->

@@ -5,7 +5,8 @@ namespace Samaat.App.Features.Overview;
 /// <summary>One number in the battery panel: label, value, unit, meta. Unreported values read "–".</summary>
 public sealed partial class BatteryFigureViewModel(string label) : ObservableObject
 {
-    public string Label { get; } = label;
+    [ObservableProperty]
+    public partial string Label { get; set; } = label;
 
     /// <summary>Which picture the tile shows next to its label: a bud (mirrored for the right one), the case, or none for Lowest bud.</summary>
     public bool IsBud => Label is "Left bud" or "Right bud";

@@ -40,6 +40,23 @@
       </LinearGradientBrush>
       <SolidColorBrush x:Key="Samaat.GlyphTip" Color="#4A535E" />
       <SolidColorBrush x:Key="Samaat.GlyphShine" Color="#66FFFFFF" />
+      <!-- Samaat's own earbud drawing (BudArt): shell, lit face, silicone tip, openings and the lit edge -->
+      <LinearGradientBrush x:Key="Samaat.Art.Shell" StartPoint="10%,0%" EndPoint="90%,100%">
+        <GradientStop Offset="0" Color="#4C5561" />
+        <GradientStop Offset="0.55" Color="#323943" />
+        <GradientStop Offset="1" Color="#1F242B" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="Samaat.Art.Face" StartPoint="0%,0%" EndPoint="60%,100%">
+        <GradientStop Offset="0" Color="#66707C" />
+        <GradientStop Offset="0.5" Color="#434B56" />
+        <GradientStop Offset="1" Color="#2B323A" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="Samaat.Art.Tip" StartPoint="0%,20%" EndPoint="100%,80%">
+        <GradientStop Offset="0" Color="#2A3038" />
+        <GradientStop Offset="1" Color="#171B20" />
+      </LinearGradientBrush>
+      <SolidColorBrush x:Key="Samaat.Art.Detail" Color="#0F1216" />
+      <SolidColorBrush x:Key="Samaat.Art.Edge" Color="#4DFFFFFF" />
       <Color x:Key="SystemAccentColor">#C8F169</Color>
     </ResourceDictionary>
     <ResourceDictionary x:Key="Light">
@@ -79,6 +96,22 @@
       </LinearGradientBrush>
       <SolidColorBrush x:Key="Samaat.GlyphTip" Color="#C3C9BC" />
       <SolidColorBrush x:Key="Samaat.GlyphShine" Color="#FFFFFFFF" />
+      <LinearGradientBrush x:Key="Samaat.Art.Shell" StartPoint="10%,0%" EndPoint="90%,100%">
+        <GradientStop Offset="0" Color="#FFFFFF" />
+        <GradientStop Offset="0.55" Color="#EEF0EB" />
+        <GradientStop Offset="1" Color="#CDD2C8" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="Samaat.Art.Face" StartPoint="0%,0%" EndPoint="60%,100%">
+        <GradientStop Offset="0" Color="#FFFFFF" />
+        <GradientStop Offset="0.5" Color="#F6F7F4" />
+        <GradientStop Offset="1" Color="#DDE1D8" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="Samaat.Art.Tip" StartPoint="0%,20%" EndPoint="100%,80%">
+        <GradientStop Offset="0" Color="#D3D8CD" />
+        <GradientStop Offset="1" Color="#B4BBAD" />
+      </LinearGradientBrush>
+      <SolidColorBrush x:Key="Samaat.Art.Detail" Color="#8A929B" />
+      <SolidColorBrush x:Key="Samaat.Art.Edge" Color="#B4BBAD" />
       <Color x:Key="SystemAccentColor">#4A7A00</Color>
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
