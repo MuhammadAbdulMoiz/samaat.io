@@ -13,6 +13,7 @@ using Samaat.Core.Commands;
 using Samaat.Core.Devices;
 using Samaat.Core.Settings;
 using Samaat.Handoff;
+using Samaat.Handoff.Bluetooth;
 using Samaat.Handoff.Discovery;
 using Samaat.Handoff.Moving;
 using Samaat.Handoff.Protocol;
@@ -74,6 +75,33 @@ public class PhoneTargetTests
         Assert.False(target.CanMoveThere);
         Assert.False(target.CanBringHere);
         Assert.Contains("Open Samaat on Pixel 8", target.StateText);
+    }
+
+    [Fact]
+    public void NoSharedWiFi_ButBluetoothReady_CanMoveEitherWay()
+    {
+        var phone = new PhoneStatus("p", "Pixel 8", false, [], BluetoothReady: true);
+        PhoneTargetViewModel At(bool here, bool canLink = true, bool busy = false) => new(phone, null, here, canLink, busy, (_, _) => Task.CompletedTask);
+
+        Assert.Equal("Ready over Bluetooth. Keep Pixel 8 near this computer.", At(here: true).StateText);
+        Assert.Null(At(here: true).LinkText);
+        Assert.True(At(here: true).CanMoveThere);
+        Assert.False(At(here: true).CanBringHere);
+        Assert.True(At(here: false).CanBringHere);
+        Assert.False(At(here: true, busy: true).CanMoveThere);
+        Assert.False(At(here: true, canLink: false).CanMoveThere);
+        Assert.Contains("can't connect or disconnect", At(here: true, canLink: false).StateText);
+    }
+
+    [Theory]
+    [InlineData(LinkKind.WiFi, "Linked over Wi-Fi", "Connected over Wi-Fi")]
+    [InlineData(LinkKind.Bluetooth, "Linked over Bluetooth", "Connected over Bluetooth")]
+    public void TheOpenLink_IsNamed(LinkKind link, string onLinksPage, string inSettings)
+    {
+        var phone = new PhoneStatus("p", "Pixel 8", true, [], link);
+
+        Assert.Equal(onLinksPage, new PhoneTargetViewModel(phone, Buds, true, true, false, (_, _) => Task.CompletedTask).LinkText);
+        Assert.Equal(inSettings, new PairedPhoneViewModel(phone, false, _ => { }, _ => { }).StatusText);
     }
 
     [Fact]

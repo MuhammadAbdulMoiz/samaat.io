@@ -66,7 +66,12 @@ public abstract record PeerMessage
 }
 
 /// <summary>The first encrypted message each way. A wrong key fails here.</summary>
-public sealed record HelloMessage(string Name, string Platform, int ProtocolVersion) : PeerMessage;
+/// <param name="Bluetooth">The sender's own Bluetooth address, where its system tells it (Windows). An older Samaat leaves it out.</param>
+/// <param name="KnowsBluetooth">
+/// Whether the sender knows the receiver's Bluetooth address. When a computer doesn't, the phone introduces itself over
+/// Bluetooth once, because Android won't tell an app its own address.
+/// </param>
+public sealed record HelloMessage(string Name, string Platform, int ProtocolVersion, string? Bluetooth = null, bool? KnowsBluetooth = null) : PeerMessage;
 
 public sealed record PingMessage : PeerMessage
 {
@@ -158,7 +163,7 @@ public static class MessageCodec
     /// </summary>
     private static PeerMessage? Checked(PeerMessage? message) => message switch
     {
-        HelloMessage hello => hello with { Name = PeerText.Name(hello.Name), Platform = PeerText.Name(hello.Platform) },
+        HelloMessage hello => hello with { Name = PeerText.Name(hello.Name), Platform = PeerText.Name(hello.Platform), Bluetooth = BluetoothAddress(hello.Bluetooth) },
         DeviceListMessage { Devices: null } => null,
         DeviceListMessage list => list with
         {
@@ -175,6 +180,27 @@ public static class MessageCodec
         ReplyMessage m => Enum.IsDefined(m.Status) ? m with { Message = PeerText.Message(m.Message) } : null,
         _ => message,
     };
+
+    /// <summary>A real Bluetooth address in the one form both sides use, or null: it gets dialled, so nothing else may pass.</summary>
+    public static string? BluetoothAddress(string? address)
+    {
+        if (address is not { Length: 17 })
+        {
+            return null;
+        }
+
+        var normal = NormalizeAddress(address);
+        for (var i = 0; i < normal.Length; i++)
+        {
+            if (i % 3 == 2 ? normal[i] != ':' : !char.IsAsciiHexDigitUpper(normal[i]))
+            {
+                return null;
+            }
+        }
+
+        // All zeros, and the address Android gives apps in place of its own.
+        return normal is "00:00:00:00:00:00" or "02:00:00:00:00:00" ? null : normal;
+    }
 
     private static bool IsMove(string? address, HandoffDirection direction) => IsAddress(address) && Enum.IsDefined(direction);
 

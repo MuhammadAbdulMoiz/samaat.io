@@ -127,10 +127,12 @@ public sealed record AppOptions(bool Simulate, bool IncludeNonAudio, bool Minimi
     {
 #if SAMAAT_WINDOWS
         ISecretProtector protector = new Samaat.Platform.Windows.DpapiSecretProtector();
+        Samaat.Handoff.Bluetooth.IBluetoothLink bluetooth = new Samaat.Platform.Windows.WindowsBluetoothLink();
 #else
         ISecretProtector protector = PlainSecretProtector.Instance;
+        Samaat.Handoff.Bluetooth.IBluetoothLink bluetooth = Samaat.Handoff.Bluetooth.NoBluetoothLink.Instance;
 #endif
-        return new PhoneLinkHost(new PeerStore(storePath, protector), new PhoneLinkHostOptions(Environment.MachineName), devices);
+        return new PhoneLinkHost(new PeerStore(storePath, protector), new PhoneLinkHostOptions(Environment.MachineName), devices, bluetooth: bluetooth);
     }
 
     public IDefaultOutputSwitcher CreateDefaultOutputSwitcher() =>
