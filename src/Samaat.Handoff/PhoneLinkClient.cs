@@ -198,6 +198,11 @@ public sealed class PhoneLinkClient : IAsyncDisposable
         {
             return await BeginPairingAsync(await DialBluetoothAsync(computer.Address, computer.Name, _options.BluetoothDialTimeout, ct), ct);
         }
+        catch (HandshakeException ex) when (ex.InnerException is not null)
+        {
+            // A computer with no phones offers nothing until pairing is open, so that's the likeliest reason.
+            throw new HandshakeException($"Couldn't reach {computer.Name} over Bluetooth. In Samaat on the computer, open Settings and choose Pair a phone, then try again near it.");
+        }
         finally
         {
             _dialling.Release();
@@ -414,7 +419,7 @@ public sealed class PhoneLinkClient : IAsyncDisposable
         catch (Exception ex) when (ex is IOException || (ex is OperationCanceledException && !ct.IsCancellationRequested))
         {
             SamaatLog.Info("Phone link", "The computer didn't answer over Bluetooth", ex);
-            throw new HandshakeException($"Couldn't reach {name} over Bluetooth. Make sure Samaat is running there and that this phone is near it.");
+            throw new HandshakeException($"Couldn't reach {name} over Bluetooth. Make sure Samaat is running there and that this phone is near it.", ex);
         }
     }
 
