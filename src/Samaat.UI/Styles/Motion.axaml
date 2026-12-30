@@ -109,14 +109,8 @@
     </Setter>
   </Style>
 
-  <!-- Hover and selection: colours ease instead of snapping -->
-  <Style Selector=":is(Control).motion Button /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Transitions">
-      <Transitions>
-        <BrushTransition Property="Background" Duration="0:0:0.12" />
-      </Transitions>
-    </Setter>
-  </Style>
+  <!-- A chosen row's tile lights up. Buttons themselves change colour at once: most start transparent, and a fade from
+       transparent passes through grey, which reads as a flash. -->
   <Style Selector=":is(Control).motion Border.optionIcon">
     <Setter Property="Transitions">
       <Transitions>
