@@ -432,6 +432,10 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial string SummaryText { get; set; } = "";
 
+    /// <summary>Every level as the device last reported it, for the tray.</summary>
+    [ObservableProperty]
+    public partial BatteryState Levels { get; set; } = BatteryState.Empty;
+
     [ObservableProperty]
     public partial double SummaryPercent { get; set; }
 
@@ -619,6 +623,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
         Sync(NotReported, Tiles.Where(t => !t.IsReported && !hero.Contains(t) && !(buds && t.IsCombined)).ToList());
         HasNotReported = NotReported.Count > 0;
 
+        Levels = state;
         var summary = state.SummaryPercent;
         SummaryText = summary is { } s ? $"{s}%" : IsConnected ? "?" : "–";
         SummaryPercent = summary ?? 0;
