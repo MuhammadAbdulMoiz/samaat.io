@@ -74,6 +74,19 @@
   <Style Selector="Button.deviceRow.current Border.deviceThumb">
     <Setter Property="BorderBrush" Value="{DynamicResource Samaat.Accent}" />
   </Style>
+  <!-- The drawing is small here, so it's lit: the current device's in the accent, as its glyph always was -->
+  <Style Selector="Border.deviceThumb ui|BudArt">
+    <Setter Property="Fill" Value="{DynamicResource Samaat.Muted}" />
+    <Setter Property="Face" Value="{DynamicResource Samaat.Text}" />
+    <Setter Property="Tip" Value="{DynamicResource Samaat.Faint}" />
+    <Setter Property="Edge" Value="{x:Null}" />
+  </Style>
+  <Style Selector="Button.deviceRow.current Border.deviceThumb ui|BudArt">
+    <Setter Property="Fill" Value="{DynamicResource Samaat.Accent}" />
+    <Setter Property="Face" Value="{DynamicResource Samaat.Accent}" />
+    <Setter Property="Tip" Value="{DynamicResource Samaat.Accent}" />
+    <Setter Property="Detail" Value="{DynamicResource Samaat.OnAccent}" />
+  </Style>
   <Style Selector="PathIcon.thumbGlyph">
     <Setter Property="Foreground" Value="{DynamicResource Samaat.Muted}" />
   </Style>
@@ -201,21 +214,33 @@
 
   <!-- Focus: one centred column; More pages get a wider one -->
   <Style Selector="StackPanel.focusColumn">
-    <Setter Property="MaxWidth" Value="640" />
+    <Setter Property="MaxWidth" Value="720" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
   </Style>
   <Style Selector="StackPanel.focusColumn.wide">
     <Setter Property="MaxWidth" Value="960" />
   </Style>
-  <Style Selector="Viewbox.focusStage">
-    <Setter Property="MaxHeight" Value="320" />
-  </Style>
   <Style Selector="Button.focusMore">
     <Setter Property="Margin" Value="4" />
   </Style>
 
-  <!-- Glance cards -->
-  <Style Selector="StackPanel.glanceFigure.unreported TextBlock.number">
-    <Setter Property="Foreground" Value="{DynamicResource Samaat.Muted}" />
+  <!-- Settings: the groups beside the settings, or above them in a narrow window -->
+  <Style Selector="WrapPanel.groupList">
+    <Setter Property="DockPanel.Dock" Value="Left" />
+    <Setter Property="Width" Value="184" />
+    <Setter Property="Margin" Value="0,0,24,0" />
+  </Style>
+  <Style Selector="WrapPanel.groupList Button.group">
+    <Setter Property="Width" Value="184" />
+    <Setter Property="Margin" Value="0,0,0,4" />
+  </Style>
+  <Style Selector="DockPanel.settingsGroups.narrow WrapPanel.groupList">
+    <Setter Property="DockPanel.Dock" Value="Top" />
+    <Setter Property="Width" Value="NaN" />
+    <Setter Property="Margin" Value="0,0,0,12" />
+  </Style>
+  <Style Selector="DockPanel.settingsGroups.narrow Button.group">
+    <Setter Property="Width" Value="NaN" />
+    <Setter Property="Margin" Value="0,0,4,4" />
   </Style>
 </Styles>

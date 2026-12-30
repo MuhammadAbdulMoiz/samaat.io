@@ -186,26 +186,6 @@ public class MotionTests
         await CloseAsync(window, vm);
     }
 
-    [AvaloniaTheory]
-    [InlineData(1180, true)]
-    [InlineData(700, false)] // stacked: the rail is above the panels and scrolls away with them
-    public async Task Rail_StaysInViewBesideThePanels(double width, bool stays)
-    {
-        var (window, vm) = await ShowAsync(reduceMotion: true, width: width, height: 560);
-        var workspace = window.FindControl<ScrollViewer>("Workspace")!;
-        var rail = window.FindControl<StackPanel>("Rail")!;
-        vm.NavigateCommand.Execute(AppSection.Sound);
-        Pump();
-        var before = rail.TranslatePoint(default, workspace)!.Value.Y;
-
-        workspace.Offset = new Vector(0, 120);
-        Pump();
-
-        var after = rail.TranslatePoint(default, workspace)!.Value.Y;
-        Assert.Equal(stays ? before : before - 120, after, 1.0);
-        await CloseAsync(window, vm);
-    }
-
     [AvaloniaFact]
     public async Task Rings_FollowTheNoiseMode()
     {

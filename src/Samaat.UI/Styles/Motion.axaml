@@ -19,8 +19,13 @@
     </Style.Animations>
   </Style>
 
-  <!-- A page's panels arrive one after the other, top first. The first has no wait, so a tab still answers at once. -->
-  <Style Selector=":is(Control).motion StackPanel.stagger > :is(Control):nth-child(1)">
+  <!-- A page's panels arrive one after the other, top first. The first has no wait, so a tab still answers at once.
+       "arriving" is on the root while the page is being built: the clock runs on meanwhile, and a page that takes
+       longer to build than to arrive would skip its movement. -->
+  <Style Selector=":is(Control).motion.arriving StackPanel.stagger > :is(Control)">
+    <Setter Property="Opacity" Value="0" />
+  </Style>
+  <Style Selector=":is(Control).motion:not(.arriving) StackPanel.stagger > :is(Control):nth-child(1)">
     <Style.Animations>
       <Animation Duration="0:0:0.18" FillMode="Backward" Easing="0.23,1,0.32,1">
         <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /><Setter Property="(ui:Motion.Rise)" Value="6" /></KeyFrame>
@@ -28,7 +33,7 @@
       </Animation>
     </Style.Animations>
   </Style>
-  <Style Selector=":is(Control).motion StackPanel.stagger > :is(Control):nth-child(2)">
+  <Style Selector=":is(Control).motion:not(.arriving) StackPanel.stagger > :is(Control):nth-child(2)">
     <Style.Animations>
       <Animation Duration="0:0:0.18" Delay="0:0:0.04" FillMode="Backward" Easing="0.23,1,0.32,1">
         <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /><Setter Property="(ui:Motion.Rise)" Value="6" /></KeyFrame>
@@ -36,7 +41,7 @@
       </Animation>
     </Style.Animations>
   </Style>
-  <Style Selector=":is(Control).motion StackPanel.stagger > :is(Control):nth-child(n+3)">
+  <Style Selector=":is(Control).motion:not(.arriving) StackPanel.stagger > :is(Control):nth-child(n+3)">
     <Style.Animations>
       <Animation Duration="0:0:0.18" Delay="0:0:0.08" FillMode="Backward" Easing="0.23,1,0.32,1">
         <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /><Setter Property="(ui:Motion.Rise)" Value="6" /></KeyFrame>

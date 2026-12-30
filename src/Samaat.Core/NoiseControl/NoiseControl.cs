@@ -160,6 +160,9 @@ public static class NoiseControlPresentation
     public static bool ShowsAmbientLevel(NoiseControlOptions options, NoiseMode mode) =>
         options.AmbientLevel is not null && mode == NoiseMode.Transparency;
 
+    /// <summary>The label where the row already says it is about noise, and there is room for one word.</summary>
+    public static string ShortLabel(NoiseMode mode) => mode == NoiseMode.NoiseCancelling ? "Cancelling" : Label(mode);
+
     public static string Label(NoiseMode mode) => mode switch
     {
         NoiseMode.NoiseCancelling => "Noise cancelling",

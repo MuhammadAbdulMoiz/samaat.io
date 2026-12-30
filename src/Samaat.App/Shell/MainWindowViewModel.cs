@@ -60,6 +60,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     private readonly DispatcherTimer _ageTimer;
 
     private readonly DeviceProfileDb _profiles;
+    private readonly BatteryHistory _history;
     private readonly INotifier _notifier;
 
     /// <param name="settings">Defaults to %APPDATA%/Samaat/settings.json; tests pass a temp-directory store.</param>
@@ -81,6 +82,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         _notifier = notifier ?? options.CreateNotifier();
         settings ??= new SettingsStore(SettingsStore.DefaultPath);
         _profiles = profiles ?? DeviceProfileDb.Load(Path.Combine(AppContext.BaseDirectory, "devices"));
+        _history = new BatteryHistory(Path.Combine(Path.GetDirectoryName(settings.Path) ?? ".", "battery-history.json"), _time);
         Settings = new SettingsViewModel(
             settings, _alerts, startup ?? options.CreateStartupRegistration(),
             motion ?? options.CreateMotionPreference());
@@ -304,6 +306,26 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     [RelayCommand]
     private void Navigate(AppSection section) => Section = section;
 
+    private void OpenPhoneSettings()
+    {
+        Settings.Group = SettingsGroup.Phone;
+        Section = AppSection.Settings;
+    }
+
+    /// <summary>The empty page's way out: earbuds are paired in Windows, not in Samaat.</summary>
+    [RelayCommand]
+    private void OpenBluetoothSettings()
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:bluetooth") { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            ShowMessage("Couldn't open Windows Bluetooth settings.");
+        }
+    }
+
     [RelayCommand]
     private void SelectDevice(DeviceViewModel device)
     {
@@ -337,9 +359,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         var added = new List<DeviceViewModel>();
         foreach (var device in current.Where(d => Devices.All(vm => vm.Device != d)))
         {
-            var vm = new DeviceViewModel(device, _alerts, _time, OnAlert, _profiles.Match(device.Identity), _profiles.Profiles, Settings, ShowMessage);
+            var vm = new DeviceViewModel(device, _alerts, _time, OnAlert, _profiles.Match(device.Identity), _profiles.Profiles, Settings, ShowMessage, _history);
             vm.Share = AudioShare;
-            vm.PhoneMove = PhoneLink?.CreateMove(device, () => Section = AppSection.Settings);
+            vm.PhoneMove = PhoneLink?.CreateMove(device, OpenPhoneSettings);
             vm.ShowPhoneComingSoon = !PhoneHandoff;
             vm.PropertyChanged += OnDevicePropertyChanged;
             Devices.Add(vm);
@@ -359,7 +381,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         UpdateCurrent();
         IsEmpty = Devices.Count == 0;
         StatusText = IsEmpty
-            ? "No paired Bluetooth audio devices found. Pair your earbuds in system settings, then refresh."
+            ? "No paired Bluetooth audio devices found."
             : $"{Devices.Count} device{(Devices.Count == 1 ? "" : "s")}";
     }
 
@@ -464,6 +486,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         }
 
         _ageTimer.Stop();
+        _history.Save();
         MarkConnectedNow(Devices);
         foreach (var timer in _toastTimers)
         {

@@ -1,11 +1,13 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
 
 namespace Samaat.App.Shared.Controls;
 
 /// <summary>
 /// Lays children out in equal-width columns: as many as fit at <see cref="MinColumnWidth"/>, up to
-/// <see cref="MaxColumns"/>. Four stat tiles become two rows of two in a narrow window.
+/// <see cref="MaxColumns"/>. Four stat tiles become two rows of two in a narrow window. Hidden children take no place,
+/// and a row that would hold one tile alone is evened out: four tiles go 4, 2 or 1 across, never 3 and 1.
 /// </summary>
 public sealed class AdaptiveColumns : Panel
 {
@@ -44,33 +46,46 @@ public sealed class AdaptiveColumns : Panel
     /// <summary>The column count used by the last layout pass.</summary>
     public int Columns { get; private set; } = 1;
 
-    private int ColumnsFor(double width)
+    private List<Control> Shown => [.. Children.Where(c => c.IsVisible)];
+
+    private int ColumnsFor(double width, int count)
     {
-        var limit = Math.Max(1, Math.Min(MaxColumns, Children.Count));
+        var limit = Math.Max(1, Math.Min(MaxColumns, count));
         if (double.IsInfinity(width))
         {
             return limit;
         }
 
         var fit = (int)Math.Floor((width + Spacing) / (MinColumnWidth + Spacing));
-        return Math.Clamp(fit, 1, limit);
+        var columns = Math.Clamp(fit, 1, limit);
+        return columns > 2 && count % columns == 1 ? columns - 1 : columns;
     }
 
-    private double ColumnWidth(double width, int columns) =>
-        double.IsInfinity(width) ? MinColumnWidth : (width - Spacing * (columns - 1)) / columns;
+    // Down to a whole screen pixel: rounded up instead, the last column's edge would fall outside the panel and be cut.
+    private double ColumnWidth(double width, int columns)
+    {
+        if (double.IsInfinity(width))
+        {
+            return MinColumnWidth;
+        }
+
+        var scale = LayoutHelper.GetLayoutScale(this);
+        return Math.Floor((width - Spacing * (columns - 1)) / columns * scale) / scale;
+    }
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        Columns = ColumnsFor(availableSize.Width);
+        var shown = Shown;
+        Columns = ColumnsFor(availableSize.Width, shown.Count);
         var columnWidth = ColumnWidth(availableSize.Width, Columns);
         var height = 0.0;
-        for (var row = 0; row * Columns < Children.Count; row++)
+        for (var row = 0; row * Columns < shown.Count; row++)
         {
             var rowHeight = 0.0;
-            for (var i = row * Columns; i < Math.Min(Children.Count, (row + 1) * Columns); i++)
+            for (var i = row * Columns; i < Math.Min(shown.Count, (row + 1) * Columns); i++)
             {
-                Children[i].Measure(new Size(columnWidth, double.PositiveInfinity));
-                rowHeight = Math.Max(rowHeight, Children[i].DesiredSize.Height);
+                shown[i].Measure(new Size(columnWidth, double.PositiveInfinity));
+                rowHeight = Math.Max(rowHeight, shown[i].DesiredSize.Height);
             }
 
             height += rowHeight + (row > 0 ? Spacing : 0);
@@ -81,16 +96,18 @@ public sealed class AdaptiveColumns : Panel
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        Columns = ColumnsFor(finalSize.Width);
+        var shown = Shown;
+        Columns = ColumnsFor(finalSize.Width, shown.Count);
         var columnWidth = ColumnWidth(finalSize.Width, Columns);
+        var scale = LayoutHelper.GetLayoutScale(this);
         var y = 0.0;
-        for (var row = 0; row * Columns < Children.Count; row++)
+        for (var row = 0; row * Columns < shown.Count; row++)
         {
-            var items = Children.Skip(row * Columns).Take(Columns).ToList();
+            var items = shown.Skip(row * Columns).Take(Columns).ToList();
             var rowHeight = items.Max(c => c.DesiredSize.Height);
             for (var col = 0; col < items.Count; col++)
             {
-                items[col].Arrange(new Rect(col * (columnWidth + Spacing), y, columnWidth, rowHeight));
+                items[col].Arrange(new Rect(Math.Floor(col * (columnWidth + Spacing) * scale) / scale, y, columnWidth, rowHeight));
             }
 
             y += rowHeight + Spacing;

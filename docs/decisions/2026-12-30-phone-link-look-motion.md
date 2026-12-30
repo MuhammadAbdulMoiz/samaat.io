@@ -1,6 +1,6 @@
 # Phone link order, the earbuds drawn, and movement, 2026-12-30
 
-**Status:** branch `claude/samaat-improvements`, on top of `fix/audit-hardening` ([record](2026-11-10-audit.md)), into `dev`. · **Date:** 2026-12-30
+**Status:** branch `claude/samaat-improvements`, on top of `fix/audit-hardening` ([record](2026-11-10-audit.md)), into `dev`. · **Date:** 2026-12-30 · The rail described here was replaced the same day: [the second look](2026-12-30-second-look.md).
 
 ## Why this work happened
 

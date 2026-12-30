@@ -304,6 +304,11 @@ public sealed partial class NoiseModeOptionViewModel : ObservableObject
 
     public string Description => NoiseControlPresentation.Description(Mode);
 
+    /// <summary>How much of the outside this mode lets in, for the rings on its tile.</summary>
+    public double OutsideSound => NoiseControlPresentation.OutsideSound(Mode);
+
+    public string ShortLabel => NoiseControlPresentation.ShortLabel(Mode);
+
     public string IconKey => Mode switch
     {
         NoiseMode.NoiseCancelling => "Icon.NoiseCancelling",

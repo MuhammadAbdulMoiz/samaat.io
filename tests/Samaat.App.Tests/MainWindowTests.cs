@@ -23,7 +23,13 @@ public class MainWindowTests
         TimeProvider? time = null, IReadOnlyList<Samaat.Core.Devices.IDeviceSource>? sources = null)
     {
         // A temp-directory store, so tests never read or write the real %APPDATA% settings.
-        var settings = new SettingsStore(Path.Combine(Path.GetTempPath(), "samaat-tests-" + Guid.NewGuid().ToString("N"), "settings.json"));
+        var folder = Path.Combine(Path.GetTempPath(), "samaat-tests-" + Guid.NewGuid().ToString("N"));
+        var settings = new SettingsStore(Path.Combine(folder, "settings.json"));
+        if (time is not null)
+        {
+            ScreenshotClock.SaveHistory(folder);
+        }
+
         var viewModel = new MainWindowViewModel(new AppOptions(Simulate: true, IncludeNonAudio: false), time: time, settings: settings, profiles: profiles,
             audioShareFactory: audioShareFactory, outputSwitcher: outputSwitcher, sources: sources);
         var window = new MainWindow { DataContext = viewModel };
@@ -122,7 +128,7 @@ public class MainWindowTests
     }
 
     [AvaloniaFact]
-    public async Task RailShowsEachPartWithItsLevel_WhenTheProfileHasPartImages()
+    public async Task HeroShowsEachPartWithItsLevel_WhenTheProfileHasPartImages()
     {
         // A profile for the simulated buds whose three part images are copies of a shipped photo.
         var dir = Path.Combine(Path.GetTempPath(), "samaat-tests-" + Guid.NewGuid().ToString("N"));
@@ -141,13 +147,11 @@ public class MainWindowTests
         var (window, viewModel) = await ShowAsync(DeviceProfileDb.Load(dir), time: new Microsoft.Extensions.Time.Testing.FakeTimeProvider());
 
         List<string> VisibleNames() => window.GetVisualDescendants().OfType<Control>()
-            // The Overview battery tiles carry the same names; this test is about the rail.
-            .Where(c => !c.Classes.Contains("figureTile"))
             .Where(c => c.IsEffectivelyVisible && AutomationProperties.GetName(c) is { } n && (n.StartsWith("Left bud,") || n.StartsWith("Right bud,") || n.StartsWith("Case,")))
             .Select(c => AutomationProperties.GetName(c)!).ToList();
 
         // The simulator starts its buds at 93% and 81% and its case at 64%, none charging.
-        Assert.Equal(["Left bud, 93 percent", "Right bud, 81 percent", "Case, 64 percent"], VisibleNames());
+        Assert.Equal(["Left bud, 93 percent", "Case, 64 percent", "Right bud, 81 percent"], VisibleNames());
 
         viewModel.SelectDeviceCommand.Execute(viewModel.Devices.Single(d => d.Name == "Simulated Buds Lite")); // no profile
         Dispatcher.UIThread.RunJobs();

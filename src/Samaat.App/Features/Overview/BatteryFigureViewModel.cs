@@ -15,14 +15,25 @@ public sealed partial class BatteryFigureViewModel(string label) : ObservableObj
 
     public bool IsCase => Label == "Case";
 
+    /// <summary>The drawing of this piece.</summary>
+    public Samaat.UI.Controls.BudPiece Piece => IsCase ? Samaat.UI.Controls.BudPiece.Case
+        : IsRightBud ? Samaat.UI.Controls.BudPiece.RightBud : Samaat.UI.Controls.BudPiece.LeftBud;
+
     /// <summary>The model's own photo of this part, shown instead of the drawn bud or case; null draws the generic glyph.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsBudGlyph), nameof(ShowsCaseGlyph))]
+    [NotifyPropertyChangedFor(nameof(ShowsBudGlyph), nameof(ShowsCaseGlyph), nameof(IsDrawn), nameof(IsDrawnPiece))]
     public partial Avalonia.Media.Imaging.Bitmap? Photo { get; set; }
 
     public bool ShowsBudGlyph => IsBud && Photo is null;
 
     public bool ShowsCaseGlyph => IsCase && Photo is null;
+
+    public bool IsDrawn => Photo is null;
+
+    /// <summary>The level of the whole device (a headset), not of one piece.</summary>
+    public bool IsWhole => !IsBud && !IsCase;
+
+    public bool IsDrawnPiece => IsDrawn && !IsWhole;
 
     [ObservableProperty]
     public partial string Value { get; set; } = "–";

@@ -48,7 +48,12 @@ public sealed class SimulatorDeviceSource : IDeviceSource
             ]),
             latency, time);
         var proEq = new SimulatedEqualizer(
-            [new EqPreset(0, "Standard"), new EqPreset(1, "Bass boost"), new EqPreset(2, "Voice"), new EqPreset(3, "Treble boost")],
+            [
+                new EqPreset(0, "Standard") { Gains = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+                new EqPreset(1, "Bass boost") { Gains = [7, 6, 5, 3, 1, 0, 0, 0, 0, 0] },
+                new EqPreset(2, "Voice") { Gains = [-4, -3, -1, 1, 3, 5, 5, 3, 0, -2] },
+                new EqPreset(3, "Treble boost") { Gains = [0, 0, 0, 0, 0, 1, 3, 5, 6, 7] },
+            ],
             latency, time);
         var liteNoise = new SimulatedNoiseControl(new NoiseControlOptions([NoiseMode.Off, NoiseMode.NoiseCancelling]), latency, time);
 

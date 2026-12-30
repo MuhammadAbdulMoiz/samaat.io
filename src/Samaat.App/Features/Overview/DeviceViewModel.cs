@@ -28,6 +28,8 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
     private readonly Action<DeviceViewModel, BatteryAlert> _onAlert;
     private readonly Action<string>? _onMessage;
     private readonly IPcLinkFeature? _pcLink;
+    private readonly BatteryHistory? _history;
+    private DateTimeOffset _trendAt;
 
     private readonly DeviceProfile? _profile;
     private readonly IReadOnlyList<DeviceProfile> _profiles;
@@ -37,9 +39,10 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
 
     public DeviceViewModel(IEarbudDevice device, LowBatteryDetector alerts, TimeProvider time, Action<DeviceViewModel, BatteryAlert> onAlert,
         DeviceProfile? profile = null, IReadOnlyList<DeviceProfile>? profiles = null, Settings.SettingsViewModel? settings = null,
-        Action<string>? onMessage = null)
+        Action<string>? onMessage = null, BatteryHistory? history = null)
     {
         _device = device;
+        _history = history;
         _profile = profile;
         _profiles = profiles ?? [];
         _settings = settings;
@@ -275,19 +278,27 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
 
     public string ArtworkLabel =>$"{Name} {(HasBuds ? "earbuds" : "headset")}";
 
-    // shortcut: name keywords decide the form factor; add a formFactor field to device profiles when a model is misdrawn.
-    private bool LooksLikeEarbuds =>
-        new[] { "bud", "pods", "earphone", "tws" }.Any(k => $"{Name} {Subtitle}".Contains(k, StringComparison.OrdinalIgnoreCase));
+    private bool LooksLikeEarbuds => DeviceNames.LooksLikeEarbuds($"{Name} {Subtitle}");
 
     /// <summary>The four numbers of the battery panel: overall, left, right, case.</summary>
     public ObservableCollection<BatteryFigureViewModel> Figures { get; } =
         [new("Lowest bud"), new("Left bud"), new("Right bud"), new("Case")];
+
+    /// <summary>The pieces in the hero, laid out as in the hand: left bud, case, right bud.</summary>
+    public IReadOnlyList<BatteryFigureViewModel> HeroPieces => [Figures[1], Figures[3], Figures[2]];
+
+    /// <summary>What a Glance card shows: the pieces, or the one level of a device without them.</summary>
+    public IReadOnlyList<BatteryFigureViewModel> GlancePieces => ShowsComponentFigures ? HeroPieces : [Figures[0]];
+
+    /// <summary>The battery over the last day.</summary>
+    public BatteryTrendViewModel Trend { get; } = new();
 
     /// <summary>The figures the battery panel shows: all four for earbuds, only the overall level otherwise.</summary>
     public ObservableCollection<BatteryFigureViewModel> ShownFigures { get; } = [];
 
     /// <summary>True when left, right or case is reported, so the battery panel shows four tiles instead of one.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(GlancePieces))]
     public partial bool ShowsComponentFigures { get; set; }
 
     /// <summary>True when this device is the one shown in the workspace (false in Settings).</summary>
@@ -488,6 +499,25 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
         var updated = HeroTiles.FirstOrDefault(t => t.UpdatedText != "")?.UpdatedText.Replace("Updated ", "");
         LastUpdatedText = updated ?? "–";
         HasLastUpdate = updated is not null;
+        if ((now - _trendAt).Duration() >= TrendInterval)
+        {
+            UpdateTrend(now);
+        }
+    }
+
+    // A level that stays the same is still a reading, or a slow battery would look like a time nobody was watching.
+    private static readonly TimeSpan TrendInterval = TimeSpan.FromSeconds(30);
+
+    private void UpdateTrend(DateTimeOffset now)
+    {
+        _trendAt = now;
+        var id = _device.Identity.Id;
+        if (IsConnected && HasSummary)
+        {
+            _history?.Add(id, (int)SummaryPercent, HeroTiles.Any(t => t.IsCharging && t.Component != BatteryComponent.Case));
+        }
+
+        Trend.Update(_history?.For(id) ?? [], now, _time.LocalTimeZone, IsConnected, HasSummary);
     }
 
     private BatteryTileViewModel Tile(BatteryComponent component) => Tiles.Single(t => t.Component == component);
@@ -522,8 +552,9 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
             figure.AccessibleText = !tile.IsReported ? $"{figure.Label}, not reported"
                 : !tile.HasLevel ? $"{figure.Label}, no reading"
                 : $"{figure.Label}, {(int)tile.Percent} percent{(tile.IsCharging ? ", charging" : tile.StateText == "Full" ? ", fully charged" : "")}";
-            figure.Meta = !tile.IsReported
-                ? "Not reported"
+            // Nobody listens through a case, so "In use" is for the buds only.
+            figure.Meta = !tile.IsReported ? "Not reported"
+                : component == BatteryComponent.Case && tile.DetailText == "In use" ? (tile.IsLow || tile.IsCritical ? tile.StateText : "")
                 : string.Join(" · ", new[] { tile.IsLow || tile.IsCritical ? tile.StateText : "", tile.DetailText }.Where(t => t.Length > 0));
         }
 
@@ -626,6 +657,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(TierText));
         OnPropertyChanged(nameof(TierDescription));
         UpdateFigures(summary, buds);
+        UpdateTrend(now);
 
         UpdateAges();
 

@@ -318,6 +318,7 @@ public sealed class PhoneLinkFlowTests
         {
             await PairAsync(viewModel, phone);
             viewModel.NavigateCommand.Execute(AppSection.Settings);
+            viewModel.Settings.Group = Samaat.App.Features.Settings.SettingsGroup.Phone;
             Settle();
 
             // One tap only asks. Keep puts everything back, with the keyboard where it was.
@@ -488,6 +489,7 @@ public sealed class PhoneLinkFlowTests
         try
         {
             viewModel.NavigateCommand.Execute(AppSection.Settings);
+            viewModel.Settings.Group = Samaat.App.Features.Settings.SettingsGroup.Phone;
             await PairAsync(viewModel, phone, () => Capture("settings-phone-pairing"));
             viewModel.Alerts.Clear();
             Capture("settings-phone");

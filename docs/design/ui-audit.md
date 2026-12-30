@@ -236,3 +236,16 @@ The owner asked for more animation in both apps. Each movement below answers a q
 | Pages on the phone | In from the right, back from the left (220 ms); tabs rise in place | Where am I? |
 
 This replaces "switches never animate, the disclosure chevron rotates instantly" above. Unchanged: layout switches don't animate, levels glide only for the same device, presses shrink to 0.97.
+
+## Second look (2026-12-30)
+
+The owner didn't see enough change after the first pass. Each row is what a picture of the screen showed, and what replaced it. The reasons are in the [decision record](../decisions/2026-12-30-second-look.md).
+
+| Before | After |
+|---|---|
+| Narrow device rail beside tiles that repeated its numbers; a third of the window empty | One hero across the page: every piece in its own battery ring |
+| Noise modes as four small text buttons | Four pictures in a row; an icon and a word on Glance |
+| The battery now, and nothing about before | The last day as a line, and a guess at the time left that says it is one |
+| Equalizer presets as names | Names with the curve the earbuds report |
+| One long Settings page | Five groups; a row on top in a narrow window |
+| "No devices found" | Three steps and the button for the next one |

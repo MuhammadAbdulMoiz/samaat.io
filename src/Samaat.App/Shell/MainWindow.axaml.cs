@@ -1,7 +1,6 @@
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Input;
-using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avalonia.Controls;
@@ -28,7 +27,6 @@ public partial class MainWindow : Window
         InitializeComponent();
         SizeChanged += (_, _) => UpdateCompact();
         Opened += (_, _) => UpdateCompact();
-        Workspace.ScrollChanged += (_, _) => HoldRail();
         DataContextChanged += (_, _) => Attach();
     }
 
@@ -42,25 +40,19 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>
-    /// Keeps the rail in view while the panels beside it scroll. Stacked above them (narrow window), or taller than the
-    /// window, it scrolls away as before.
-    /// </summary>
-    private void HoldRail()
-    {
-        var room = DeviceLayout.Bounds.Height - Rail.Bounds.Height;
-        var held = !DeviceLayout.IsStacked && Rail.Bounds.Height <= Workspace.Viewport.Height
-            ? Math.Clamp(Workspace.Offset.Y, 0, Math.Max(0, room))
-            : 0;
-        Rail.RenderTransform = held > 0 ? new TranslateTransform(0, held) : null;
-    }
-
     // Every page starts at its top: the scroll position belongs to the page that was left, not the one that opens.
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(MainWindowViewModel.Section) or nameof(MainWindowViewModel.SelectedDevice))
         {
             Workspace.Offset = default;
+        }
+
+        if (e.PropertyName is nameof(MainWindowViewModel.Section))
+        {
+            // The page's panels arrive once they exist (Samaat.UI, Motion.axaml).
+            Classes.Set("arriving", true);
+            Dispatcher.UIThread.Post(() => Classes.Set("arriving", false), DispatcherPriority.Background);
         }
     }
 

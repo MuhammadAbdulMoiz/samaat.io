@@ -25,7 +25,7 @@ public sealed class JieliEqualizerFeature : IEqualizerFeature, IAsyncDisposable
     {
         _session = session;
         _gains = table.Presets.ToDictionary(p => (int)p.Mode, p => p.Gains);
-        Presets = [.. table.Presets.Select(p => new EqPreset(p.Mode, Names[p.Mode]))];
+        Presets = [.. table.Presets.Select(p => new EqPreset(p.Mode, Names[p.Mode]) { Gains = [.. p.Gains.Select(g => (int)g)] })];
         _currentId = IdOf(currentMode);
         _session.Packet += OnPacket;
         _session.Authenticated += OnAuthenticated;

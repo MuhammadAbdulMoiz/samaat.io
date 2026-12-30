@@ -60,6 +60,21 @@
     <Setter Property="Edge" Value="{DynamicResource Samaat.Art.Edge}" />
   </Style>
 
+  <!-- The equalizer's curve and the battery over time -->
+  <Style Selector="ui|EqCurve">
+    <Setter Property="Stroke" Value="{DynamicResource Samaat.Muted}" />
+    <Setter Property="AxisBrush" Value="{DynamicResource Samaat.Faint}" />
+  </Style>
+  <Style Selector="Button.selected ui|EqCurve">
+    <Setter Property="Stroke" Value="{DynamicResource Samaat.Accent}" />
+    <Setter Property="Fill" Value="{DynamicResource Samaat.AccentSoft}" />
+  </Style>
+  <Style Selector="ui|TrendLine">
+    <Setter Property="Stroke" Value="{DynamicResource Samaat.Accent}" />
+    <Setter Property="Fill" Value="{DynamicResource Samaat.AccentSoft}" />
+    <Setter Property="GridBrush" Value="{DynamicResource Samaat.Track}" />
+  </Style>
+
   <!-- Unknown looks carry one small "?" badge -->
   <Style Selector="Border.unknownBadge">
     <Setter Property="Width" Value="20" />

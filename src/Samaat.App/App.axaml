@@ -18,6 +18,7 @@
     <StyleInclude Source="avares://Samaat/Styles/Base.axaml" />
     <StyleInclude Source="avares://Samaat/Styles/Shell.axaml" />
     <StyleInclude Source="avares://Samaat/Styles/Controls.axaml" />
+    <StyleInclude Source="avares://Samaat/Styles/Hero.axaml" />
     <StyleInclude Source="avares://Samaat.UI/Styles/Motion.axaml" />
     <!-- Last, so its reduce-motion rules override the motion the other styles set -->
     <StyleInclude Source="avares://Samaat/Styles/Gauges.axaml" />
