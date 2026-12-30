@@ -9,6 +9,7 @@ using Samaat.App.Features.Overview;
 using Samaat.App.Features.Settings;
 using Samaat.App.Shell;
 using Samaat.Core.Diagnostics;
+using Samaat.Core.Platform;
 
 namespace Samaat.App.Tray;
 
@@ -19,7 +20,9 @@ public sealed class TrayController : IDisposable
     private readonly MainWindow _window;
     private readonly MainWindowViewModel _viewModel;
     private readonly WindowIcon _logo;
+    private readonly ITaskbarTheme _taskbar;
     private readonly TrayIcon _tray;
+    private bool _drawnForLight;
     private IReadOnlyList<string> _menuLines = [];
     private bool _refreshPending;
     private bool _disposed;
@@ -29,15 +32,18 @@ public sealed class TrayController : IDisposable
         IClassicDesktopStyleApplicationLifetime desktop,
         MainWindow window,
         MainWindowViewModel viewModel,
-        WindowIcon icon)
+        WindowIcon icon,
+        ITaskbarTheme taskbar)
     {
         _desktop = desktop;
         _window = window;
         _viewModel = viewModel;
         _logo = icon;
+        _taskbar = taskbar;
         _tray = new TrayIcon { Icon = icon, IsVisible = true };
         _tray.Clicked += (_, _) => Open();
         TrayIcon.SetIcons(application, [_tray]);
+        taskbar.Changed += OnTaskbarChanged;
 
         viewModel.Devices.CollectionChanged += OnDevicesChanged;
         viewModel.Settings.PropertyChanged += OnSettingsChanged;
@@ -101,10 +107,12 @@ public sealed class TrayController : IDisposable
         }
     }
 
-    // The low threshold colours the icon and TrayBattery turns it off.
+    private void OnTaskbarChanged(object? sender, EventArgs e) => Dispatcher.UIThread.Post(RefreshSoon);
+
+    // The thresholds colour the charge and TrayBattery turns it off.
     private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(SettingsViewModel.TrayBattery) or nameof(SettingsViewModel.LowThreshold))
+        if (e.PropertyName is nameof(SettingsViewModel.TrayBattery) or nameof(SettingsViewModel.LowThreshold) or nameof(SettingsViewModel.CriticalThreshold))
         {
             RefreshSoon();
         }
@@ -133,11 +141,13 @@ public sealed class TrayController : IDisposable
     private void Refresh()
     {
         var devices = _viewModel.Devices.Select(d => new TrayDevice(d.Name, d.SummaryText, d.IsConnected, d.HasPcLink) { Levels = d.Levels }).ToList();
-        var badge = _viewModel.Settings.TrayBattery ? TraySummary.Badge(devices, (int)_viewModel.Settings.LowThreshold) : null;
-        if (badge != Badge)
+        var badge = _viewModel.Settings.TrayBattery ? TraySummary.Badge(devices, (int)_viewModel.Settings.LowThreshold, (int)_viewModel.Settings.CriticalThreshold) : null;
+        var light = _taskbar.IsLight;
+        if (badge != Badge || (badge is not null && light != _drawnForLight))
         {
             Badge = badge;
-            _tray.Icon = Draw(badge);
+            _drawnForLight = light;
+            _tray.Icon = Draw(badge, light);
         }
 
         _tray.ToolTipText = TraySummary.Text(devices);
@@ -150,11 +160,11 @@ public sealed class TrayController : IDisposable
         }
     }
 
-    private WindowIcon Draw(TrayBadge? badge)
+    private WindowIcon Draw(TrayBadge? badge, bool light)
     {
         try
         {
-            return badge is { } shown ? TrayBadgeArt.Icon(shown) : _logo;
+            return badge is { } shown ? TrayBadgeArt.Icon(shown, light) : _logo;
         }
         catch (Exception e)
         {
@@ -207,6 +217,8 @@ public sealed class TrayController : IDisposable
         _disposed = true;
         _viewModel.Devices.CollectionChanged -= OnDevicesChanged;
         _viewModel.Settings.PropertyChanged -= OnSettingsChanged;
+        _taskbar.Changed -= OnTaskbarChanged;
+        _taskbar.Dispose();
         foreach (var device in _viewModel.Devices)
         {
             device.PropertyChanged -= OnDeviceChanged;

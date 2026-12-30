@@ -97,7 +97,7 @@ public partial class App : Application
             {
                 if (icon is not null)
                 {
-                    tray = new TrayController(this, desktop, window, viewModel, icon);
+                    tray = new TrayController(this, desktop, window, viewModel, icon, Options.CreateTaskbarTheme());
                 }
             }
             catch (Exception e)

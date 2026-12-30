@@ -17,18 +17,20 @@ public class TrayTests
     private static TrayDevice Buds(string name, int left, int right, ChargingState leftCharging = ChargingState.Unknown, ChargingState rightCharging = ChargingState.Unknown) =>
         Device(name, true, (BatteryComponent.Left, left, leftCharging), (BatteryComponent.Right, right, rightCharging));
 
+    private static TrayBadge? Badge(params TrayDevice[] devices) => TraySummary.Badge(devices, 20, 10);
+
     // What the icon shows
 
     [Fact]
-    public void Badge_IsTheLowerBud() => Assert.Equal(new TrayBadge(64, false, false), TraySummary.Badge([Buds("Buds", 80, 64)], 20));
+    public void Badge_IsTheLowerBud() => Assert.Equal(new TrayBadge(64), Badge(Buds("Buds", 80, 64)));
 
     [Fact]
     public void Badge_IsPlainLogo_WithoutALevel()
     {
-        Assert.Null(TraySummary.Badge([], 20));
-        Assert.Null(TraySummary.Badge([Headset("Away", 50, connected: false)], 20));
-        Assert.Null(TraySummary.Badge([Device("Quiet")], 20));
-        Assert.Null(TraySummary.Badge([Device("Case only", true, (BatteryComponent.Case, 70, ChargingState.Charging))], 20));
+        Assert.Null(Badge());
+        Assert.Null(Badge(Headset("Away", 50, connected: false)));
+        Assert.Null(Badge(Device("Quiet")));
+        Assert.Null(Badge(Device("Case only", true, (BatteryComponent.Case, 70, ChargingState.Charging))));
     }
 
     [Theory]
@@ -37,29 +39,31 @@ public class TrayTests
     [InlineData(ChargingState.Full, false)]
     [InlineData(ChargingState.Charging, true)]
     public void Badge_ChargesOnlyWhenReported(ChargingState reported, bool charging) =>
-        Assert.Equal(charging, TraySummary.Badge([Headset("Headset", 50, reported)], 20)!.Value.Charging);
+        Assert.Equal(charging ? TrayBatteryState.Charging : TrayBatteryState.Normal, Badge(Headset("Headset", 50, reported))!.Value.State);
 
     [Theory]
     [InlineData(20, 64)] // the bud in use is the lower one
     [InlineData(64, 64)] // the same level: the one in use counts
     public void Badge_DoesntChargeBecauseTheOtherBudDoes(int inUse, int inCase) =>
-        Assert.Equal(new TrayBadge(inUse, false, inUse <= 20), TraySummary.Badge([Buds("Buds", inCase, inUse, ChargingState.Charging)], 20));
+        Assert.Equal(new TrayBadge(inUse, inUse <= 20 ? TrayBatteryState.Low : TrayBatteryState.Normal), Badge(Buds("Buds", inCase, inUse, ChargingState.Charging)));
 
     [Theory]
-    [InlineData(20, 20, ChargingState.NotCharging, true)]
-    [InlineData(21, 20, ChargingState.NotCharging, false)]
-    [InlineData(30, 35, ChargingState.NotCharging, true)] // the user's own threshold
-    [InlineData(5, 20, ChargingState.Charging, false)] // it is being dealt with
-    public void Badge_IsLow(int percent, int threshold, ChargingState charging, bool low) =>
-        Assert.Equal(low, TraySummary.Badge([Headset("Headset", percent, charging)], threshold)!.Value.Low);
+    [InlineData(21, ChargingState.NotCharging, TrayBatteryState.Normal)]
+    [InlineData(20, ChargingState.NotCharging, TrayBatteryState.Low)]
+    [InlineData(11, ChargingState.NotCharging, TrayBatteryState.Low)]
+    [InlineData(10, ChargingState.NotCharging, TrayBatteryState.Critical)]
+    [InlineData(0, ChargingState.Unknown, TrayBatteryState.Critical)]
+    [InlineData(5, ChargingState.Charging, TrayBatteryState.Charging)] // it is being dealt with
+    public void Badge_FollowsTheThresholds(int percent, ChargingState charging, TrayBatteryState state) =>
+        Assert.Equal(state, Badge(Headset("Headset", percent, charging))!.Value.State);
 
     [Fact]
     public void Badge_WithSeveral_IsTheLowestInUse()
     {
         TrayDevice[] devices = [Headset("High", 90), Headset("Lowest but charging", 10, ChargingState.Charging), Headset("Low", 40), Headset("Away", 1, connected: false), Device("Quiet")];
 
-        Assert.Equal(new TrayBadge(40, false, false), TraySummary.Badge(devices, 20));
-        Assert.Equal(new TrayBadge(10, true, false), TraySummary.Badge([devices[1]], 20));
+        Assert.Equal(new TrayBadge(40), Badge(devices));
+        Assert.Equal(new TrayBadge(10, TrayBatteryState.Charging), Badge(devices[1]));
     }
 
     // The tooltip

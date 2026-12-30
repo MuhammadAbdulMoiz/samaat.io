@@ -101,6 +101,13 @@ public sealed record AppOptions(bool Simulate, bool IncludeNonAudio, bool Minimi
         new NoMotionPreference();
 #endif
 
+    public ITaskbarTheme CreateTaskbarTheme() =>
+#if SAMAAT_WINDOWS
+        new Samaat.Platform.Windows.WindowsTaskbarTheme();
+#else
+        new DarkTaskbar();
+#endif
+
     public IStartupRegistration CreateStartupRegistration() =>
 #if SAMAAT_WINDOWS
         new Samaat.Platform.Windows.WindowsStartupRegistration();

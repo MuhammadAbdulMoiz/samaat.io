@@ -16,11 +16,14 @@ public static class TraySummary
 
     /// <summary>
     /// What the icon shows: the lowest bud of the connected device with the least charge. Earbuds in use come before any that
-    /// are charging. Null (the plain logo) when nothing is connected or nothing connected reports a level.
+    /// are charging. The thresholds are the user's. Null (the plain logo) when nothing is connected or nothing connected reports a level.
     /// </summary>
-    public static TrayBadge? Badge(IEnumerable<TrayDevice> devices, int lowThreshold) =>
+    public static TrayBadge? Badge(IEnumerable<TrayDevice> devices, int lowThreshold, int criticalThreshold) =>
         Ordered(devices).FirstOrDefault()?.Levels.Summary is { Percent: { } percent } level
-            ? new TrayBadge(percent, level.IsCharging, percent <= lowThreshold && !level.IsCharging)
+            ? new TrayBadge(percent, level.IsCharging ? TrayBatteryState.Charging
+                : percent <= criticalThreshold ? TrayBatteryState.Critical
+                : percent <= lowThreshold ? TrayBatteryState.Low
+                : TrayBatteryState.Normal)
             : null;
 
     /// <summary>
