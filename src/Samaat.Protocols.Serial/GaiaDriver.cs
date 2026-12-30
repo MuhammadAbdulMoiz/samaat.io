@@ -4,7 +4,9 @@
 // Ported from https://github.com/wasiulhaque/earlink-earfun-earbuds-controller @ d6da038b4d3fedc51e60efb7a97ee7f6c9f62056, src/protocol.rs, Copyright (c) wasiulhaque and contributors, GPL-3.0-or-later.
 // Ported from https://github.com/hamidriaz1998/peats @ 1b57194fe00763497837ed62b3f3076b0f0e8f0b, proto.go, Copyright (c) 2026 hamidriaz1998, MIT.
 // Ported from https://github.com/FEAKEuser/moondrop-control @ 176bca6818ef681df43a0a84a20d6887a041d9ee, docs/PROTOCOL.md and src/deviceprofile.cpp, Copyright (c) FEAKEuser and contributors, GPL-3.0.
-// Changes: rewritten in C# as tables of questions; reading only (battery and the current noise mode).
+// Ported from https://github.com/Luoning77/moondrop-gaia-protocol @ 92843980f31edd4cb119c1e3e6f3bf96efb615bf, docs/PROTOCOL.md (the Pudding's noise values it recorded), Copyright (c) 2026 MOONDROP Pudding Protocol contributors, MIT.
+// Ported from https://github.com/herikk04/moondrop-pc @ 4198d9a719d563fa65f6205ef6e7e94b1a67ae4e, analise/PROTOCOLO_SPACE_TRAVEL_2_GAIA.md (the noise command it tried on a Space Travel 2), Copyright (c) 2026 Herik Assis, MIT.
+// Changes: rewritten in C# as tables of questions; only the battery and the noise mode.
 
 using Samaat.Core.Battery;
 using Samaat.Core.NoiseControl;
@@ -46,16 +48,18 @@ internal static class GaiaModels
         ["earfun.air-pro-4-plus"] = () => EarFun(),
         ["earfun.air-s"] = () => EarFun(hasCase: false),
         ["earfun.free-pro-3"] = () => EarFun(),
-        ["moondrop.edge"] = () => Moondrop(0),
+        ["moondrop.edge"] = () => Moondrop(4, 0),
         ["moondrop.pill"] = () => QualcommPlan([1, 2]),
         ["moondrop.pudding"] = () => MoondropAdaptive(),
-        ["moondrop.space-travel-2"] = () => Moondrop(1, 2),
+        ["moondrop.space-travel-2"] = () => Moondrop(3, 1, 2),
         ["sennheiser.accentum"] = () => SennheiserPlan(buds: false, noise: false),
         ["sennheiser.accentum-plus"] = () => SennheiserPlan(buds: false, noise: false),
         ["sennheiser.accentum-true-wireless"] = () => SennheiserPlan(buds: true, noise: false),
         ["sennheiser.hdb-630"] = () => SennheiserPlan(buds: false, noise: true),
         ["sennheiser.momentum-4"] = () => SennheiserPlan(buds: false, noise: true),
-        ["sennheiser.momentum-5"] = () => SennheiserPlan(buds: false, noise: true),
+
+        // Read only: the project that has one lets nobody write to it on firmware it hasn't tried.
+        ["sennheiser.momentum-5"] = () => SennheiserPlan(buds: false, noise: true) with { SetNoise = null },
         ["sennheiser.momentum-true-wireless-3"] = () => SennheiserPlan(buds: true, noise: false),
         ["sennheiser.momentum-true-wireless-4"] = () => SennheiserPlan(buds: true, noise: false),
         ["soundpeats.air4-pro"] = () => Soundpeats(noise: true),
@@ -130,10 +134,27 @@ internal static class GaiaModels
             };
         }
 
+        // An answer is the command + 0100, a refusal the command + 0180.
+        SerialCommand<GaiaMessage> Set(ushort command, byte value) => new(
+            GaiaFrame.Encode(3, Sennheiser, command, value),
+            m => m.Vendor == Sennheiser && (m.Command == (command | 0x0100) || m.Command == (command | 0x0180)),
+            m => m.Command == (command | 0x0180));
+
+        // Turning noise cancelling on ends transparent hearing, which only works while noise cancelling is on.
+        IReadOnlyList<SerialCommand<GaiaMessage>> SetNoise(NoiseMode mode) => (mode, cancelling) switch
+        {
+            (NoiseMode.Off, _) => [Set(0x1A04, 0)],
+            (NoiseMode.Transparency, true) => [Set(0x1804, 1)],
+            (NoiseMode.Transparency, _) => [Set(0x1A04, 1), Set(0x1804, 1)],
+            (_, true) => [Set(0x1804, 0)],
+            _ => [Set(0x1A04, 1)],
+        };
+
         return new([SennheiserService], () => new GaiaReader(), [Ask(0x0603), Ask(0x0602)], Battery)
         {
             NoiseQuestions = noise ? [Ask(0x1A05), Ask(0x1805)] : [],
             Noise = Noise,
+            SetNoise = noise ? SetNoise : null,
 
             // Announcements for battery (3) and, where shown, transparency (12) and noise cancelling (13).
             Listen = (noise ? new byte[] { 3, 12, 13 } : [3]).Select(feature => GaiaFrame.Encode(3, Sennheiser, 0x0007, feature)).ToList(),
@@ -142,10 +163,10 @@ internal static class GaiaModels
 
     /// <summary>
     /// EarFun and SOUNDPEATS: replies are the command + 8000 and start with a status byte, 0 when it worked. Left 0306,
-    /// right 0307, a case question and a noise question that differ per brand; the noise mode is 0 off, 1 noise
-    /// cancelling, 2 transparency.
+    /// right 0307, a case question, a noise question and a noise command that differ per brand; the noise mode is 0 off,
+    /// 1 noise cancelling, 2 transparency.
     /// </summary>
-    private static SerialPlan<GaiaMessage> OldQualcommPlan(ushort? caseCommand, ushort? noiseCommand)
+    private static SerialPlan<GaiaMessage> OldQualcommPlan(ushort? caseCommand, ushort? noiseCommand, ushort setNoiseCommand)
     {
         SerialQuestion<GaiaMessage> Ask(ushort command) => Question(4, QualcommOld, command, (ushort)(command | 0x8000));
 
@@ -165,12 +186,18 @@ internal static class GaiaModels
         {
             NoiseQuestions = noiseCommand is { } n ? [Ask(n)] : [],
             Noise = m => m is { Vendor: QualcommOld, Payload: [0x00, var mode, ..] } && m.Command == (noiseCommand | 0x8000) ? ModeOf(mode) : null,
+            SetNoise = noiseCommand is null ? null : mode =>
+            [
+                new(GaiaFrame.Encode(4, QualcommOld, setNoiseCommand, RawOf(mode)),
+                    m => m.Vendor == QualcommOld && m.Command == (setNoiseCommand | 0x8000),
+                    m => m.Payload is [not 0x00, ..]),
+            ],
         };
     }
 
-    private static SerialPlan<GaiaMessage> EarFun(bool hasCase = true) => OldQualcommPlan(hasCase ? (ushort)0x0317 : null, 0x0315);
+    private static SerialPlan<GaiaMessage> EarFun(bool hasCase = true) => OldQualcommPlan(hasCase ? (ushort)0x0317 : null, 0x0315, 0x0314);
 
-    private static SerialPlan<GaiaMessage> Soundpeats(bool noise) => OldQualcommPlan(0x0323, noise ? (ushort)0x0310 : null);
+    private static SerialPlan<GaiaMessage> Soundpeats(bool noise) => OldQualcommPlan(0x0323, noise ? (ushort)0x0310 : null, 0x0311);
 
     /// <summary>
     /// Qualcomm's own battery question (feature 13): <c>1A01</c> with the parts asked for, answered by <c>1B01</c> and
@@ -207,11 +234,19 @@ internal static class GaiaModels
         };
     }
 
-    /// <summary>MOONDROP models with Qualcomm's "audio curation" (feature 8): 1003 reads 0 off, 1 noise cancelling, 2 transparency.</summary>
-    private static SerialPlan<GaiaMessage> Moondrop(params byte[] parts) => QualcommPlan(
+    /// <summary>
+    /// MOONDROP models with Qualcomm's "audio curation" (feature 8): 1003 reads 0 off, 1 noise cancelling, 2
+    /// transparency; 1004 sets it with a bit for each instead (1, 2, 4) and is never acknowledged. The earbuds hear
+    /// nothing for about two seconds after a change. <paramref name="version"/> is the frame version it was tried with.
+    /// </summary>
+    private static SerialPlan<GaiaMessage> Moondrop(byte version, params byte[] parts) => QualcommPlan(
         parts,
         Question(4, Qualcomm, 0x1003, 0x1103),
-        m => m is { Vendor: Qualcomm, Command: 0x1103, Payload: [var mode, ..] } ? ModeOf(mode) : null);
+        m => m is { Vendor: Qualcomm, Command: 0x1103, Payload: [var mode, ..] } ? ModeOf(mode) : null) with
+    {
+        SetNoise = mode => [new(GaiaFrame.Encode(version, Qualcomm, 0x1004, (byte)(1 << RawOf(mode))))],
+        NoiseWaits = [TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1)],
+    };
 
     /// <summary>MOONDROP Pudding and MIRAGE have the brand's own noise feature (32) instead: 0 off, 1 adaptive, 2 transparency, 3 wind, 4 noise cancelling.</summary>
     private static SerialPlan<GaiaMessage> MoondropAdaptive() => QualcommPlan(
@@ -222,9 +257,17 @@ internal static class GaiaModels
             : null) with
     {
         NoiseModes = [NoiseMode.Off, NoiseMode.NoiseCancelling, NoiseMode.Adaptive, NoiseMode.Transparency],
+
+        // 4 brings back the kind of noise cancelling used last, so the earbuds may answer with adaptive.
+        SetNoise = mode =>
+        [
+            new(GaiaFrame.Encode(4, Qualcomm, 0x4004, (byte)(mode switch { NoiseMode.Adaptive => 1, NoiseMode.Transparency => 2, NoiseMode.NoiseCancelling => 4, _ => 0 })),
+                m => m is { Vendor: Qualcomm, Command: 0x4104 or 0x4084 },
+                m => m.Command == 0x4084),
+        ],
     };
 
-    /// <summary>Cambridge Audio: Qualcomm's battery question, and the brand's own noise question <c>000D</c>, answered by <c>010D</c>.</summary>
+    /// <summary>Cambridge Audio: Qualcomm's battery question, and the brand's own noise question <c>000D</c> and command <c>000E</c>.</summary>
     private static SerialPlan<GaiaMessage> CambridgePlan() => QualcommPlan(
         [3, 1, 2],
         Question(4, Cambridge, 0x000D, 0x010D),
@@ -232,6 +275,7 @@ internal static class GaiaModels
     {
         // The second one agrees on frame version 4 for this link; it isn't a setting of the earbuds.
         Hello = [Question(1, QualcommOld, 0x0300, 0x8300), Question(3, Qualcomm, 0x000D, 0x010D, 0x07, 0x00, 0x00, 0x00, 0x04)],
+        SetNoise = mode => [new(GaiaFrame.Encode(4, Cambridge, 0x000E, RawOf(mode)))],
     };
 
     /// <summary>
@@ -249,6 +293,13 @@ internal static class GaiaModels
         1 => NoiseMode.NoiseCancelling,
         2 => NoiseMode.Transparency,
         _ => null,
+    };
+
+    private static byte RawOf(NoiseMode mode) => mode switch
+    {
+        NoiseMode.NoiseCancelling => 1,
+        NoiseMode.Transparency => 2,
+        _ => 0,
     };
 
     private static SerialQuestion<GaiaMessage> Question(byte version, ushort vendor, ushort command, ushort reply, params ReadOnlySpan<byte> payload) =>

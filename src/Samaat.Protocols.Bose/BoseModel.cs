@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ported from https://github.com/aaronsb/bosectl @ 67386bff61e3810c4af703215a4c2761bc62aaf0, python/pybmap/devices, Copyright (c) 2026 Aaron Bockelie, MIT.
 // Ported from https://github.com/kaledcorona/bose-rfcomm @ bb97860f14a3a70fdaf6864d80753c99ca7e3665, docs/PROTOCOL.md (which model answers on which channel), Copyright (c) 2026 Kaled Corona-Romero, MIT (its documents: CC BY 4.0).
-// Changes: rewritten in C#; reading only (battery and the current noise mode).
+// Changes: rewritten in C#; only the battery and the noise mode.
 
 using Samaat.Core.Battery;
 using Samaat.Core.NoiseControl;
@@ -26,8 +26,9 @@ internal enum BoseNoise
 /// <summary>
 /// What one model needs. BMAP sits on a numbered channel that differs by model and that no service record names, so
 /// the channels are tried in order. <paramref name="Greeting"/>: the model says nothing until it was asked <c>00 01</c>.
+/// <paramref name="ReadOnly"/>: its noise mode was recorded, but nobody has published changing it.
 /// </summary>
-internal sealed record BoseModel(byte[] Channels, BoseNoise Noise, bool Greeting = false)
+internal sealed record BoseModel(byte[] Channels, BoseNoise Noise, bool Greeting = false, bool ReadOnly = false)
 {
     // Where each model answered: bosectl's device files and hardware reports, and bose-rfcomm's docs/PROTOCOL.md.
     private static readonly byte[] Older = [8, 9];
@@ -41,10 +42,10 @@ internal sealed record BoseModel(byte[] Channels, BoseNoise Noise, bool Greeting
         ["bose.nc-700"] = new(Older, BoseNoise.Level),
         ["bose.qc45"] = new(Older, BoseNoise.AudioMode),
         ["bose.qc-headphones-2"] = new(Newer, BoseNoise.AudioMode),
-        ["bose.qc-ultra-headphones"] = new(Newer, BoseNoise.AudioMode),
+        ["bose.qc-ultra-headphones"] = new(Newer, BoseNoise.AudioMode, ReadOnly: true),
         ["bose.qc-ultra-headphones-2"] = new(Newer, BoseNoise.AudioMode),
         ["bose.qc-earbuds"] = new(Older, BoseNoise.AudioMode),
-        ["bose.qc-earbuds-2"] = new(Newer, BoseNoise.AudioMode),
+        ["bose.qc-earbuds-2"] = new(Newer, BoseNoise.AudioMode, ReadOnly: true),
         ["bose.qc-ultra-earbuds-2"] = new(Newer, BoseNoise.AudioMode),
         ["bose.sport-earbuds"] = new(Older, BoseNoise.None),
         ["bose.ultra-open-earbuds"] = new(Newer, BoseNoise.None),

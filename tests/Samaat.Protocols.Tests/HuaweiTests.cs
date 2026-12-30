@@ -240,18 +240,53 @@ public sealed class HuaweiTests
         Assert.Equal(NoiseMode.Transparency, noise.Current.Mode);
     }
 
-    [Fact]
-    public async Task OnlyQuestionsAreEverWritten_AndTheSetterSaysWhy()
+    [Theory]
+
+    // OpenFreebuds' own test frames (tests, anc handlers): the strength it was on goes along. "Ultra" is strength 2.
+    [InlineData("honor.earbuds-3-pro", "5a0007002b2a010202016372", NoiseMode.Off, "5a0007002b0401020002f26f", "5a0007002b2a010200001531")]
+    [InlineData("honor.earbuds-3-pro", "5a0007002b2a010202016372", NoiseMode.Transparency, "5a0007002b0401020202940d", "5a0007002b2a010200023573")]
+    [InlineData("honor.earbuds-3-pro", "5a0007002b2a010200023573", NoiseMode.NoiseCancelling, "5a0007002b0401020103d17f", "5a0007002b2a010203015043")]
+    public async Task AChange_SendsUpstreamsFrame_AndReadsItBack(string entry, string before, NoiseMode mode, string sent, string after)
     {
+        var now = before;
+        var channel = Earbuds(HuaweiVectors.Battery);
+        channel.Respond = frame => Convert.ToHexStringLower(frame) switch
+        {
+            HuaweiVectors.AskBattery => [HuaweiVectors.Hex(HuaweiVectors.Battery)],
+            HuaweiVectors.AskNoise => [HuaweiVectors.Hex(now)],
+            var other when other == sent => Take(),
+            _ => [],
+        };
+        byte[][] Take()
+        {
+            now = after;
+            return [HuaweiVectors.Hex("5a0006002b040201003171")];
+        }
+
+        var time = new FakeTimeProvider();
+        var features = await Drive(new HuaweiDriver().OpenAsync(Context(entry, new FakeHuaweiTransports(() => channel, _ => null), time)), time);
+        var noise = features.OfType<INoiseControlFeature>().Single();
+
+        Assert.Equal(CommandResult.Confirmed, await Drive(noise.SetModeAsync(mode), time));
+        Assert.Equal(CapabilityAccess.ReadWrite, noise.Access);
+        Assert.Equal(mode, noise.Current.Mode);
+        Assert.All(channel.Written, f => Assert.Contains(Convert.ToHexStringLower(f), new[] { HuaweiVectors.AskBattery, HuaweiVectors.AskNoise, sent }));
+    }
+
+    [Fact]
+    public async Task ARefusedChange_IsTold_AndTheModeStays()
+    {
+        // OpenFreebuds reads 3 in the second parameter as "failed"; the frame around it is SYNTHETIC.
+        var refusal = HuaweiFrame.Change(HuaweiCommands.SetNoiseMode, 2, 3);
         var channel = Earbuds(HuaweiVectors.Battery, HuaweiVectors.NoiseCancelling);
-        var features = await OpenAsync("honor.earbuds-3-pro", channel);
+        var questions = channel.Respond!;
+        channel.Respond = frame => frame is [_, _, _, _, 0x2B, 0x04, ..] ? [refusal] : questions(frame);
+        var time = new FakeTimeProvider();
+        var features = await Drive(new HuaweiDriver().OpenAsync(Context("huawei.freebuds-se-4-anc", new FakeHuaweiTransports(() => channel, _ => null), time)), time);
+        var noise = features.OfType<INoiseControlFeature>().Single();
 
-        var result = await features.OfType<INoiseControlFeature>().Single().SetModeAsync(NoiseMode.Off);
-        await features.OfType<IBatteryFeature>().Single().RefreshAsync();
-
-        Assert.Equal(CommandStatus.Unsupported, result.Status);
-        Assert.Equal(CapabilityAccess.ReadOnly, features.OfType<INoiseControlFeature>().Single().Access);
-        Assert.All(channel.Written, f => Assert.Contains(Convert.ToHexStringLower(f), new[] { HuaweiVectors.AskBattery, HuaweiVectors.AskNoise }));
+        Assert.Equal(CommandResult.Rejected("The earbuds refused the change."), await Drive(noise.SetModeAsync(NoiseMode.Transparency), time));
+        Assert.Equal(NoiseMode.NoiseCancelling, noise.Current.Mode);
         await ((IAsyncDisposable)features.OfType<IBatteryFeature>().Single()).DisposeAsync();
         Assert.True(channel.Disposed);
     }

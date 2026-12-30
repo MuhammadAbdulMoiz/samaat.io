@@ -142,7 +142,7 @@ public sealed class BoseBmapTests
         Assert.Equal(NoiseMode.NoiseCancelling, noise.Current.Mode);
         Assert.Equal([NoiseMode.NoiseCancelling, NoiseMode.Transparency], noise.Options.Modes);
         Assert.False(noise.OptionsAreExhaustive);
-        Assert.Equal(CapabilityAccess.ReadOnly, noise.Access);
+        Assert.Equal(CapabilityAccess.ReadWrite, noise.Access);
         Assert.False(channel8.Disposed);
     }
 
@@ -234,19 +234,121 @@ public sealed class BoseBmapTests
         Assert.Equal([NoiseMode.Transparency, NoiseMode.NoiseCancelling], changes.Select(s => s.Mode));
     }
 
-    [Fact]
-    public async Task SettingTheMode_IsUnsupported_AndWritesNothing()
+    /// <summary>Opens a model on headphones that follow <paramref name="exchange"/>, one step per write: the packet they expect and what they say to it. A question outside it gets the last answer to that question.</summary>
+    private static async Task<(CommandResult Result, INoiseControlFeature Noise)> SwitchAsync(string model, NoiseMode mode, byte number, string question, string before, params (string Sent, string? Said, string Then)[] exchange)
     {
-        var channel = Answering(BoseFrames.Battery, BoseFrames.ModeQuiet);
-        var (features, _) = await OpenAsync(c => c == 8 ? channel : null);
+        var state = before;
+        var steps = new Queue<(string Sent, string? Said, string Then)>(exchange);
+        var channel = new FakeRfcommChannel();
+        channel.Respond = packet =>
+        {
+            var hex = Convert.ToHexString(packet);
+            if (hex == "02020100")
+            {
+                return [BoseFrames.Battery];
+            }
+
+            if (hex == question)
+            {
+                return [Convert.FromHexString(state)];
+            }
+
+            if (steps.TryPeek(out var step) && step.Sent == hex)
+            {
+                steps.Dequeue();
+                state = step.Then;
+                return step.Said is null ? [] : [Convert.FromHexString(step.Said)];
+            }
+
+            Assert.Equal("00010100", hex);
+            return [];
+        };
+        var time = new FakeTimeProvider();
+        async Task<T> Drive<T>(Task<T> task)
+        {
+            for (var i = 0; i < 300 && !task.IsCompleted; i++)
+            {
+                await Task.Delay(1);
+                time.Advance(TimeSpan.FromMilliseconds(100));
+            }
+
+            return await task;
+        }
+
+        var features = await Drive(new BoseBmapDriver(TimeSpan.FromSeconds(1)).OpenAsync(Context(new FakeBoseTransports(c => c == number ? channel : null), time, model)));
+        var noise = Assert.Single(features.OfType<INoiseControlFeature>());
+        Assert.Equal(CapabilityAccess.ReadWrite, noise.Access);
+        var result = await Drive(noise.SetModeAsync(mode));
+        Assert.Empty(steps);
+        return (result, noise);
+    }
+
+    [Fact]
+    public async Task QcHeadphones_StartTheOtherAudioMode()
+    {
+        // bosectl: 1F 03 05 with the mode and no voice, answered with "processing" first.
+        var (result, noise) = await SwitchAsync("bose.qc-headphones", NoiseMode.Transparency, 8, "1F030100", "1F03030100", ("1F0305020100", "1F030700", "1F03030101"));
+
+        Assert.Equal(CommandResult.Confirmed, result);
+        Assert.Equal(NoiseMode.Transparency, noise.Current.Mode);
+    }
+
+    [Fact]
+    public async Task QcHeadphones_ARefusal_IsTold()
+    {
+        var (result, noise) = await SwitchAsync("bose.qc-headphones", NoiseMode.Transparency, 8, "1F030100", "1F03030100", ("1F0305020100", Convert.ToHexString(BoseFrames.ModeError), "1F03030100"));
+
+        Assert.Equal(CommandResult.Rejected("The headphones refused the change."), result);
+        Assert.Equal(NoiseMode.NoiseCancelling, noise.Current.Mode);
+    }
+
+    [Theory]
+    [InlineData(NoiseMode.NoiseCancelling, "01060302000B", "0106020101", "01060302010B")]
+    [InlineData(NoiseMode.Off, "01060302010B", "0106020100", "01060302000B")]
+
+    // It was on "low" (3): off, and it stays the strength to go back to.
+    [InlineData(NoiseMode.Off, "01060302030B", "0106020100", "01060302000B")]
+    public async Task Qc35_SetsTheStrengthBoseConnectRecorded(NoiseMode mode, string before, string sent, string after)
+    {
+        var (result, noise) = await SwitchAsync("bose.qc35", mode, 8, "01060100", before, (sent, after, after));
+
+        Assert.Equal(CommandResult.Confirmed, result);
+        Assert.Equal(mode, noise.Current.Mode);
+    }
+
+    [Fact]
+    public async Task Nc700_IsSwitchedOnFirst_AndThenToldTheStep()
+    {
+        // bosectl's recorded case: from off, the first packet only brings back a preset, so the same one goes twice. The
+        // headphones say nothing to either.
+        var (result, noise) = await SwitchAsync("bose.nc-700", NoiseMode.Transparency, 8, "01050100", "010503030B0400",
+            ("010502020A01", null, "010503030B0301"), ("010502020A01", null, "010503030B0A01"));
+
+        Assert.Equal(CommandResult.Confirmed, result);
+        Assert.Equal(NoiseMode.Transparency, noise.Current.Mode);
+    }
+
+    [Fact]
+    public async Task Nc700_TurnsOff_KeepingItsStep()
+    {
+        var (result, noise) = await SwitchAsync("bose.nc-700", NoiseMode.Off, 8, "01050100", "010503030B0301", ("010502020300", null, "010503030B0300"));
+
+        Assert.Equal(CommandResult.Confirmed, result);
+        Assert.Equal(NoiseMode.Off, noise.Current.Mode);
+    }
+
+    [Theory]
+    [InlineData("bose.qc-ultra-headphones", 1)]
+    [InlineData("bose.qc-earbuds-2", 1)]
+    public async Task ModelsNobodyPublishedAChangeFor_AreReadOnly_AndNothingIsSent(string model, byte number)
+    {
+        var channel = Answering(Convert.FromHexString("020203045AFFFF00"), BoseFrames.ModeQuiet);
+        var (features, _) = await OpenAsync(c => c == number ? channel : null, model);
         var feature = Assert.Single(features.OfType<INoiseControlFeature>());
         var writesBefore = channel.Writes;
 
-        var transparency = await feature.SetModeAsync(NoiseMode.Transparency);
-        var off = await feature.SetModeAsync(NoiseMode.Off);
-
-        Assert.Equal(CommandStatus.Unsupported, transparency.Status);
-        Assert.Equal(CommandStatus.Unsupported, off.Status);
+        Assert.Equal(CapabilityAccess.ReadOnly, feature.Access);
+        Assert.Equal(CommandStatus.Unsupported, (await feature.SetModeAsync(NoiseMode.Transparency)).Status);
         Assert.Equal(writesBefore, channel.Writes);
     }
 
@@ -306,11 +408,11 @@ public sealed class BoseBmapTests
     }
 
     [Fact]
-    public async Task OnlyQuestionsAreEverWritten()
+    public async Task OnlyQuestionsAreWritten_UntilAModeIsAskedFor()
     {
         await Driver_ReadsTheRecordedBatteryAndModeFromChannel8();
         await LaterStatus_UpdatesTheMode_AndAsksForTheLevelOfAnUnknownOne();
-        await SettingTheMode_IsUnsupported_AndWritesNothing();
+        await ModelsNobodyPublishedAChangeFor_AreReadOnly_AndNothingIsSent("bose.qc-ultra-headphones", 1);
         await Qc35_IsGreetedFirst_AndReadsItsOneByteBattery();
         await Nc700_ReadsTheSwitchAndTheLevel("0B0001", NoiseMode.NoiseCancelling);
 

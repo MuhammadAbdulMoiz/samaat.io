@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ported from https://github.com/jfexyz/1MAS @ a942999a96a36dff875ff0aceb591310864126b4, Sources/UnoMasKit/Frame.swift and Command.swift, Copyright (c) 2026 J. Felix Etcetera, MIT.
-// Changes: rewritten in C#; reading only (battery and the current noise mode).
+// Changes: rewritten in C#; only the battery and the noise mode.
 
 using Samaat.Core.Battery;
 using Samaat.Core.Drivers;
@@ -13,10 +13,10 @@ public sealed record OneMoreMessage(ushort Command, byte[] Payload);
 /// <summary>1MORE's frame: <c>11 01 command(2) length(2) number(2) check payload</c>, answered with <c>01 01</c> in front. The check byte is the XOR of the eight before it.</summary>
 internal static class OneMoreFrame
 {
-    public static byte[] Ask(ushort command, ushort number)
+    public static byte[] Encode(ushort command, ushort number, params ReadOnlySpan<byte> payload)
     {
-        byte[] header = [0x11, 0x01, (byte)(command >> 8), (byte)command, 0x00, 0x00, (byte)(number >> 8), (byte)number];
-        return [.. header, Check(header)];
+        byte[] header = [0x11, 0x01, (byte)(command >> 8), (byte)command, 0x00, (byte)payload.Length, (byte)(number >> 8), (byte)number];
+        return [.. header, Check(header), .. payload];
     }
 
     public static byte Check(ReadOnlySpan<byte> header)
@@ -67,7 +67,7 @@ internal sealed class OneMoreReader : IFrameReader<OneMoreMessage>
     }
 }
 
-/// <summary>1MORE SonoFlow and SonoFlow S: one battery level and the current noise mode.</summary>
+/// <summary>1MORE SonoFlow and SonoFlow S: one battery level and the noise mode.</summary>
 public sealed class OneMoreDriver : SerialDriver<OneMoreMessage>
 {
     public const string DriverId = "1more";
@@ -77,6 +77,7 @@ public sealed class OneMoreDriver : SerialDriver<OneMoreMessage>
 
     private const ushort DeviceInfo = 0x004E;
     private const ushort NoiseQuery = 0x005F;
+    private const ushort SetNoiseMode = 0x005E;
 
     public static IReadOnlyCollection<string> EntryIds => Models;
 
@@ -96,7 +97,15 @@ public sealed class OneMoreDriver : SerialDriver<OneMoreMessage>
             Noise = m => m is { Command: NoiseQuery, Payload: [var mode, ..] }
                 ? mode switch { 0 => NoiseMode.Off, 1 => NoiseMode.NoiseCancelling, 3 => NoiseMode.Transparency, _ => null }
                 : null,
+
+            // Answered with 1 when it worked.
+            SetNoise = mode =>
+            [
+                new(OneMoreFrame.Encode(SetNoiseMode, 3, (byte)(mode switch { NoiseMode.NoiseCancelling => 1, NoiseMode.Transparency => 3, _ => 0 })),
+                    m => m.Command == SetNoiseMode,
+                    m => m.Payload is not [0x01, ..]),
+            ],
         };
 
-    private static SerialQuestion<OneMoreMessage> Ask(ushort command, ushort number) => new(OneMoreFrame.Ask(command, number), m => m.Command == command);
+    private static SerialQuestion<OneMoreMessage> Ask(ushort command, ushort number) => new(OneMoreFrame.Encode(command, number), m => m.Command == command);
 }

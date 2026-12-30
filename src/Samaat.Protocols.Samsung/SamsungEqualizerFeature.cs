@@ -17,11 +17,13 @@ public sealed class SamsungEqualizerFeature : IEqualizerFeature, IAsyncDisposabl
 {
     private readonly SamsungSession _session;
     private readonly SamsungModel _model;
+    private readonly bool _allowWrites;
     private readonly Lock _gate = new();
     private int? _currentId;
 
-    internal SamsungEqualizerFeature(SamsungSession session, SamsungModel model, SamsungStatus first)
+    internal SamsungEqualizerFeature(SamsungSession session, SamsungModel model, SamsungStatus first, bool allowWrites)
     {
+        _allowWrites = allowWrites;
         _session = session;
         _model = model;
         _currentId = IdOf(first.EqRaw);
@@ -57,7 +59,7 @@ public sealed class SamsungEqualizerFeature : IEqualizerFeature, IAsyncDisposabl
             return CommandResult.Rejected("That equalizer preset isn't available on this device.");
         }
 
-        if (!_session.AllowWrites)
+        if (!_allowWrites)
         {
             return CommandResult.Unsupported("Changing this on Galaxy Buds isn't supported yet.");
         }

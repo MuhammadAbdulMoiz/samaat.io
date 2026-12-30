@@ -11,5 +11,5 @@
   "verified": false,
   "features": ["battery.combined", "noise.anc", "noise.transparency", "eq.presets"],
   "verifiedFirmware": [],
-  "notes": "Works with Nothing Headphone (1) over Nothing's RFCOMM protocol, ported from BudsLink. Battery, noise mode and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+  "notes": "Works with Nothing Headphone (1) over Nothing's RFCOMM protocol, ported from BudsLink. The noise mode can be changed; battery and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
 }

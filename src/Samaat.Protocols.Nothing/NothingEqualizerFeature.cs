@@ -56,7 +56,7 @@ public sealed class NothingEqualizerFeature : IEqualizerFeature, IAsyncDisposabl
             return CommandResult.Rejected("That equalizer preset isn't available on this device.");
         }
 
-        if (!_session.AllowWrites)
+        if (!_session.AllowWrites || !_model.Verified)
         {
             return CommandResult.Unsupported(_model.ReadOnlyMessage);
         }

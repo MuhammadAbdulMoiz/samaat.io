@@ -1,7 +1,8 @@
 # Sony headphones: what Samaat sends and reads
 
 Status: **written from other projects, not from our own captures.** Samaat's `sony-mdr` driver
-(`src/Samaat.Protocols.Sony`) reads battery and the current noise mode and shows them read-only. Every model
+(`src/Samaat.Protocols.Sony`) reads battery and the current noise mode, and changes the noise mode on the
+models SonyBridge names ([decision](../decisions/2026-12-30-noise-switching.md)). Every model
 entry is `verified: false` until someone records a session from real headphones
 ([decision](../decisions/2026-11-06-sony-port.md)).
 
@@ -9,7 +10,8 @@ entry is `verified: false` until someone records a session from real headphones
 
 | Part | Source | How |
 |---|---|---|
-| Framing (markers, escaping, checksum, sequence numbers, ACK) and the noise/ambient **set** command | [SonyHeadphonesClient](https://github.com/Plutoberth/SonyHeadphonesClient) @ `5620e8ed`, MIT | Ported, with provenance headers and a `THIRD_PARTY_NOTICES.md` row |
+| Framing (markers, escaping, checksum, sequence numbers, ACK) | [SonyHeadphonesClient](https://github.com/Plutoberth/SonyHeadphonesClient) @ `5620e8ed`, MIT | Ported, with provenance headers and a `THIRD_PARTY_NOTICES.md` row |
+| The noise/ambient **set** commands, and protocol v2 | [SonyBridge](https://github.com/AmitRajput-Dev/SonyBridge) @ `d4d1cdb9`, MIT | Ported, the same way |
 | The init exchange, the battery and noise-mode **reads**, and answering the headphones' own messages with an ACK | [Gadgetbridge](https://codeberg.org/Freeyourgadget/Gadgetbridge) @ `be3fcbf7`, AGPL-3.0 | **Behaviour only** (CONTRIBUTING): read to learn the message formats, written down here in our own words, and implemented from this note. No Gadgetbridge code was copied or translated |
 
 SonyHeadphonesClient can only set the noise mode and virtual sound; it never reads anything back, so the reads
@@ -73,22 +75,21 @@ Ask with `66 02`. The reply starts with `67`, and unprompted changes start with 
 | 0 | `67` or `69` |
 | 1 | `02` |
 | 2 | `00` off, `01` on (noise cancelling or ambient sound) |
-| 3 | `00` on models without a wind mode; `02` on models with one |
+| 3 | How the headset counts noise cancelling: `00` on models without a wind mode; `02` on models with one |
 | 4 | When on, and byte 3 is `00`: `00` ambient sound, `01` noise cancelling. When byte 3 is `02`: `00` ambient sound, `01` wind noise reduction, `02` noise cancelling |
-| 5 | not used here |
+| 5 | How it counts ambient sound; sent back as it came |
 | 6 | Focus on voice: `00` off, `01` on |
 | 7 | Ambient sound level, 0 to 20 |
 
 Samaat shows off as Off, ambient sound as Transparency, and both noise cancelling and wind noise reduction as
 Noise cancelling (wind noise reduction is a noise-cancelling setting tuned for wind). Anything else is ignored.
 
-## Setting the mode (ported, switched off)
+## Setting the mode
 
-SonyHeadphonesClient sets the mode with the 8-byte command
-`68 02 effect 01 dualSingle 01 voice level`, where `effect` is `00` (off) or `11` (on), `dualSingle` is
-`02` (level 0), `01` (level 1) or `00` (otherwise), `voice` is `00` or `01`, and `level` is the ambient level
-(it sends `FF` when off). The headphones confirm it with an acknowledgement. Samaat's shipped driver never sends it:
-writes stay off until we have our own captures.
+- **v1:** `68 02 effect type nc ambientType voice level`. `effect` is `11` for on and `00` for off; `type`, `ambientType` and `voice` are bytes 3, 5 and 6 of the last report; `nc` is `02` when the type is `02`, else `01`, and `00` for ambient sound; `level` is the last ambient level (10 if none), and 0 unless ambient sound is on.
+- **v2:** `68 17 01 on ambient voice level`, with the level never 0.
+
+The headphones acknowledge the frame, which only says that it arrived. Samaat then asks `66` again and shows the answer. Models SonyBridge doesn't name, and those that answer in type `15` or `19`, stay read-only.
 
 ## Models
 
@@ -110,7 +111,7 @@ Added 2026-12-30 from [SonyBridge](https://github.com/AmitRajput-Dev/SonyBridge)
 | `22 00` headset; `22 01` or `22 09` both buds; `22 0A` case | `23 t` (`25 t`) | as in v1 |
 | `66 t`, where `t` is `15`, `17` or `19` by model | `67 t` (`69 t`) | `01`, on, ambient, ... : on `00` is off; ambient `01` is transparency, else noise cancelling |
 
-**On a v1 headset `22` turns the power off.** The session refuses to send it unless the init reply said v2, and a test covers that. Everything on v2 is read-only.
+**On a v1 headset `22` turns the power off.** The session refuses to send it unless the init reply said v2, and a test covers that. On v2 the noise mode is changed only on models that report it in type `17`.
 
 ## Not covered
 

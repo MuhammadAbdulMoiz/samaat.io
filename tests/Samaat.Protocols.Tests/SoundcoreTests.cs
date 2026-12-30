@@ -685,45 +685,65 @@ public sealed class SoundcoreTests
         Assert.Equal(writes, opened.Channel.Written.Count);
     }
 
+    /// <summary>The Q30 example state with another group of sound mode bytes.</summary>
+    private static byte[] Q30With(params byte[] modes)
+    {
+        var body = SoundcoreVectors.Hex(SoundcoreVectors.Q30Example)[9..^1];
+        modes.CopyTo(body, 35);
+        return SoundcoreVectors.Inbound(1, 1, body);
+    }
+
     [Fact]
-    public async Task Writes_SetModeSendsTheExactFrameKeepingTheSubBytes_AndConfirmsOnAck()
+    public async Task Writes_AChangeKeepsTheOtherBytesTheDeviceSentLast_AndIsReadBack()
     {
         var opened = await OpenQ30Async(true);
         var noise = opened.Features.OfType<INoiseControlFeature>().Single();
         opened.Channel.Emit(SoundcoreVectors.Inbound(6, 1, 2, 3, 1, 7));
         var expected = SoundcoreFrame.Encode(0x06, 0x81, [1, 3, 1, 7]);
-        opened.Channel.Respond = f => f.SequenceEqual(expected) ? [SoundcoreVectors.Inbound(6, 0x81)] : [];
+        opened.Channel.Respond = f => f.SequenceEqual(expected) ? [SoundcoreVectors.Inbound(6, 0x81)] : [Q30With(1, 3, 1, 7)];
 
-        var result = await noise.SetModeAsync(NoiseMode.Transparency);
+        var result = await Drive(noise.SetModeAsync(NoiseMode.Transparency), opened.Time, TimeSpan.FromSeconds(10));
 
         Assert.Equal(CommandResult.Confirmed, result);
-        Assert.Equal(expected, opened.Channel.Written[^1]);
+        Assert.Equal([expected, RequestStateFrame], opened.Channel.Written.TakeLast(2));
         Assert.Equal(NoiseMode.Transparency, noise.Current.Mode);
         Assert.Equal(CapabilityAccess.ReadWrite, noise.Access);
     }
 
     [Fact]
-    public async Task Writes_SetModeFromTheUpstreamExampleState_MatchesTheUpstreamFrame()
+    public async Task Writes_FromTheUpstreamExampleState_MatchTheUpstreamFrame()
     {
         var opened = await OpenQ30Async(true);
-        var noise = opened.Features.OfType<INoiseControlFeature>().Single();
+        opened.Channel.Emit(SoundcoreVectors.Hex(SoundcoreVectors.SoundModesNoiseCancelling), SoundcoreVectors.Inbound(6, 1, 0, 0, 1, 0));
         var upstream = SoundcoreVectors.Hex("08ee000000 0681 0e00 02000100 8e");
-        opened.Channel.Respond = f => f.SequenceEqual(upstream) ? [SoundcoreVectors.Inbound(6, 0x81)] : [];
+        opened.Channel.Respond = f => f.SequenceEqual(upstream) ? [SoundcoreVectors.Inbound(6, 0x81)] : [Q30With(2, 0, 1, 0)];
 
-        // Off (ambient 2) with the example's sub-bytes [0, 1, 0].
-        var result = await noise.SetModeAsync(NoiseMode.Off);
+        var result = await Drive(opened.Features.OfType<INoiseControlFeature>().Single().SetModeAsync(NoiseMode.Off), opened.Time, TimeSpan.FromSeconds(10));
 
         Assert.True(result.Succeeded);
-        Assert.Equal(upstream, opened.Channel.Written[^1]);
+        Assert.Contains(opened.Channel.Written, f => f.SequenceEqual(upstream));
     }
 
     [Fact]
-    public async Task Writes_SetModeTimesOutWithoutAnAck()
+    public async Task Writes_AModeTheDeviceDoesNotTakeOn_IsNotShownAsIfItDid()
+    {
+        var opened = await OpenQ30Async(true);
+        var noise = opened.Features.OfType<INoiseControlFeature>().Single();
+        opened.Channel.Respond = f => f.SequenceEqual(RequestStateFrame) ? [SoundcoreVectors.Hex(SoundcoreVectors.Q30Example)] : [SoundcoreVectors.Inbound(6, 0x81)];
+
+        var result = await Drive(noise.SetModeAsync(NoiseMode.Transparency), opened.Time, TimeSpan.FromSeconds(20));
+
+        Assert.Equal(CommandResult.Rejected("The earbuds didn't take the change. Noise control is off."), result);
+        Assert.Equal(NoiseMode.Off, noise.Current.Mode);
+    }
+
+    [Fact]
+    public async Task Writes_ASilentDevice_TimesOut_AndKeepsTheMode()
     {
         var opened = await OpenQ30Async(true);
         var noise = opened.Features.OfType<INoiseControlFeature>().Single();
 
-        var result = await Drive(noise.SetModeAsync(NoiseMode.Transparency), opened.Time, TimeSpan.FromSeconds(3));
+        var result = await Drive(noise.SetModeAsync(NoiseMode.Transparency), opened.Time, TimeSpan.FromSeconds(30));
 
         Assert.Equal(CommandStatus.TimedOut, result.Status);
         Assert.Equal(NoiseMode.Off, noise.Current.Mode);
@@ -735,7 +755,7 @@ public sealed class SoundcoreTests
         var opened = await OpenQ30Async(true);
         opened.Channel.WriteFails = new IOException("gone");
 
-        var result = await opened.Features.OfType<INoiseControlFeature>().Single().SetModeAsync(NoiseMode.NoiseCancelling);
+        var result = await Drive(opened.Features.OfType<INoiseControlFeature>().Single().SetModeAsync(NoiseMode.NoiseCancelling), opened.Time, TimeSpan.FromSeconds(10));
 
         Assert.Equal(CommandStatus.Failed, result.Status);
     }

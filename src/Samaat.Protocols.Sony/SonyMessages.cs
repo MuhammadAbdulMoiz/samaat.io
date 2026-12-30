@@ -68,6 +68,16 @@ internal sealed record SonyBatteryReport(byte Type, int Level, ChargingState Cha
 /// </summary>
 internal sealed record SonyNoiseReport(NoiseMode Mode, byte Voice, byte AmbientLevel)
 {
+    /// <summary>v1: how the headset counts noise cancelling and ambient sound; the command repeats both.</summary>
+    public byte CancellingType { get; init; }
+
+    public byte AmbientType { get; init; }
+
+    /// <summary>v2: the message type the headset answered in.</summary>
+    public byte TypeV2 { get; init; }
+
+    public static SonyNoiseReport? TryParse(byte[] payload, bool v2) => v2 ? TryParseV2(payload) : TryParse(payload);
+
     public static SonyNoiseReport? TryParseV2(byte[] payload)
     {
         // Byte 2 is 01 in every real state report; a model that doesn't use this type answers with zeros.
@@ -76,29 +86,33 @@ internal sealed record SonyNoiseReport(NoiseMode Mode, byte Voice, byte AmbientL
             return null;
         }
 
-        return (on, ambient) switch
+        NoiseMode? mode = (on, ambient) switch
         {
-            (0, _) => new(NoiseMode.Off, 0, 0),
-            (1, 0) => new(NoiseMode.NoiseCancelling, 0, 0),
-            (1, 1) => new(NoiseMode.Transparency, 0, 0),
+            (0, _) => NoiseMode.Off,
+            (1, 0) => NoiseMode.NoiseCancelling,
+            (1, 1) => NoiseMode.Transparency,
             _ => null,
         };
+
+        // Only type 17 is known to keep the voice and level bytes here; it is also the only one that is written to.
+        var known = payload[1] == SonyNoiseCommand.TypeV2;
+        return mode is { } m ? new(m, known ? payload[5] : (byte)0, known ? payload[6] : (byte)0) { TypeV2 = payload[1] } : null;
     }
 
     public static SonyNoiseReport? TryParse(byte[] payload)
     {
-        if (payload is not [SonyCommands.NoiseReply or SonyCommands.NoisePush, 0x02, var on, var wind, var sub, _, var voice, var level])
+        if (payload is not [SonyCommands.NoiseReply or SonyCommands.NoisePush, 0x02, var on, var type, var sub, var ambientType, var voice, var level])
         {
             return null;
         }
 
-        NoiseMode? mode = (on, wind, sub) switch
+        NoiseMode? mode = (on, type, sub) switch
         {
             (0, _, _) => NoiseMode.Off,
             (1, 0, 0) or (1, 2, 0) => NoiseMode.Transparency,
             (1, 0, 1) or (1, 2, 1) or (1, 2, 2) => NoiseMode.NoiseCancelling,
             _ => null,
         };
-        return mode is { } m ? new(m, voice, level) : null;
+        return mode is { } m ? new(m, voice, level) { CancellingType = type, AmbientType = ambientType } : null;
     }
 }

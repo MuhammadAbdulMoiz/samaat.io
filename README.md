@@ -122,7 +122,7 @@ The phone app lives in its own repo, **[samaat-mobile](https://github.com/Muhamm
 |---|---|---|---|
 | **Audionic ParadoX-E** | Jieli RCSP over BLE | Battery per bud, noise control, EQ presets | [2026-11-03](docs/hardware-tests/2026-11-03-audionic-paradox-e.md) |
 | **realme Buds T200 Lite** | Google Fast Pair message stream | Battery per bud (case when it reports one), firmware version | [2026-11-03](docs/hardware-tests/2026-11-03-realme-buds-t200-lite.md) |
-| **Bose QC Headphones** | Bose BMAP over RFCOMM | Battery and current noise mode (read only) | [2026-11-05](docs/hardware-tests/2026-11-05-bose-qc-headphones.md) |
+| **Bose QC Headphones** | Bose BMAP over RFCOMM | Battery and noise mode (Quiet, Aware); switching isn't tried on a real one yet | [2026-11-05](docs/hardware-tests/2026-11-05-bose-qc-headphones.md) |
 | **CMF Buds** | Nothing's RFCOMM protocol | Battery per bud and case, noise control, EQ presets | [2026-11-06](docs/hardware-tests/2026-11-06-cmf-buds.md) |
 | **Zero Lifestyle Quantum Zbuds** | Windows only (no vendor protocol found) | Overall battery, connect, share audio | [2026-11-02](docs/hardware-tests/2026-11-02-quantum.md) |
 | **Microsoft Modern Wireless Headset** | Windows only | Overall battery, connect, share audio | – |
@@ -131,14 +131,15 @@ The phone app lives in its own repo, **[samaat-mobile](https://github.com/Muhamm
 | **Any earbuds with an Airoha control service** | Airoha RACE | Battery | – |
 | **Anything else paired** | Windows | Overall battery, connect, share audio | – |
 
-**226 more models, not yet tried by us.** Samaat reads their battery, and on most the current noise mode, the way other open source projects do. Those projects or their users ran nearly all of them on real earbuds. They are read only for now ([sources, and what each one shows](docs/decisions/2026-12-30-more-earbuds.md)).
+**243 more models, not yet tried by us.** Samaat reads their battery, and on most it shows and changes the noise mode, the way other open source projects do. Those projects or their users ran nearly all of them on real earbuds ([what each one shows](docs/decisions/2026-12-30-more-earbuds.md), [which ones can be switched](docs/decisions/2026-12-30-noise-switching.md)). Under the control it says so when nobody has tried a model with Samaat.
 
 <details>
-<summary>See all 226 by brand</summary>
+<summary>See all 243 by brand</summary>
 
 | Brand | Models | |
 |---|---|---|
 | **1MORE** | 2 | SonoFlow, SonoFlow S |
+| **Baseus** | 4 | Bass BC1, Bass BP1 Pro ANC, Bass BP1 Ultra, Bowie MC1 |
 | **boAt** | 1 | Nirvana Lucid |
 | **Bose** | 12 | Noise Cancelling Headphones 700, QuietComfort 35, QuietComfort 35 II, QuietComfort 45, QuietComfort Earbuds, QuietComfort Earbuds II, QuietComfort Headphones (2nd Gen), QuietComfort Ultra Earbuds (2nd Gen), QuietComfort Ultra Headphones, QuietComfort Ultra Headphones (2nd Gen), Sport Earbuds, Ultra Open Earbuds |
 | **Cambridge Audio** | 1 | Melomania A100 |
@@ -147,12 +148,13 @@ The phone app lives in its own repo, **[samaat-mobile](https://github.com/Muhamm
 | **EDIFIER** | 1 | X5 Pro |
 | **HONOR** | 6 | Earbuds 2, Earbuds 2 Lite, Earbuds 2 SE, Earbuds 3 Pro, Earbuds S2, Earbuds X10 Pro |
 | **HUAWEI** | 15 | FreeBuds 3, FreeBuds 4i, FreeBuds 5i, FreeBuds 6i, FreeBuds 7, FreeBuds 7i, FreeBuds Pro 4, FreeBuds Pro 5, FreeBuds SE, FreeBuds SE 2, FreeBuds SE 4 ANC, FreeClip, FreeClip 2, FreeLace Pro, FreeLace Pro 2 |
-| **JBL** | 2 | Live Buds 3, Wave Beam 2 |
+| **JBL** | 7 | Live Buds 3, Tune 230NC TWS, Tune 780NC, Tune Beam 2, Tune Buds, Wave Beam 2, Wave Buds 2 |
 | **MOONDROP** | 4 | EDGE, PILL, Pudding, Space Travel 2 |
 | **Nothing** | 18 | CMF Buds 2, CMF Buds 2 Plus, CMF Buds 2a, CMF Buds Neo, CMF Buds Pro, CMF Buds Pro 2, CMF Headphone Pro, CMF Neckband Pro, Ear, Ear (1), Ear (2), Ear (3), Ear (3a), Ear (a), Ear (open), Ear (stick), Headphone (1), Headphone (a) |
 | **OnePlus** | 18 | Buds 3, Buds 4, Buds Ace, Buds Clip, Buds Pro 2, Buds Pro 2R, Buds Pro 3, Buds Pro 4, Buds Z2, Bullets Wireless Z3, BulletsWireless Z2 ANC, Nord Buds 2, Nord Buds 2r, Nord Buds 3, Nord Buds 3 Pro, Nord Buds 3r, Nord Buds 4, Nord Buds 4 Pro |
 | **OPPO** | 13 | Enco Air2 Pro, Enco Air3 Pro, Enco Air3i, Enco Air5, Enco Air5 Pro, Enco Buds, Enco Buds2, Enco Buds2 Pro, Enco Buds3 Pro, Enco Free2, Enco Free3, Enco X, Enco X4 |
 | **oraimo** | 1 | FreePods 4 |
+| **QCY** | 8 | AilyBuds Pro, H3 Pro, MeloBuds N30, MeloBuds N65, MeloBuds N70, MeloBuds Pro, T13 ANC 2, T18 |
 | **realme** | 25 | Buds Air 3, Buds Air 3 Neo, Buds Air 3S, Buds Air 5, Buds Air 5 Pro, Buds Air Pro, Buds Air6, Buds Air6 Pro, Buds Air7, Buds Air7 Pro, Buds Air8, Buds Air8 Pro, Buds Clip, Buds Q2s, Buds T01, Buds T100, Buds T110, Buds T200, Buds T200x, Buds T300, Buds T310, Buds T500, Buds T500 Pro, Buds Wireless 3, Buds Wireless 5 ANC |
 | **Samsung** | 13 | Galaxy Buds, Galaxy Buds Core, Galaxy Buds FE, Galaxy Buds Live, Galaxy Buds Pro, Galaxy Buds+, Galaxy Buds2, Galaxy Buds2 Pro, Galaxy Buds3, Galaxy Buds3 FE, Galaxy Buds3 Pro, Galaxy Buds4, Galaxy Buds4 Pro |
 | **Sennheiser** | 8 | ACCENTUM, ACCENTUM Plus, ACCENTUM True Wireless, HDB 630, MOMENTUM 4, MOMENTUM 5, MOMENTUM True Wireless 3, MOMENTUM True Wireless 4 |

@@ -33,7 +33,7 @@ Samaat's column is what the code and the hardware notes support today ([README](
 | Android | ✅ ([samaat-mobile](https://github.com/MuhammadAbdulMoiz/samaat-mobile)) | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ |
 | Linux / macOS | Simulated devices only | ❌ | Linux | Linux | ❌ | Both | Linux |
 | Battery per bud and case | ✅ (Jieli, Fast Pair; Windows overall battery for anything else) | ✅ | ✅ *(press coverage)* | ✅ | – | ✅ ("detailed battery statistics") | – |
-| Noise control | ✅ Jieli; Bose read only | ✅ | ✅ *(press coverage)* | ✅ | – | ✅ *(unverified)* | ✅ *(unverified)* |
+| Noise control | ✅ 147 models *(145 not tried on real ones yet)* | ✅ | ✅ *(press coverage)* | ✅ | – | ✅ *(unverified)* | ✅ *(unverified)* |
 | EQ | ✅ Jieli presets | ✅ | – | ✅ | – | ✅ *(unverified)* | ✅ *(unverified)* |
 | **Move earbuds between phone and PC** | ✅ from either side, with rollback | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Share audio to several outputs** | ✅ with per-output delay | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
@@ -53,7 +53,7 @@ The ❌ cells in the handoff and audio-sharing rows mean the README describes no
 - **The honest capability model:** every control a model lacks is shown greyed out with the reason, and a model is "verified" only with hardware evidence (CONTRIBUTING checklist). PairFree's README admits "most models have not been tried on real earbuds yet"; Samaat keeps that state visible instead of hiding it.
 - **Any headset works a little:** battery, connect and sharing through Windows, before any vendor protocol exists.
 
-**The gap: brands.** Samaat speaks three vendor protocols (Jieli RCSP, Google Fast Pair, Bose BMAP read-only) with five models on record. PairFree lists 12 brands, QuickBuds 140 models, Gadgetbridge many more. Brand coverage is the gap to close, and porting GPL/MIT/Apache protocol code is how.
+**The gap: evidence.** Samaat has 250 models from 28 brands on record since 2026-12-30, but only a handful were tried on real earbuds with it. Reports from owners are the gap to close now.
 
 ## Porting order
 

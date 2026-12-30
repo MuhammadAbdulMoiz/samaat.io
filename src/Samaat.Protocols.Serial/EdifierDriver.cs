@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ported from https://github.com/maniacx/BudsLink @ 663e7d1428be3d7daaa96fd602c6c38a269cc2eb, src/lib/devices/edifierBuds/edifierBudsSocket.js and edifierBudsConfig.js, Copyright (c) maniacx and contributors, GPL-3.0.
 // Changes: rewritten in C#; reading only (battery and the current noise mode), and only the protocol variant the X5 Pro speaks.
+// The command that changes the mode is left out: upstream took it from Edifier's app and names nobody who tried it.
 
 using Samaat.Core.Battery;
 using Samaat.Core.Drivers;

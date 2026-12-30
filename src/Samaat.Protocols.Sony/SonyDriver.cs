@@ -4,14 +4,16 @@
 using Samaat.Core.Devices;
 using Samaat.Core.Diagnostics;
 using Samaat.Core.Drivers;
+using Samaat.Core.NoiseControl;
 using Samaat.Transport;
 
 namespace Samaat.Protocols.Sony;
 
 /// <summary>
 /// Sony headphones and earbuds over RFCOMM (protocols v1 and v2): battery, and the current noise mode where the model
-/// has one. The headset's own init reply says which protocol it speaks. On v2 everything is read-only. On v1, with <c>allowWrites</c> false (the default) only init, queries and ACKs are ever written, and noise is
-/// read-only; with it true the noise setter sends SonyHeadphonesClient's set command.
+/// has one. The headset's own init reply says which protocol it speaks. With <c>allowWrites</c> false (the default) only
+/// init, queries and ACKs are ever written; with it true the noise mode can be changed too, on the models it is known to
+/// work on.
 /// </summary>
 public sealed class SonyDriver(bool allowWrites = false, TimeSpan? commandTimeout = null) : IEarbudDriver
 {
@@ -47,7 +49,7 @@ public sealed class SonyDriver(bool allowWrites = false, TimeSpan? commandTimeou
                 return [];
             }
 
-            session = new SonySession(channel, allowWrites, context.Time, commandTimeout ?? TimeSpan.FromSeconds(2));
+            session = new SonySession(channel, allowWrites && model.Switches, context.Time, commandTimeout ?? TimeSpan.FromSeconds(2));
             session.Attach();
             var features = await QueryFeaturesAsync(session, model, cancellationToken);
             if (features.Count == 0)
@@ -112,7 +114,7 @@ public sealed class SonyDriver(bool allowWrites = false, TimeSpan? commandTimeou
         if (model.Noise
             && await AskAsync(session, SonyCommands.NoiseQuery, p => p is [SonyCommands.NoiseReply, ..] ? SonyNoiseReport.TryParse(p) : null, session.CommandTimeout, cancellationToken) is { } noise)
         {
-            features.Add(new SonyNoiseControlFeature(session, noise));
+            features.Add(new SonyNoiseControlFeature(session, noise, ct => ReadNoiseAsync(session, SonyCommands.NoiseQuery, ct)));
         }
 
         return features;
@@ -164,13 +166,16 @@ public sealed class SonyDriver(bool allowWrites = false, TimeSpan? commandTimeou
             var reply = await AskAsync(session, [0x66, type], p => p is [SonyCommands.NoiseReply, var t, ..] && t == type ? p : null, session.CommandTimeout, cancellationToken);
             if (reply is not null && SonyNoiseReport.TryParseV2(reply) is { } noise)
             {
-                features.Add(new SonyNoiseControlFeature(session, noise));
+                features.Add(new SonyNoiseControlFeature(session, noise, ct => ReadNoiseAsync(session, [0x66, type], ct)));
                 break;
             }
         }
 
         return features;
     }
+
+    private static async Task<NoiseMode?> ReadNoiseAsync(SonySession session, byte[] query, CancellationToken cancellationToken) =>
+        (await AskAsync(session, query, p => p is [SonyCommands.NoiseReply, ..] ? SonyNoiseReport.TryParse(p, session.IsV2) : null, session.CommandTimeout, cancellationToken))?.Mode;
 
     private static byte[]? InitReplyOf(byte[] payload) => payload is [SonyCommands.InitReply, ..] ? payload : null;
 

@@ -11,7 +11,7 @@ namespace Samaat.Protocols.Nothing;
 
 /// <summary>
 /// What differs between Nothing/CMF models: the noise modes and the EQ presets, as the buds number them, which command
-/// reads the preset, and whether it has one battery. Only a <see cref="Verified"/> model, one checked on hardware, takes writes.
+/// reads the preset, and whether it has one battery. Only a <see cref="Verified"/> model, one checked on hardware, takes another EQ preset.
 /// </summary>
 internal sealed record NothingModel(string Name, IReadOnlyList<NoiseMode> NoiseModes, IReadOnlyList<EqPreset> Presets, ushort EqRead, bool Single = false, bool Verified = false)
 {

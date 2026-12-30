@@ -14,6 +14,9 @@ namespace Samaat.Protocols.Nothing;
 /// </summary>
 public sealed class NothingNoiseControlFeature : INoiseControlFeature, IAsyncDisposable
 {
+    // The verified CMF Buds answer with the new mode at once; the others get a little longer to say it.
+    private static readonly TimeSpan[] Waits = [TimeSpan.Zero, TimeSpan.FromMilliseconds(200), TimeSpan.FromMilliseconds(500)];
+
     private readonly NothingSession _session;
     private readonly bool _ownsSession;
     private readonly NothingModel _model;
@@ -88,16 +91,42 @@ public sealed class NothingNoiseControlFeature : INoiseControlFeature, IAsyncDis
         }
 
         // The ack means the buds took it; read back what they are actually doing.
-        var reread = await _session.RequestAsync(NothingCommands.AncRead, [], cancellationToken);
-        var actual = reread is { } message ? NothingAnc.RawOf(message) : null;
-        if (actual is null)
+        var told = false;
+        foreach (var wait in Waits)
         {
-            Apply(raw);
-            return CommandResult.Confirmed;
+            if (wait > TimeSpan.Zero)
+            {
+                await Task.Delay(wait, _session.Time, cancellationToken);
+            }
+
+            if (await _session.RequestAsync(NothingCommands.AncRead, [], cancellationToken) is { } message && NothingAnc.RawOf(message) is { } actual)
+            {
+                told = true;
+                Apply(actual);
+                if (Current.Mode == mode)
+                {
+                    return CommandResult.Confirmed;
+                }
+            }
+
+            if (_model.Verified)
+            {
+                break;
+            }
         }
 
-        Apply(actual.Value);
-        return Current.Mode == mode ? CommandResult.Confirmed : CommandResult.Rejected("The earbuds didn't switch to that mode.");
+        if (told)
+        {
+            return CommandResult.Rejected("The earbuds didn't switch to that mode.");
+        }
+
+        if (!_model.Verified)
+        {
+            return new CommandResult(CommandStatus.TimedOut);
+        }
+
+        Apply(raw);
+        return CommandResult.Confirmed;
     }
 
     public Task<CommandResult> SetAncLevelAsync(int level, CancellationToken cancellationToken = default) =>

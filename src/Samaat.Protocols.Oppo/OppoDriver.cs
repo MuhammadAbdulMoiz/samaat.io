@@ -1,18 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ported from https://github.com/spizganed/QuickBuds @ 4c593a31a89005b0e9c334776f374cc2390a06bc, core/src/oppo/driver.rs, core/src/driver.rs and docs/OPPO-PROTOCOL.md sections 1, 6 and 11, Copyright (C) 2026 spizganed, GPL-3.0-or-later.
-// Changes: rewritten in C# onto Samaat.Transport (IRfcommChannel) and Samaat.Core features; reading only.
+// Changes: rewritten in C# onto Samaat.Transport (IRfcommChannel) and Samaat.Core features; only the battery and the noise mode.
 
 using Samaat.Core.Battery;
 using Samaat.Core.Devices;
 using Samaat.Core.Diagnostics;
 using Samaat.Core.Drivers;
+using Samaat.Core.NoiseControl;
 using Samaat.Transport;
 
 namespace Samaat.Protocols.Oppo;
 
 /// <summary>
-/// OnePlus, OPPO and realme earbuds and neckbands, which share one RFCOMM protocol: battery, and the current noise mode
-/// on models where its bits are known. It only asks and listens; it never sends a command that changes a setting.
+/// OnePlus, OPPO and realme earbuds and neckbands, which share one RFCOMM protocol: battery, and the noise mode on
+/// models where its bits are known. The noise mode is the only setting it ever changes.
 /// </summary>
 public sealed class OppoDriver : IEarbudDriver
 {
@@ -99,8 +100,8 @@ public sealed class OppoDriver : IEarbudDriver
     private static async Task<IReadOnlyList<IFeature>> ReadAsync(FrameLink<OppoMessage> link, OppoModel model, CancellationToken cancellationToken)
     {
         byte sequence = 0;
-        Task<OppoMessage?> AskAsync(ushort command, byte[] payload) =>
-            link.AskAsync(OppoFrame.Encode(command, ++sequence, payload), m => m.Answers(command), ReplyTimeout, cancellationToken);
+        Task<OppoMessage?> AskAsync(ushort command, byte[] payload, CancellationToken? ct = null) =>
+            link.AskAsync(OppoFrame.Encode(command, ++sequence, payload), m => m.Answers(command), ReplyTimeout, ct ?? cancellationToken);
 
         await AskAsync(OppoCommands.Handshake, []);
 
@@ -121,7 +122,13 @@ public sealed class OppoDriver : IEarbudDriver
             && OppoMessages.NoiseBits(noiseReply) is { } bits
             && OppoNoiseModes.ModeOf(model.Noise, bits) is { } mode)
         {
-            noise = new ReportedNoiseMode(OppoNoiseModes.Offered(model.Noise), mode, ReadOnlyMessage);
+            noise = new ReportedNoiseMode(OppoNoiseModes.Offered(model.Noise), mode, ReadOnlyMessage)
+            {
+                Switch = new NoiseSwitch(
+                    async (wanted, ct) => await AskAsync(OppoCommands.SetNoiseMode, OppoNoiseModes.Set(model.Noise, wanted), ct) is { } answer ? OppoMessages.Refusal(answer) : null,
+                    async ct => await AskAsync(OppoCommands.NoiseMode, OppoMessages.ReadNoiseMode, ct) is { } now && OppoMessages.NoiseBits(now) is { } raw ? OppoNoiseModes.ModeOf(model.Noise, raw) : null,
+                    link.Time),
+            };
         }
 
         // The device sends changes only for the events it was asked to, and must first be asked which it has.

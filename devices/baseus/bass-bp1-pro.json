@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware by Samaat: from recordings in baseus-desktop (https://github.com/elaxptr/baseus-desktop @ afa90bd436273d9e75af175b10a7871f35b1fb62). A lead, not evidence.
+  "id": "baseus.bass-bp1-pro",
+  "displayName": "Baseus Bass BP1 Pro ANC",
+  "manufacturer": "Baseus",
+  "driver": "baseus",
+  "match": {
+    // Matched against the Bluetooth name.
+    "namePattern": "^(Baseus )?Bass BP1 Pro( ANC)?$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right"],
+  "verifiedFirmware": [],
+  "notes": "Works with Baseus Bass BP1 Pro ANC over the Bluetooth serial link. Battery is read-only for now. Its noise mode isn't shown, and the case's level neither. Not yet verified on hardware; see docs/decisions/2026-12-30-noise-switching.md."
+}

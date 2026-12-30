@@ -69,7 +69,10 @@ public sealed class ReportedBattery : IBatteryFeature, IAsyncDisposable
     public ValueTask DisposeAsync() => Interlocked.Exchange(ref _disposed, 1) == 0 ? _close() : ValueTask.CompletedTask;
 }
 
-/// <summary>The current noise mode of a device whose mode Samaat reads but doesn't change: every setter answers with the reason and sends nothing.</summary>
+/// <summary>
+/// The current noise mode of a device that answers when asked. With a <see cref="Switch"/> the mode can be changed, and
+/// what is shown stays what the device reports; without one every setter answers with the reason and sends nothing.
+/// </summary>
 public sealed class ReportedNoiseMode(IReadOnlyList<NoiseMode> modes, NoiseMode first, string readOnlyMessage) : INoiseControlFeature
 {
     private readonly Lock _gate = new();
@@ -80,11 +83,16 @@ public sealed class ReportedNoiseMode(IReadOnlyList<NoiseMode> modes, NoiseMode 
     /// <summary>False when the device has more modes than Samaat can name.</summary>
     public bool OptionsAreExhaustive { get; init; } = true;
 
+    /// <summary>Null when Samaat can't change this device's mode.</summary>
+    public NoiseSwitch? Switch { get; init; }
+
+    public TimeSpan CommandTimeout => Switch?.Timeout ?? CommandRunner.DefaultTimeout;
+
     public CapabilitySource Source => CapabilitySource.RuntimeQuery;
 
     public Verification Verification => Verification.Unverified;
 
-    public CapabilityAccess Access => CapabilityAccess.ReadOnly;
+    public CapabilityAccess Access => Switch is null ? CapabilityAccess.ReadOnly : CapabilityAccess.ReadWrite;
 
     public NoiseControlState Current
     {
@@ -116,7 +124,7 @@ public sealed class ReportedNoiseMode(IReadOnlyList<NoiseMode> modes, NoiseMode 
     }
 
     public Task<CommandResult> SetModeAsync(NoiseMode mode, CancellationToken cancellationToken = default) =>
-        Task.FromResult(Options.ValidateMode(mode) ?? CommandResult.Unsupported(readOnlyMessage));
+        Options.ValidateMode(mode) is { } invalid ? Task.FromResult(invalid) : Switch?.ToAsync(mode, cancellationToken) ?? ReadOnly();
 
     public Task<CommandResult> SetAncLevelAsync(int level, CancellationToken cancellationToken = default) => ReadOnly();
 

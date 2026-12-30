@@ -184,13 +184,16 @@ public sealed class SamsungTests
 
     private sealed record Opened(IReadOnlyList<IFeature> Features, FakeRfcommChannel Channel, FakeRfcommTransports Transports, FakeTimeProvider Time);
 
-    private static async Task<Opened> OpenAsync(string vector, bool allowWrites = false, params byte[][] morePushes)
+    private static async Task<Opened> OpenAsync(string vector, bool allowWrites = false, params byte[][] morePushes) =>
+        await OpenAsync(vector, allowWrites, false, morePushes);
+
+    private static async Task<Opened> OpenAsync(string vector, bool allowWrites, bool allowEqualizer, params byte[][] morePushes)
     {
         var channel = new FakeRfcommChannel();
         channel.Emit([SamsungVectors.Frame(vector), .. morePushes]);
         var transports = new FakeRfcommTransports((_, _) => Task.FromResult<IRfcommChannel?>(channel));
         var time = new FakeTimeProvider();
-        var features = await new SamsungDriver(allowWrites).OpenAsync(Context(SamsungVectors.All[vector].Entry, transports, time));
+        var features = await new SamsungDriver(allowWrites, allowEqualizer: allowEqualizer).OpenAsync(Context(SamsungVectors.All[vector].Entry, transports, time));
         return new Opened(features, channel, transports, time);
     }
 
@@ -445,6 +448,28 @@ public sealed class SamsungTests
     }
 
     [Fact]
+    public async Task Writes_AnAckWithAnotherValue_MeansTheModeWasNotTaken()
+    {
+        // SYNTHETIC: the acknowledgement repeats the value the buds now have; here it is still 1, noise cancelling.
+        var opened = await OpenAsync("Buds2_rev10", true);
+        var noise = opened.Features.OfType<INoiseControlFeature>().Single();
+        opened.Channel.Respond = _ => [Frame(SamsungIds.Ack, [SamsungIds.NoiseControlsSet, 1])];
+
+        Assert.Equal(CommandResult.Rejected("The earbuds didn't take the change."), await noise.SetModeAsync(NoiseMode.Transparency));
+        Assert.Equal(NoiseMode.NoiseCancelling, noise.Current.Mode);
+    }
+
+    [Fact]
+    public async Task Writes_TheEqualizerNeedsItsOwnYes()
+    {
+        var opened = await OpenAsync("Buds2_rev10", true);
+        var writes = opened.Channel.Written.Count;
+
+        Assert.Equal(CommandStatus.Unsupported, (await opened.Features.OfType<IEqualizerFeature>().Single().SetPresetAsync(2)).Status);
+        Assert.Equal(writes, opened.Channel.Written.Count);
+    }
+
+    [Fact]
     public async Task Writes_SetModeTimesOutWithoutAnAck()
     {
         var opened = await OpenAsync("Buds2_rev10", true);
@@ -460,7 +485,7 @@ public sealed class SamsungTests
     [Fact]
     public async Task Writes_SetPresetConfirmsOnAck()
     {
-        var opened = await OpenAsync("Buds2_rev10", true);
+        var opened = await OpenAsync("Buds2_rev10", true, true);
         var eq = opened.Features.OfType<IEqualizerFeature>().Single();
         var expected = Frame(SamsungIds.Equalizer, [4]);
         opened.Channel.Respond = f => f.SequenceEqual(expected) ? [Frame(SamsungIds.Ack, [SamsungIds.Equalizer, 4])] : [];
@@ -489,7 +514,7 @@ public sealed class SamsungTests
     [Fact]
     public async Task Writes_AFailedWriteReportsFailed()
     {
-        var opened = await OpenAsync("Buds2_rev10", true);
+        var opened = await OpenAsync("Buds2_rev10", true, true);
         opened.Channel.WriteFails = new IOException("gone");
 
         var result = await opened.Features.OfType<IEqualizerFeature>().Single().SetPresetAsync(1);

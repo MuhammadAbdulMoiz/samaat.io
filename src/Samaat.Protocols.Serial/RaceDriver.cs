@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ported from https://github.com/vaaibhavsharma/BoatBar @ fb2816b6015b45ee3a6a0c2d845ee353af3f64e9, Sources/Race.swift and Sources/Earbuds.swift, Copyright (c) 2026 Vaibhav Sharma, MIT.
 // Ported from https://github.com/benk7557/technics-az100-windows-app @ fe4ce85ccee60565e6f37767e865b856afa7a7c2, tool/technics.py, Copyright (c) 2026 technics-az100 contributors, MIT.
-// Changes: rewritten in C#; reading only (battery and the current noise mode).
+// Changes: rewritten in C#; only the battery and the noise mode.
 
 using Samaat.Core.Battery;
 using Samaat.Core.Drivers;
@@ -101,28 +101,16 @@ public sealed class RaceDriver : SerialDriver<RaceMessage>
     private const ushort BatteryLevel = 0x0CD6;
     private const ushort Partners = 0x0D00;
     private const ushort Relay = 0x0D01;
+    private const ushort SetFilter = 0x0E06;
     private const byte OtherEarbud = 0x05;
 
     private static readonly Dictionary<string, Func<SerialPlan<RaceMessage>>> Table = new(StringComparer.OrdinalIgnoreCase)
     {
         [GenericEntry] = () => Plan(),
-        ["boat.nirvana-lucid"] = () => Plan() with
-        {
-            // Module 5 of the status question: 0 off, 1 to 4 noise cancelling, 0A ambient.
-            NoiseQuestions = [Ask(0x0901, m => m.Payload is [0x05, 0x00, ..], 0x05, 0x00)],
-            Noise = m => m is { Type: RaceFrame.Answer, Command: 0x0901, Payload: [0x05, 0x00, 0x00, var filter, ..] }
-                ? filter switch { 0 => NoiseMode.Off, <= 4 => NoiseMode.NoiseCancelling, 0x0A => NoiseMode.Transparency, _ => null }
-                : null,
-        },
+        ["boat.nirvana-lucid"] = Lucid,
         ["jbl.live-buds-3"] = () => Plan(caseCommand: 0x000B),
         ["jbl.wave-beam-2"] = () => Plan(caseCommand: 0x000B),
-        ["technics.eah-az100"] = () => Plan(caseCommand: 0x0040) with
-        {
-            NoiseQuestions = [Ask(0x000A, _ => true)],
-            Noise = m => m is { Type: RaceFrame.Answer, Command: 0x000A, Payload: [0x00, var mode, _, _, ..] }
-                ? mode switch { 0 => NoiseMode.Off, 1 => NoiseMode.NoiseCancelling, 2 => NoiseMode.Transparency, _ => null }
-                : null,
-        },
+        ["technics.eah-az100"] = Az100,
     };
 
     public static IReadOnlyCollection<string> EntryIds => Table.Keys;
@@ -134,11 +122,87 @@ public sealed class RaceDriver : SerialDriver<RaceMessage>
     private protected override SerialPlan<RaceMessage>? PlanFor(string entryId) => Table.TryGetValue(entryId, out var plan) ? plan() : null;
 
     /// <summary>
+    /// boAt Nirvana Lucid: module 5 of the status question says 0 off, 1 to 4 noise cancelling, 0A ambient. The
+    /// command changes only the earbud that gets it, so it goes to the leader and, through it, to the other one.
+    /// </summary>
+    private static SerialPlan<RaceMessage> Lucid()
+    {
+        var plan = Plan(null, out var partner);
+
+        // Never anything from 5 to 7: those make the Lucid restart. 3 is what boAt's own app calls ANC.
+        byte cancelling = 3;
+        NoiseMode? Noise(RaceMessage m)
+        {
+            if (m is not { Type: RaceFrame.Answer, Command: 0x0901, Payload: [0x05, 0x00, 0x00, var filter, ..] })
+            {
+                return null;
+            }
+
+            cancelling = filter is >= 1 and <= 4 ? filter : cancelling;
+            return filter switch { 0 => NoiseMode.Off, <= 4 => NoiseMode.NoiseCancelling, 0x0A => NoiseMode.Transparency, _ => null };
+        }
+
+        IReadOnlyList<SerialCommand<RaceMessage>> SetNoise(NoiseMode mode)
+        {
+            byte[] payload = mode switch
+            {
+                NoiseMode.NoiseCancelling => [0x00, 0x0A, cancelling, 0x01],
+                NoiseMode.Transparency => [0x00, 0x0A, 0x0A, 0x04],
+                _ => [0x00, 0x0B],
+            };
+            var frame = RaceFrame.Ask(SetFilter, payload);
+            return partner() is { } number
+                ? [new(frame), new(RaceFrame.Ask(Relay, [OtherEarbud, number, .. frame]))]
+                : [new(frame)];
+        }
+
+        return plan with
+        {
+            NoiseQuestions = [Ask(0x0901, m => m.Payload is [0x05, 0x00, ..], 0x05, 0x00)],
+            Noise = Noise,
+            SetNoise = SetNoise,
+        };
+    }
+
+    /// <summary>Technics EAH-AZ100: the mode comes with a strength for each side of it, which a change sends back as they were.</summary>
+    private static SerialPlan<RaceMessage> Az100()
+    {
+        const byte strongest = 100;
+        byte cancelling = strongest, ambient = strongest;
+        NoiseMode? Noise(RaceMessage m)
+        {
+            if (m is not { Type: RaceFrame.Answer, Command: 0x000A, Payload: [0x00, var mode, var cancelLevel, var ambientLevel, ..] })
+            {
+                return null;
+            }
+
+            cancelling = cancelLevel is >= 1 and <= strongest ? cancelLevel : cancelling;
+            ambient = ambientLevel is >= 1 and <= strongest ? ambientLevel : ambient;
+            return mode switch { 0 => NoiseMode.Off, 1 => NoiseMode.NoiseCancelling, 2 => NoiseMode.Transparency, _ => null };
+        }
+
+        return Plan(caseCommand: 0x0040) with
+        {
+            NoiseQuestions = [Ask(0x000A, _ => true)],
+            Noise = Noise,
+            SetNoise = mode =>
+            [
+                new(RaceFrame.Ask(0x000B, (byte)(mode switch { NoiseMode.NoiseCancelling => 1, NoiseMode.Transparency => 2, _ => 0 }), cancelling, ambient),
+                    m => m is { Type: RaceFrame.Answer, Command: 0x000B },
+                    m => m.Payload is not [0x00, ..]),
+            ],
+        };
+    }
+
+    /// <summary>
     /// One earbud leads and holds the link; it tells its own level (role 0) and, on some models, the other's (role 1).
     /// On the rest the question goes to the other earbud through the leader. Only some models say which side leads:
     /// without that the lower of the two levels is shown as one, since guessing a side would be wrong half the time.
     /// </summary>
-    private static SerialPlan<RaceMessage> Plan(ushort? caseCommand = null)
+    private static SerialPlan<RaceMessage> Plan(ushort? caseCommand = null) => Plan(caseCommand, out _);
+
+    /// <param name="partner">Gives the other earbud's number, once the battery questions have asked for it.</param>
+    private static SerialPlan<RaceMessage> Plan(ushort? caseCommand, out Func<byte?> partner)
     {
         bool? leaderIsRight = null;
         byte? other = null;
@@ -207,6 +271,7 @@ public sealed class RaceDriver : SerialDriver<RaceMessage>
             ];
         }
 
+        partner = () => other;
         var questions = new List<SerialQuestion<RaceMessage>>
         {
             AskLevel(0, () => askedRole = 0),

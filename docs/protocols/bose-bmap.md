@@ -1,6 +1,6 @@
 # Bose BMAP
 
-**Since 2026-12-30** the driver reads the battery too, on 13 models ([decision](../decisions/2026-12-30-more-earbuds.md)). Every packet it writes is a GET:
+**Since 2026-12-30** the driver reads the battery too, on 13 models ([decision](../decisions/2026-12-30-more-earbuds.md)). It reads with GETs:
 
 | Ask | Reply payload | Models |
 |---|---|---|
@@ -10,6 +10,14 @@
 | `01 05 01 00` level | steps, step, flags: step 0 cancels most, the last lets sound in; on the 700, flag bit 0 is noise cancelling on | 700; and to name a mode with another index |
 | `01 06 01 00` strength | `00` off, `01` high, `02` wind, `03` low | QC35, QC35 II |
 
+And it changes the noise mode ([decision](../decisions/2026-12-30-noise-switching.md)), then asks again:
+
+| Send | Models |
+|---|---|
+| `1F 03 05 02 index 00` (START): `00` Quiet, `01` Aware; answered with PROCESSING (`07`) first | QC45, QC Headphones (both), QC Earbuds, Ultra Headphones and Earbuds (2nd Gen). Not the first Ultra Headphones or the QC Earbuds II: only their answers are published |
+| `01 05 02 02 step on` (SETGET). Switching it on goes back to a preset whatever the step, so the same packet is sent twice from off. Nothing is answered | 700 |
+| `01 06 02 01 strength` (SETGET), with the strength it was on last | QC35, QC35 II |
+
 No service record names the channel. The QC35, 700, QC45, QC Headphones, QC Earbuds and Sport Earbuds answered on 8 (some on 9 too); the Ultra headphones and QC Earbuds II on 1; the second Ultra generation and Ultra Open on 2. When no channel opens by number, the serial port service is tried. Sources: [bosectl](https://github.com/aaronsb/bosectl) @ `67386bff`, [bose-rfcomm](https://github.com/kaledcorona/bose-rfcomm) @ `bb97860f`.
 
 The rest of this note is our own look at the QC Headphones, from 2026-11-05.
@@ -17,8 +25,8 @@ The rest of this note is our own look at the QC Headphones, from 2026-11-05.
 ## What the QC Headphones answer
 
 Status: **BMAP answers read requests with no handshake** on raw RFCOMM channels 8 and 9. Samaat's `bose-bmap`
-driver (`src/Samaat.Protocols.Bose`) reads the battery and the current mode there and shows them read-only (Quiet as
-noise cancelling, Aware as transparency); it never switches modes.
+driver (`src/Samaat.Protocols.Bose`) reads the battery and the current mode there (Quiet as
+noise cancelling, Aware as transparency).
 The driver itself hasn't run against the headset yet (`verified: false`). Raw captures are in
 [the hardware note](../hardware-tests/2026-11-05-bose-qc-headphones.md).
 

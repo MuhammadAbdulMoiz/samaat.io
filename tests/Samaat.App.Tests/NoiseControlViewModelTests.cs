@@ -148,6 +148,19 @@ public class NoiseControlViewModelTests
         Assert.Equal("Noise cancelling is on. Change it on your headphones.", vm.StatusText);
     }
 
+    [Fact]
+    public void AModelNobodyTried_SaysSo_WhereTheModeIsChanged()
+    {
+        var feature = new ReadOnlyNoiseControl { Access = CapabilityAccess.ReadWrite };
+        var device = new SimulatedEarbudDevice(new DeviceIdentity("d", "Headphones"), SimulatedBatteryLayout.CombinedOnly, extraFeatures: [feature]);
+
+        var vm = new NoiseControlViewModel(device, post: a => a());
+
+        Assert.True(vm.CanControl);
+        Assert.Equal("Noise cancelling is on. Not tried on a real pair yet.", vm.StatusText);
+        Assert.Equal("Noise control is off", Create().Vm.StatusText);
+    }
+
     private sealed class ReadOnlyNoiseControl : INoiseControlFeature
     {
         public NoiseControlOptions Options { get; } = new([NoiseMode.NoiseCancelling, NoiseMode.Transparency]);
@@ -158,7 +171,7 @@ public class NoiseControlViewModelTests
 
         public Verification Verification => Verification.Unverified;
 
-        public CapabilityAccess Access => CapabilityAccess.ReadOnly;
+        public CapabilityAccess Access { get; init; } = CapabilityAccess.ReadOnly;
 
         public NoiseControlState Current { get; } = new(NoiseMode.NoiseCancelling);
 

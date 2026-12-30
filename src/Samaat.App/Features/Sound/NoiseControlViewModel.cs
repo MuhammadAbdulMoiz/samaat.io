@@ -199,7 +199,7 @@ public sealed partial class NoiseControlViewModel : ObservableObject, IDisposabl
         ErrorText = null;
         UpdateStatus();
 
-        var result = await CommandRunner.RunAsync(command, CommandRunner.DefaultTimeout, _time);
+        var result = await CommandRunner.RunAsync(command, _feature?.CommandTimeout ?? CommandRunner.DefaultTimeout, _time);
 
         _busy--;
         IsBusy = _busy > 0;
@@ -262,10 +262,12 @@ public sealed partial class NoiseControlViewModel : ObservableObject, IDisposabl
         StatusText = Layout == NoiseControlLayout.None ? ""
             : _device.Connection != ConnectionState.Connected ? "Connect your earbuds to change noise control."
             : IsBusy ? "Applying…"
-            : SelectedMode == NoiseMode.Off ? "Noise control is off"
-            : _feature?.Access == CapabilityAccess.ReadOnly ? $"{SelectedModeLabel} is on. Change it on your headphones."
-            : $"{SelectedModeLabel} is on";
+            : _feature?.Access == CapabilityAccess.ReadOnly ? $"{ModeText}. Change it on your headphones."
+            : _feature?.Verification == Verification.Unverified ? $"{ModeText}. Not tried on a real pair yet."
+            : ModeText;
     }
+
+    private string ModeText => SelectedMode == NoiseMode.Off ? "Noise control is off" : $"{SelectedModeLabel} is on";
 
     private void Applying(Action action)
     {
