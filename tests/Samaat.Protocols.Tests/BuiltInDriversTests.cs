@@ -2,9 +2,12 @@ using Samaat.Core.Drivers;
 using Samaat.Drivers;
 using Samaat.Protocols.Bose;
 using Samaat.Protocols.FastPair;
+using Samaat.Protocols.Huawei;
 using Samaat.Protocols.Jieli;
 using Samaat.Protocols.Samsung;
 using Samaat.Protocols.Nothing;
+using Samaat.Protocols.Oppo;
+using Samaat.Protocols.Serial;
 using Samaat.Protocols.Soundcore;
 using Samaat.Protocols.Sony;
 
@@ -34,7 +37,7 @@ public sealed class BuiltInDriversTests
     {
         var ids = BuiltInDrivers.Create().Select(d => d.Id).ToList();
 
-        Assert.Equal([JieliDriver.DriverId, FastPairDriver.DriverId, BoseBmapDriver.DriverId, SamsungDriver.DriverId, SoundcoreDriver.DriverId, SonyDriver.DriverId, NothingDriver.DriverId], ids);
+        Assert.Equal([JieliDriver.DriverId, FastPairDriver.DriverId, BoseBmapDriver.DriverId, SamsungDriver.DriverId, SoundcoreDriver.DriverId, SonyDriver.DriverId, NothingDriver.DriverId, OppoDriver.DriverId, HuaweiDriver.DriverId, GaiaDriver.DriverId, EarFunDriver.DriverId, EdifierDriver.DriverId, OneMoreDriver.DriverId, RaceDriver.DriverId, AbMateDriver.DriverId], ids);
     }
 
     /// <summary>A driver that doesn't re-open its own session gets rebuilt on reconnect, so a new driver must choose on purpose.</summary>
@@ -45,7 +48,7 @@ public sealed class BuiltInDriversTests
 
         Assert.Equal(["fast-pair", "jieli-rcsp"], itself);
         Assert.Equal(
-            ["bose-bmap", "fast-pair", "jieli-rcsp", "nothing-spp", "samsung-spp", "sony-mdr", "soundcore-spp"],
+            ["1more", "ab-mate", "airoha-race", "bose-bmap", "earfun", "edifier", "fast-pair", "gaia", "huawei-spp", "jieli-rcsp", "nothing-spp", "oppo-spp", "samsung-spp", "sony-mdr", "soundcore-spp"],
             BuiltInDrivers.Create().Select(d => d.Id).Order().ToList());
     }
 
@@ -74,7 +77,7 @@ public sealed class BuiltInDriversTests
         var registry = BuiltInDrivers.CreateRegistry(Path.Combine(Path.GetTempPath(), $"samaat-missing-{Guid.NewGuid():N}"));
 
         Assert.Empty(registry.Catalog.Entries);
-        Assert.Equal(7, registry.Drivers.Count);
+        Assert.Equal(15, registry.Drivers.Count);
     }
 
     /// <summary>A typo in a catalog's "driver" field would silently demote that model to "recognised, no driver".</summary>

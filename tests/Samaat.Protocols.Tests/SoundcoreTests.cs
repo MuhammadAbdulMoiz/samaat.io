@@ -307,8 +307,17 @@ public sealed class SoundcoreTests
     // SYNTHETIC: Liberty Air 2 Pro state body: status 2 bytes, L 3, R 4, L charging, R not, EQ 15 at 6..7.
     private static byte[] LibertyState => SoundcoreVectors.Inbound(1, 1, 0, 0, 3, 4, 1, 0, 15, 0);
 
-    // SYNTHETIC: Space Q45 state body: level 4, nothing else.
-    private static byte[] SpaceState => SoundcoreVectors.Inbound(1, 1, 4, 0);
+    // SYNTHETIC: Space Q45 state body: level 4, noise mode (byte 49) off, the rest zeros.
+    private static byte[] SpaceState
+    {
+        get
+        {
+            var body = new byte[142];
+            body[0] = 4;
+            body[49] = 2;
+            return SoundcoreVectors.Inbound(1, 1, body);
+        }
+    }
 
     [Fact]
     public async Task UnknownEntry_ReturnsNothingAndOpensNoChannel()
@@ -496,11 +505,12 @@ public sealed class SoundcoreTests
     }
 
     [Fact]
-    public async Task SpaceQ45_GetsBatteryOnly_WithAnUnknownChargingState()
+    public async Task SpaceQ45_GetsBatteryAndNoiseMode_WithAnUnknownChargingState()
     {
         var opened = await OpenAsync("soundcore.space-q45", SpaceState);
 
-        var battery = Assert.IsAssignableFrom<IBatteryFeature>(Assert.Single(opened.Features));
+        var battery = Assert.Single(opened.Features.OfType<IBatteryFeature>());
+        Assert.Equal(NoiseMode.Off, Assert.Single(opened.Features.OfType<INoiseControlFeature>()).Current.Mode);
         Assert.Equal(80, battery.Current.Get(BatteryComponent.Combined)!.Percent);
         Assert.Equal(ChargingState.Unknown, battery.Current.Get(BatteryComponent.Combined)!.Charging);
     }
@@ -753,7 +763,7 @@ public sealed class SoundcoreTests
 
     // ---- model table and catalog ----
 
-    private static readonly string Devices = Path.Combine(RepoRoot(), "devices");
+    internal static readonly string Devices = Path.Combine(RepoRoot(), "devices");
 
     private static string RepoRoot()
     {
@@ -781,7 +791,12 @@ public sealed class SoundcoreTests
         foreach (var entry in DeviceCatalog.FromDirectory(Devices).Entries.Where(e => e.Driver == SoundcoreDriver.DriverId))
         {
             var model = ModelOf(entry.Id);
-            var expected = new HashSet<string>(model.Battery == SoundcoreBattery.Dual ? ["battery.left", "battery.right"] : ["battery.combined"]);
+            var expected = new HashSet<string>(model.IsDual ? ["battery.left", "battery.right"] : ["battery.combined"]);
+            if (model.CaseOffset is not null)
+            {
+                expected.Add("battery.case");
+            }
+
             if (model.SoundModesOffset is not null)
             {
                 expected.UnionWith(["noise.anc", "noise.transparency"]);

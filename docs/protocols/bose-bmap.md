@@ -1,8 +1,24 @@
-# Bose BMAP: what the QC Headphones answer
+# Bose BMAP
+
+**Since 2026-12-30** the driver reads the battery too, on 13 models ([decision](../decisions/2026-12-30-more-earbuds.md)). Every packet it writes is a GET:
+
+| Ask | Reply payload | Models |
+|---|---|---|
+| `00 01 01 00` | ignored; the QC35 says nothing until it was asked this | QC35, QC35 II |
+| `02 02 01 00` battery | one byte: percent (QC35). Else four bytes per part: percent, two unexplained bytes, part (`00` headset, `01` right, `02` left, `03` case, `04` both buds) | all |
+| `1F 03 01 00` audio mode | index: `00` Quiet, `01` Aware, others by model or user | QC45 and later |
+| `01 05 01 00` level | steps, step, flags: step 0 cancels most, the last lets sound in; on the 700, flag bit 0 is noise cancelling on | 700; and to name a mode with another index |
+| `01 06 01 00` strength | `00` off, `01` high, `02` wind, `03` low | QC35, QC35 II |
+
+No service record names the channel. The QC35, 700, QC45, QC Headphones, QC Earbuds and Sport Earbuds answered on 8 (some on 9 too); the Ultra headphones and QC Earbuds II on 1; the second Ultra generation and Ultra Open on 2. When no channel opens by number, the serial port service is tried. Sources: [bosectl](https://github.com/aaronsb/bosectl) @ `67386bff`, [bose-rfcomm](https://github.com/kaledcorona/bose-rfcomm) @ `bb97860f`.
+
+The rest of this note is our own look at the QC Headphones, from 2026-11-05.
+
+## What the QC Headphones answer
 
 Status: **BMAP answers read requests with no handshake** on raw RFCOMM channels 8 and 9. Samaat's `bose-bmap`
-driver (`src/Samaat.Protocols.Bose`) reads the current mode there and shows it read-only (Quiet as noise cancelling,
-Aware as transparency); it writes only `1F 03 01 00` and never switches modes. Battery stays on the Windows HFP level.
+driver (`src/Samaat.Protocols.Bose`) reads the battery and the current mode there and shows them read-only (Quiet as
+noise cancelling, Aware as transparency); it never switches modes.
 The driver itself hasn't run against the headset yet (`verified: false`). Raw captures are in
 [the hardware note](../hardware-tests/2026-11-05-bose-qc-headphones.md).
 

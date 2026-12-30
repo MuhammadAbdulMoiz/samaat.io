@@ -280,7 +280,7 @@ public sealed class SonyTests
         var transports = new FakeRfcommTransports((_, _) => Task.FromResult<IRfcommChannel?>(null));
 
         Assert.Empty(await new SonyDriver().OpenAsync(Context("sony.wh-1000xm3", transports, new FakeTimeProvider())));
-        Assert.Equal(Guid.Parse("96CC203E-5068-46AD-B32D-E316F5E069BA"), Assert.Single(transports.Opened));
+        Assert.Equal([Guid.Parse("96CC203E-5068-46AD-B32D-E316F5E069BA"), Guid.Parse("956C7B26-D49A-4BA8-B03F-B17D393CB6E2")], transports.Opened);
     }
 
     [Fact]
@@ -378,9 +378,9 @@ public sealed class SonyTests
     }
 
     [Fact]
-    public async Task AProtocolV2InitReply_GivesNothingAndDisposes()
+    public async Task AnInitReplyOfAnotherLength_GivesNothingAndDisposes()
     {
-        var script = new Dictionary<string, byte[]> { ["0000"] = Hex("01 00 00 00 00 00 00 00") };
+        var script = new Dictionary<string, byte[]> { ["0000"] = Hex("01 00 00 00 00 00") };
 
         var opened = await OpenAsync("sony.wh-1000xm3", script);
 
@@ -681,7 +681,12 @@ public sealed class SonyTests
         foreach (var entry in DeviceCatalog.FromDirectory(Devices).Entries.Where(e => e.Driver == SonyDriver.DriverId))
         {
             Assert.True(SonyModels.TryGet(entry.Id, out var model));
-            var expected = new HashSet<string>(model.Battery == SonyBatteryKind.BudsAndCase ? ["battery.left", "battery.right", "battery.case"] : ["battery.combined"]);
+            var expected = new HashSet<string>(model.Battery switch
+            {
+                SonyBatteryKind.BudsAndCase => ["battery.left", "battery.right", "battery.case"],
+                SonyBatteryKind.Buds => ["battery.left", "battery.right"],
+                _ => ["battery.combined"],
+            });
             if (model.Noise)
             {
                 expected.UnionWith(["noise.anc", "noise.transparency"]);
@@ -696,6 +701,14 @@ public sealed class SonyTests
     [InlineData("WH-1000XM4", "sony.wh-1000xm4")]
     [InlineData("WF-1000XM3", "sony.wf-1000xm3")]
     [InlineData("MDR-XB950BT", "sony.mdr-xb950bt")]
+    [InlineData("WH-1000XM5", "sony.wh-1000xm5")]
+    [InlineData("LE_WH-1000XM6", "sony.wh-1000xm6")]
+    [InlineData("WF-1000XM4", "sony.wf-1000xm4")]
+    [InlineData("WF-1000XM5", "sony.wf-1000xm5")]
+    [InlineData("LinkBuds", "sony.linkbuds")]
+    [InlineData("LinkBuds S", "sony.linkbuds-s")]
+    [InlineData("LinkBuds Fit", "sony.linkbuds-fit")]
+    [InlineData("ULT WEAR", "sony.ult-wear")]
     public void SampleNames_ResolveToTheSonyDriver(string name, string entryId)
     {
         var resolution = BuiltInDrivers.CreateRegistry(Devices).Resolve(new DeviceSignals(name));

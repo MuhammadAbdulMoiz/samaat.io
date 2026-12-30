@@ -15,13 +15,18 @@ internal static class NothingCommands
     public const ushort AncRead = 0xC01E;
     public const ushort AncSet = 0xF00F;
     public const ushort EqRead = 0xC050;
+
+    /// <summary>The preset on Nothing's own models and CMF's headphones and neckband. On CMF earbuds this is another register.</summary>
+    public const ushort NothingEqRead = 0xC01F;
+
     public const ushort EqSet = 0xF01D;
 
     public const ushort BatteryReply = 0x4007;
     public const ushort BatteryPush = 0xE001;
     public const ushort AncReply = 0x401E;
     public const ushort AncPush = 0xE003;
-    public const ushort EqReply = 0x4050;
+
+    public static ushort ReplyTo(ushort read) => (ushort)((read & 0x0FFF) | 0x4000);
 
     public static bool IsWrite(ushort command) => (command & 0xF000) == 0xF000;
 }

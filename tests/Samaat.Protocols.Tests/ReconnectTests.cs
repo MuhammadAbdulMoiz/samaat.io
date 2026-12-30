@@ -102,7 +102,7 @@ public sealed class ReconnectTests
             channel.Emit(SamsungVectors.Frame("Buds2_rev10"));
             return channel;
         }),
-        ["Bose"] = new("bose.qc-headphones", new BoseBmapDriver(TimeSpan.FromSeconds(1)), () => new FakeRfcommChannel { Respond = _ => [BoseFrames.ModeQuiet] },
+        ["Bose"] = new("bose.qc-headphones", new BoseBmapDriver(TimeSpan.FromSeconds(1)), () => new FakeRfcommChannel { Respond = asked => [asked[0] == 0x02 ? BoseFrames.Battery : BoseFrames.ModeQuiet] },
             channel => new FakeBoseTransports(number => number == 8 ? channel : null)),
     };
 

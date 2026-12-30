@@ -1,7 +1,12 @@
+using Samaat.Core.Drivers;
+
 namespace Samaat.Protocols.Bose;
 
 /// <summary>One BMAP packet: [block, function, flags, payload length, payload...]; Operator is the low nibble of flags.</summary>
-internal readonly record struct BmapPacket(byte Block, byte Function, byte Operator, byte[] Payload);
+internal sealed record BmapPacket(byte Block, byte Function, byte Operator, byte[] Payload)
+{
+    public bool Is(byte block, byte function) => Block == block && Function == function;
+}
 
 internal static class BmapFrame
 {
@@ -9,15 +14,12 @@ internal static class BmapFrame
     public const byte OperatorStatus = 0x03;
     public const byte OperatorError = 0x04;
 
-    /// <summary>The audio-mode block and function. Reading it is the only thing Samaat sends.</summary>
-    public const byte AudioBlock = 0x1F;
-    public const byte CurrentModeFunction = 0x03;
-
+    /// <summary>A question; the only kind of packet Samaat sends.</summary>
     public static byte[] Get(byte block, byte function) => [block, function, OperatorGet, 0x00];
 }
 
 /// <summary>Reassembles packets from RFCOMM chunks, which can split a packet or carry several.</summary>
-internal sealed class BmapReader
+internal sealed class BmapReader : IFrameReader<BmapPacket>
 {
     private const int HeaderLength = 4;
     private const int MaxBuffered = 4096;

@@ -18,22 +18,25 @@ public sealed class NothingBatteryFeature : IBatteryFeature, IAsyncDisposable
     private readonly Lock _gate = new();
     private BatteryState _current = BatteryState.Empty;
 
-    internal NothingBatteryFeature(NothingSession session, NothingMessage first, bool ownsSession)
+    internal NothingBatteryFeature(NothingSession session, NothingModel model, NothingMessage first, bool ownsSession)
     {
         _session = session;
         _ownsSession = ownsSession;
+        Components = model.Single
+            ? new HashSet<BatteryComponent> { BatteryComponent.Combined }
+            : new HashSet<BatteryComponent> { BatteryComponent.Left, BatteryComponent.Right, BatteryComponent.Case };
+        Verification = model.Verification;
         _current = _current.With(Readings(first.Payload));
         _session.Message += OnMessage;
     }
 
-    public IReadOnlySet<BatteryComponent> Components { get; } =
-        new HashSet<BatteryComponent> { BatteryComponent.Left, BatteryComponent.Right, BatteryComponent.Case };
+    public IReadOnlySet<BatteryComponent> Components { get; }
 
     public bool ComponentsAreExhaustive => true;
 
     public CapabilitySource Source => CapabilitySource.RuntimeQuery;
 
-    public Verification Verification => Verification.Verified;
+    public Verification Verification { get; }
 
     public BatteryState Current
     {
@@ -97,7 +100,7 @@ public sealed class NothingBatteryFeature : IBatteryFeature, IAsyncDisposable
                 0x06 => BatteryComponent.Combined,
                 _ => (BatteryComponent?)null,
             };
-            if (component is { } c)
+            if (component is { } c && Components.Contains(c))
             {
                 var level = payload[2 + (i * 2)];
                 yield return new BatteryReading(c, Math.Min(level & 0x7F, 100), now, (level & 0x80) != 0 ? ChargingState.Charging : ChargingState.NotCharging);

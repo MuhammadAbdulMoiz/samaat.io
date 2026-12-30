@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware by Samaat: from moondrop-control (https://github.com/FEAKEuser/moondrop-control @ 176bca68, docs/PROTOCOL.md), which was tested on one. A lead, not evidence.
+  "id": "moondrop.edge",
+  "displayName": "MOONDROP EDGE",
+  "manufacturer": "MOONDROP",
+  "driver": "gaia",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "MOONDROP EDGE".
+    "namePattern": "^MOONDROP EDGE$"
+  },
+  "verified": false,
+  "features": ["battery.combined", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  "notes": "Works with MOONDROP EDGE over the Bluetooth serial link, with the brand's own GAIA commands. Battery and noise mode are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

@@ -99,7 +99,7 @@ public sealed class SoundcoreNoiseControlFeature : INoiseControlFeature, IAsyncD
         return ValueTask.CompletedTask;
     }
 
-    private static NoiseMode? ModeOf(byte ambient) => ambient switch
+    internal static NoiseMode? ModeOf(byte ambient) => ambient switch
     {
         2 => NoiseMode.Off,
         0 => NoiseMode.NoiseCancelling,

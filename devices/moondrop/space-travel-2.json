@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware by Samaat: from an owner's device report in PairFree (https://github.com/Omega-Destroyer/PairFree @ 67877f47, data/moondrop/reports). A lead, not evidence.
+  "id": "moondrop.space-travel-2",
+  "displayName": "MOONDROP Space Travel 2",
+  "manufacturer": "MOONDROP",
+  "driver": "gaia",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "Space Travel 2".
+    "namePattern": "Space Travel 2"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  "notes": "Works with MOONDROP Space Travel 2 over the Bluetooth serial link, with the brand's own GAIA commands. Battery and noise mode are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

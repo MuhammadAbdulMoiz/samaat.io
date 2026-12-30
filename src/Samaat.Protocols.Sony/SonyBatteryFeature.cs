@@ -56,7 +56,7 @@ public sealed class SonyBatteryFeature : IBatteryFeature, IAsyncDisposable
 
     private void OnMessage(byte[] payload)
     {
-        if (SonyBatteryReport.TryParse(payload) is not { } report)
+        if (SonyBatteryReport.TryParse(payload, _session.IsV2) is not { } report)
         {
             return;
         }

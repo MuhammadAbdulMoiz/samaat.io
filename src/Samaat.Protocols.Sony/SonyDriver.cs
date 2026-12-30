@@ -9,8 +9,8 @@ using Samaat.Transport;
 namespace Samaat.Protocols.Sony;
 
 /// <summary>
-/// Sony headphones and earbuds over RFCOMM (protocol v1): battery, and the current noise mode where the model has
-/// one. With <c>allowWrites</c> false (the default) only init, queries and ACKs are ever written, and noise is
+/// Sony headphones and earbuds over RFCOMM (protocols v1 and v2): battery, and the current noise mode where the model
+/// has one. The headset's own init reply says which protocol it speaks. On v2 everything is read-only. On v1, with <c>allowWrites</c> false (the default) only init, queries and ACKs are ever written, and noise is
 /// read-only; with it true the noise setter sends SonyHeadphonesClient's set command.
 /// </summary>
 public sealed class SonyDriver(bool allowWrites = false, TimeSpan? commandTimeout = null) : IEarbudDriver
@@ -19,14 +19,15 @@ public sealed class SonyDriver(bool allowWrites = false, TimeSpan? commandTimeou
 
     internal const string ReadOnlyMessage = "Changing this on Sony headphones isn't supported yet.";
 
-    private static readonly Guid Service = Guid.Parse("96CC203E-5068-46AD-B32D-E316F5E069BA");
+    private static readonly Guid ServiceV1 = Guid.Parse("96CC203E-5068-46AD-B32D-E316F5E069BA");
+    private static readonly Guid ServiceV2 = Guid.Parse("956C7B26-D49A-4BA8-B03F-B17D393CB6E2");
     private static readonly TimeSpan InitWait = TimeSpan.FromSeconds(3);
 
     public string Id => DriverId;
 
     public string DisplayName => "Sony headphones";
 
-    /// <summary>Returns the features once the headset answers init (as v1) and the queries; otherwise nothing. Never throws except on cancellation.</summary>
+    /// <summary>Returns the features once the headset answers init and the queries; otherwise nothing. Never throws except on cancellation.</summary>
     public async Task<IReadOnlyList<IFeature>> OpenAsync(DriverContext context, CancellationToken cancellationToken = default)
     {
         if (!SonyModels.TryGet(context.Entry.Id, out var model))
@@ -38,7 +39,9 @@ public sealed class SonyDriver(bool allowWrites = false, TimeSpan? commandTimeou
         SonySession? session = null;
         try
         {
-            channel = await context.Transports.OpenRfcommAsync(Service, cancellationToken);
+            // Some models moved to the other service with a firmware update, so the second one is worth a try.
+            channel = await context.Transports.OpenRfcommAsync(model.IsV2 ? ServiceV2 : ServiceV1, cancellationToken)
+                ?? await context.Transports.OpenRfcommAsync(model.IsV2 ? ServiceV1 : ServiceV2, cancellationToken);
             if (channel is null)
             {
                 return [];
@@ -78,14 +81,20 @@ public sealed class SonyDriver(bool allowWrites = false, TimeSpan? commandTimeou
             return [];
         }
 
-        if (init.Length != SonyCommands.InitReplyLengthV1)
+        switch (init.Length)
         {
-            SamaatLog.Info("Sony", "Not protocol v1");
-            return [];
+            case SonyCommands.InitReplyLengthV1:
+                break;
+            case SonyCommands.InitReplyLengthV2:
+                session.IsV2 = true;
+                return await QueryV2Async(session, model, cancellationToken);
+            default:
+                SamaatLog.Info("Sony", "Neither protocol v1 nor v2");
+                return [];
         }
 
         var batteries = new List<SonyBatteryReport>();
-        byte[] types = model.Battery == SonyBatteryKind.BudsAndCase ? [1, 2] : [0];
+        byte[] types = model.Battery switch { SonyBatteryKind.BudsAndCase => [1, 2], SonyBatteryKind.Buds => [1], _ => [0] };
         foreach (var type in types)
         {
             var report = await AskAsync(session, SonyCommands.BatteryQuery(type), p => p is [SonyCommands.BatteryReply, ..] && SonyBatteryReport.TryParse(p) is { } r && r.Type == type ? r : null, session.CommandTimeout, cancellationToken);
@@ -104,6 +113,60 @@ public sealed class SonyDriver(bool allowWrites = false, TimeSpan? commandTimeou
             && await AskAsync(session, SonyCommands.NoiseQuery, p => p is [SonyCommands.NoiseReply, ..] ? SonyNoiseReport.TryParse(p) : null, session.CommandTimeout, cancellationToken) is { } noise)
         {
             features.Add(new SonyNoiseControlFeature(session, noise));
+        }
+
+        return features;
+    }
+
+    private static async Task<IReadOnlyList<IFeature>> QueryV2Async(SonySession session, SonyModel model, CancellationToken cancellationToken)
+    {
+        Task<SonyBatteryReport?> BatteryAsync(byte subtype) => AskAsync(
+            session,
+            [SonyCommands.BatteryQueryV2, subtype],
+            p => p is [SonyCommands.BatteryReplyV2, var s, ..] && s == subtype ? SonyBatteryReport.TryParse(p, v2: true) : null,
+            session.CommandTimeout,
+            cancellationToken);
+
+        var batteries = new List<SonyBatteryReport>();
+        if (model.Battery == SonyBatteryKind.Headset)
+        {
+            if (await BatteryAsync(0x00) is not { } level)
+            {
+                return [];
+            }
+
+            batteries.Add(level);
+        }
+        else
+        {
+            // Earbuds use one of two numbers for the same layout.
+            if ((await BatteryAsync(model.BudsType) ?? await BatteryAsync((byte)(model.BudsType == 0x09 ? 0x01 : 0x09))) is not { } buds)
+            {
+                return [];
+            }
+
+            batteries.Add(buds);
+            if (model.Battery == SonyBatteryKind.BudsAndCase && await BatteryAsync(0x0A) is { } box)
+            {
+                batteries.Add(box);
+            }
+        }
+
+        var features = new List<IFeature> { new SonyBatteryFeature(session, batteries) };
+        if (!model.Noise)
+        {
+            return features;
+        }
+
+        foreach (var type in model.NoiseTypes ?? SonyModel.UsualNoiseTypes)
+        {
+            // Any answer of this type ends the wait; one that isn't a state (all zeros) means trying the next type.
+            var reply = await AskAsync(session, [0x66, type], p => p is [SonyCommands.NoiseReply, var t, ..] && t == type ? p : null, session.CommandTimeout, cancellationToken);
+            if (reply is not null && SonyNoiseReport.TryParseV2(reply) is { } noise)
+            {
+                features.Add(new SonyNoiseControlFeature(session, noise));
+                break;
+            }
         }
 
         return features;

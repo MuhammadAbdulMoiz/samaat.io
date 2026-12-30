@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware: name and features come from OpenSCQ30's model list (https://github.com/Oppzippy/OpenSCQ30 @ b9d2bab0, README and lib/src/devices/soundcore/a3926.rs). A lead, not evidence.
+  "id": "soundcore.life-dot-2s",
+  "displayName": "Life Dot 2S",
+  "manufacturer": "Soundcore",
+  "driver": "soundcore-spp",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "Soundcore Life Dot 2S".
+    "namePattern": "^(Anker )?(Soundcore )?Life Dot 2S$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "eq.presets"],
+  "verifiedFirmware": [],
+  "notes": "Works with Life Dot 2S over Soundcore's RFCOMM protocol, ported from OpenSCQ30. Battery and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

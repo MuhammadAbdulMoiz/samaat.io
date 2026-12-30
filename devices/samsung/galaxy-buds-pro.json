@@ -7,7 +7,8 @@
   "driver": "samsung-spp",
   "match": {
     // Upstream finds the model by this text in the Bluetooth name, e.g. "Galaxy Buds Pro (A1B2)".
-    "namePattern": "Buds Pro"
+    // Other brands' "Buds Pro" and "Buds2" are theirs, not Samsung's.
+    "namePattern": "^(?!.*(FreeBuds|Enco|OnePlus|realme|CMF|Redmi|Xiaomi|Pixel|HONOR)).*Buds Pro"
   },
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency", "eq.presets"],
