@@ -257,11 +257,16 @@ public class SessionTests
         await using var pair = await LoopbackPair.CreateAsync(s => gated = new GatedStream(s));
         var (phone, computer) = await OpenAsync(pair);
         var received = new List<PeerMessage>();
+        var both = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         computer.Start((m, _) =>
         {
             lock (received)
             {
                 received.Add(m);
+                if (received.OfType<ConnectAudioMessage>().Count() == 2)
+                {
+                    both.TrySetResult();
+                }
             }
 
             return Task.FromResult<ReplyMessage?>(new ReplyMessage(0, CommandStatus.Confirmed));
@@ -286,9 +291,10 @@ public class SessionTests
         var next = await phone.RequestAsync(new ConnectAudioMessage("BB"), TimeSpan.FromSeconds(5));
 
         Assert.Equal(CommandStatus.Confirmed, next.Status);
+        // Handlers run on their own tasks: both must arrive, but the second can be answered before the first one starts.
+        await both.Task.WaitAsync(TimeSpan.FromSeconds(5));
         lock (received)
         {
-            // Handlers run on their own tasks, so both must arrive but their order isn't fixed.
             Assert.Equal(["AA", "BB"], received.OfType<ConnectAudioMessage>().Select(m => m.Address).Order());
         }
 

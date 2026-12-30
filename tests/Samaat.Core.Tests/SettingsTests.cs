@@ -38,6 +38,7 @@ public sealed class SettingsTests : IDisposable
         Assert.False(s.IncludeCase);
         Assert.True(s.SystemNotifications);
         Assert.True(s.CloseToTray);
+        Assert.True(s.TrayBattery);
         Assert.False(s.StartWithWindows);
         Assert.Equal(AccentChoice.Lime, s.Accent);
         Assert.Null(s.ReduceMotion);
@@ -138,7 +139,7 @@ public sealed class SettingsTests : IDisposable
         var saved = new AppSettings
         {
             Theme = ThemeChoice.Light, LowThreshold = 30, CriticalThreshold = 12, IncludeCase = true,
-            SystemNotifications = false, CloseToTray = false, StartWithWindows = true,
+            SystemNotifications = false, CloseToTray = false, TrayBattery = false, StartWithWindows = true,
         };
 
         Assert.True(store.Save(saved));

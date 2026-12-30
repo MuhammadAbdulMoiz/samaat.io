@@ -74,7 +74,7 @@ Every earbud brand ships its own app, and most only run on a phone. Samaat works
     </td>
     <td width="50%" valign="top">
       <b>Stays out of the way</b><br />
-      <sub>Tray icon with battery levels, low-battery notifications, start with Windows, three layouts (Studio, Focus, Glance), dark and light themes, and reduced motion.</sub>
+      <sub>Battery level and charging on the tray icon, next to the clock; low-battery notifications, start with Windows, three layouts (Studio, Focus, Glance), dark and light themes, and reduced motion.</sub>
     </td>
   </tr>
 </table>

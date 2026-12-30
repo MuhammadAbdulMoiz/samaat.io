@@ -96,14 +96,16 @@ public sealed class BatteryState
     }
 
     /// <summary>The level to show in compact places (tray, device list): lowest bud, else combined.</summary>
-    public int? SummaryPercent
-    {
-        get
-        {
-            var buds = new[] { Get(BatteryComponent.Left)?.Percent, Get(BatteryComponent.Right)?.Percent }
-                .Where(p => p is not null)
-                .ToList();
-            return buds.Count > 0 ? buds.Min() : Get(BatteryComponent.Combined)?.Percent;
-        }
-    }
+    public int? SummaryPercent => Summary?.Percent;
+
+    /// <summary>
+    /// The reading behind <see cref="SummaryPercent"/>; null when no level is known. Of two buds at the same level it is the one
+    /// that isn't charging, so a bud in use is never reported as charging because the other one is.
+    /// </summary>
+    public BatteryReading? Summary =>
+        new[] { Get(BatteryComponent.Left), Get(BatteryComponent.Right) }
+            .Where(r => r?.Percent is not null)
+            .OrderBy(r => r!.Percent).ThenBy(r => r!.IsCharging)
+            .FirstOrDefault()
+        ?? (Get(BatteryComponent.Combined) is { Percent: not null } whole ? whole : null);
 }
