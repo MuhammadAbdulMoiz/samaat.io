@@ -32,6 +32,8 @@ internal static class SamsungVectors
         ["Buds2_rev10"] = new("samsung.galaxy-buds2", "fd2810610a0364640101113300033f2201003c013c0102000366000100100000000011020101000000bea3dd", 100, 100, 51, Wear, Wear, 3, 1),
         ["Buds2Pro_rev13"] = new("samsung.galaxy-buds2-pro", "fd3100610d046464010033580001bf220001460146010000033500030010010101013203010101000cae0100030001000101b637dd", 100, 100, 88, Case, Case, 1, 0),
         ["BudsFe_rev2"] = new("samsung.galaxy-buds-fe", "fd31106102063a590100110000008f3300004a014a01030004650001001000000101110300000000e80300009d0e1d005000c2cfdd", 58, 89, 0, Wear, Wear, 0, 0),
+        // This one is from the newer commit b5906c4f.
+        ["Buds4Pro_rev4"] = new("samsung.galaxy-buds4-pro", "fd411061040d4659010111000000ff220100670167010700049a00020410000000001102000000000000000000000000000000000101000000ff01010000000c00013825dd", 70, 89, 0, Wear, Wear, 0, 1),
     };
 
     public static byte[] Frame(string name) => Convert.FromHexString(All[name].Hex);
@@ -548,6 +550,8 @@ public sealed class SamsungTests
     [InlineData("Galaxy Buds2 Pro (A1B2)", "samsung.galaxy-buds2-pro")]
     [InlineData("Galaxy Buds2 (A1B2)", "samsung.galaxy-buds2")]
     [InlineData("Galaxy Buds3 (X)", "samsung.galaxy-buds3")]
+    [InlineData("Galaxy Buds4 (X)", "samsung.galaxy-buds4")]
+    [InlineData("Galaxy Buds4 Pro (X)", "samsung.galaxy-buds4-pro")]
     [InlineData("Galaxy Buds (X)", "samsung.galaxy-buds")]
     [InlineData("Galaxy Buds+ (X)", "samsung.galaxy-buds-plus")]
     public void SampleNames_ResolveToTheSamsungDriver(string name, string entryId)

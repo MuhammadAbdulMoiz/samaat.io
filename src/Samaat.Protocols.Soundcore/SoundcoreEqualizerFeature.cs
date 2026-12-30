@@ -15,6 +15,9 @@ namespace Samaat.Protocols.Soundcore;
 /// </summary>
 public sealed class SoundcoreEqualizerFeature : IEqualizerFeature, IAsyncDisposable
 {
+    // Newer models number Bass booster 7E 7E instead of 2.
+    private const int BassBoosterAlias = 0x7E7E;
+
     private readonly SoundcoreSession _session;
     private readonly SoundcoreModel _model;
     private readonly Lock _gate = new();
@@ -64,7 +67,11 @@ public sealed class SoundcoreEqualizerFeature : IEqualizerFeature, IAsyncDisposa
         return ValueTask.CompletedTask;
     }
 
-    private int? IdOf(int? raw) => raw is { } r && Presets.Any(p => p.Id == r) ? r : null;
+    private int? IdOf(int? raw)
+    {
+        var id = raw == BassBoosterAlias ? 2 : raw;
+        return Presets.Any(p => p.Id == id) ? id : null;
+    }
 
     private void OnMessage(SoundcoreMessage message)
     {

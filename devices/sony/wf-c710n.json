@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware: model from BudsLink (https://github.com/maniacx/BudsLink @ 663e7d14, src/lib/devices/sony/deviceConfigs); protocol in docs/protocols/sony.md. A lead, not evidence.
+  "id": "sony.wf-c710n",
+  "displayName": "WF-C710N",
+  "manufacturer": "Sony",
+  "driver": "sony-mdr",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "WF-C710N".
+    "namePattern": "WF-C710N"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  "notes": "Works with WF-C710N over Sony's RFCOMM protocol (v2). Battery and noise mode are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

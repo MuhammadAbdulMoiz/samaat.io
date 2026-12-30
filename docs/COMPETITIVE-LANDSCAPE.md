@@ -77,3 +77,10 @@ Another project's model list is a lead, not evidence: a ported model stays `"ver
 - PairFree on F-Droid: [io.github.omegadestroyer.pairfree](https://f-droid.org/packages/io.github.omegadestroyer.pairfree/) (licence "GPL-3.0-or-later", "no internet access").
 - BudsLink: [AUR budslink-git](https://aur.archlinux.org/packages/budslink-git) (GPL-3.0-or-later), [LinuxLinks](https://www.linuxlinks.com/budslink-monitor-control-bluetooth-earbuds/), [Linuxiac](https://linuxiac.com/budslink-brings-airpods-and-galaxy-buds-controls-to-linux/) (brand list).
 - Gadgetbridge's upstream is [Codeberg](https://codeberg.org/Freeyourgadget/Gadgetbridge); its current device list is at [gadgetbridge.org/gadgets](https://gadgetbridge.org/gadgets/) (*not reached from this session*).
+
+## Update, 2026-12-30: 75 projects read
+
+A second search read 75 projects and ported from, or took recordings from, 20. Per-brand sources, licences and the brands left out are in [the decision](decisions/2026-12-30-more-earbuds.md). For the next round:
+
+- **Bluetooth LE control on its own address** (JBL, QCY, TOZO, Baseus, Fairbuds): [jbl-on-mac](https://github.com/aimpr0xy/jbl-on-mac) (GPL-3.0, from traffic captures), [JBLProtocol4](https://github.com/NeoHBz/JBLProtocol4), [qcy-control-macos](https://github.com/Muyubu1/qcy-control-macos), [qcyx](https://github.com/allansomensi/qcyx), [tozo-control](https://github.com/GabriWar/tozo-control), [fairbuds](https://github.com/jurf/fairbuds) (MIT).
+- **Same chip, more brands:** oraimo's Bluetrum "AB Mate" protocol and Airoha's RACE are shared by many low-cost earbuds. One owner's report is enough to add a model.

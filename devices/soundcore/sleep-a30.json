@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware: name and features come from OpenSCQ30's model list (https://github.com/Oppzippy/OpenSCQ30 @ b9d2bab0, README and lib/src/devices/soundcore/d1301.rs). A lead, not evidence.
+  "id": "soundcore.sleep-a30",
+  "displayName": "Sleep A30",
+  "manufacturer": "Soundcore",
+  "driver": "soundcore-spp",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "Soundcore Sleep A30".
+    "namePattern": "^(Anker )?(Soundcore )?Sleep A30$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right"],
+  "verifiedFirmware": [],
+  "notes": "Works with Sleep A30 over Soundcore's RFCOMM protocol, ported from OpenSCQ30. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

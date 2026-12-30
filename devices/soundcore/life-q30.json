@@ -5,8 +5,8 @@
   "manufacturer": "Soundcore",
   "driver": "soundcore-spp",
   "match": {
-    // Matched against the Bluetooth name, e.g. "Soundcore Life Q30".
-    "namePattern": "Life Q30"
+    // Matched against the Bluetooth name, e.g. "Soundcore Life Q30"; newer ones say "Soundcore Q30".
+    "namePattern": "(Life|Soundcore) Q30$"
   },
   "verified": false,
   "features": ["battery.combined", "noise.anc", "noise.transparency", "eq.presets"],

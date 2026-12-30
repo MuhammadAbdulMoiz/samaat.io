@@ -16,6 +16,7 @@ public sealed class NothingNoiseControlFeature : INoiseControlFeature, IAsyncDis
 {
     private readonly NothingSession _session;
     private readonly bool _ownsSession;
+    private readonly NothingModel _model;
     private readonly Lock _gate = new();
     private NoiseControlState _current = new(NoiseMode.Off);
     private byte _lastNoiseCancelling = NothingAnc.DefaultNoiseCancelling;
@@ -24,6 +25,7 @@ public sealed class NothingNoiseControlFeature : INoiseControlFeature, IAsyncDis
     {
         _session = session;
         _ownsSession = ownsSession;
+        _model = model;
         Options = new NoiseControlOptions(model.NoiseModes);
         if (NothingAnc.RawOf(first) is { } raw)
         {
@@ -39,7 +41,7 @@ public sealed class NothingNoiseControlFeature : INoiseControlFeature, IAsyncDis
 
     public CapabilitySource Source => CapabilitySource.RuntimeQuery;
 
-    public Verification Verification => Verification.Verified;
+    public Verification Verification => _model.Verification;
 
     public CapabilityAccess Access => _session.AllowWrites ? CapabilityAccess.ReadWrite : CapabilityAccess.ReadOnly;
 
@@ -65,7 +67,7 @@ public sealed class NothingNoiseControlFeature : INoiseControlFeature, IAsyncDis
 
         if (!_session.AllowWrites)
         {
-            return CommandResult.Unsupported(NothingDriver.ReadOnlyMessage);
+            return CommandResult.Unsupported(_model.ReadOnlyMessage);
         }
 
         byte raw;
@@ -137,7 +139,7 @@ public sealed class NothingNoiseControlFeature : INoiseControlFeature, IAsyncDis
                 _lastNoiseCancelling = raw;
             }
 
-            if (NothingAnc.ModeOf(raw) is not { } mode || _current.Mode == mode)
+            if (NothingAnc.ModeOf(_model, raw) is not { } mode || _current.Mode == mode)
             {
                 return;
             }

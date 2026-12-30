@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware by Samaat: from bose-rfcomm (https://github.com/kaledcorona/bose-rfcomm @ bb97860f), which recorded one. A lead, not evidence.
+  "id": "bose.sport-earbuds",
+  "displayName": "Bose Sport Earbuds",
+  "manufacturer": "Bose",
+  "driver": "bose-bmap",
+  "match": {
+    // Matched against the Bluetooth name.
+    "namePattern": "^(LE-)?Bose Sport Earbuds$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right"],
+  "verifiedFirmware": [],
+  "notes": "Works with Bose Sport Earbuds over BMAP on a numbered Bluetooth channel. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

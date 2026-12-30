@@ -1,0 +1,15 @@
+{
+  // Not observed on hardware: name and features come from OpenSCQ30's model list (https://github.com/Oppzippy/OpenSCQ30 @ b9d2bab0, README and lib/src/devices/soundcore/a3949.rs). A lead, not evidence.
+  "id": "soundcore.r50i",
+  "displayName": "Soundcore R50i",
+  "manufacturer": "Soundcore",
+  "driver": "soundcore-spp",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "Soundcore R50i".
+    "namePattern": "^(Anker )?Soundcore R50i$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "eq.presets"],
+  "verifiedFirmware": [],
+  "notes": "Works with Soundcore R50i over Soundcore's RFCOMM protocol, ported from OpenSCQ30. Battery and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}
