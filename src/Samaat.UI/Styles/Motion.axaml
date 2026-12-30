@@ -70,23 +70,6 @@
     </Style.Animations>
   </Style>
 
-  <!-- The rings behind the earbuds: they open or close with the noise mode, and one ring runs outwards on connect -->
-  <Style Selector=":is(Control).motion ui|SoundWaves">
-    <Setter Property="Transitions">
-      <Transitions>
-        <DoubleTransition Property="Reach" Duration="0:0:0.42" Easing="0.23,1,0.32,1" />
-      </Transitions>
-    </Setter>
-  </Style>
-  <Style Selector=":is(Control).motion ui|SoundWaves.linked">
-    <Style.Animations>
-      <Animation Duration="0:0:0.9" Easing="0.23,1,0.32,1">
-        <KeyFrame Cue="0%"><Setter Property="Pulse" Value="0" /></KeyFrame>
-        <KeyFrame Cue="100%"><Setter Property="Pulse" Value="1" /></KeyFrame>
-      </Animation>
-    </Style.Animations>
-  </Style>
-
   <!-- The stage: its light turns to the next device's colour, its sound rings follow the noise mode, and one ring runs out on connect -->
   <Style Selector=":is(Control).motion ui|LitStage">
     <Setter Property="Transitions">

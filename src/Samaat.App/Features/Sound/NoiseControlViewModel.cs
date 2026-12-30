@@ -102,8 +102,10 @@ public sealed partial class NoiseControlViewModel : ObservableObject, IDisposabl
     public double OutsideSound => NoiseControlPresentation.OutsideSound(
         _feature is not null && _device.Connection == ConnectionState.Connected ? SelectedMode : null);
 
-    /// <summary>Beside the title: what the chosen mode does, or why it can't be changed right now.</summary>
-    public string CaptionText => CanControl && !IsBusy ? NoiseControlPresentation.Description(SelectedMode) : StatusText.TrimEnd('.');
+    /// <summary>Beside the title: what the chosen mode does, why it can't be changed right now, or that nobody tried it on a real pair.</summary>
+    public string CaptionText => !CanControl || IsBusy ? StatusText.TrimEnd('.')
+        : _feature?.Verification == Verification.Unverified ? "Not tried on a real pair yet"
+        : NoiseControlPresentation.Description(SelectedMode);
 
     public string SelectedModeLabel => NoiseControlPresentation.Label(SelectedMode);
 

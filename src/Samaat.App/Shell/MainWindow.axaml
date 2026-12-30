@@ -91,15 +91,15 @@
             </Grid>
             <Button.Flyout>
               <MenuFlyout Placement="RightEdgeAlignedBottom">
-                <MenuItem Header="Studio" InputGesture="Ctrl+Shift+1" Command="{Binding SetDashboardCommand}" CommandParameter="{x:Static core:DashboardView.Studio}"
+                <MenuItem Header="Studio" InputGesture="Ctrl+Shift+D1" Command="{Binding SetDashboardCommand}" CommandParameter="{x:Static core:DashboardView.Studio}"
                           AutomationProperties.Name="Studio layout: every control, one device at a time">
                   <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Check}" Width="12" Height="12" Foreground="{DynamicResource Samaat.Text}" IsVisible="{Binding Settings.IsStudioView}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="Focus" InputGesture="Ctrl+Shift+2" Command="{Binding SetDashboardCommand}" CommandParameter="{x:Static core:DashboardView.Focus}"
+                <MenuItem Header="Focus" InputGesture="Ctrl+Shift+D2" Command="{Binding SetDashboardCommand}" CommandParameter="{x:Static core:DashboardView.Focus}"
                           AutomationProperties.Name="Focus layout: one device, big and simple">
                   <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Check}" Width="12" Height="12" Foreground="{DynamicResource Samaat.Text}" IsVisible="{Binding Settings.IsFocusView}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="Glance" InputGesture="Ctrl+Shift+3" Command="{Binding SetDashboardCommand}" CommandParameter="{x:Static core:DashboardView.Glance}"
+                <MenuItem Header="Glance" InputGesture="Ctrl+Shift+D3" Command="{Binding SetDashboardCommand}" CommandParameter="{x:Static core:DashboardView.Glance}"
                           AutomationProperties.Name="Glance layout: every device's battery, in a small window">
                   <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Check}" Width="12" Height="12" Foreground="{DynamicResource Samaat.Text}" IsVisible="{Binding Settings.IsGlanceView}" /></MenuItem.Icon>
                 </MenuItem>
@@ -231,7 +231,7 @@
           <!-- Device page: the stage across the whole width, with who it is, the tabs and, on Overview, the earbuds; then the page -->
           <StackPanel x:Name="DeviceLayout" IsVisible="{Binding ShowStudio}" AutomationProperties.Name="Studio layout" Spacing="20">
             <Panel x:Name="Stage" Margin="-24,-24,-24,0" Classes="stage" Classes.low="{Binding !IsOverview}">
-              <ui:LitStage ShieldTilt="0.335" Tone="{Binding SelectedDevice.Tone}" Reach="{Binding SelectedDevice.NoiseControl.OutsideSound, FallbackValue=1}"
+              <ui:LitStage ShieldTilt="0.46" Tone="{Binding SelectedDevice.Tone}" Reach="{Binding SelectedDevice.NoiseControl.OutsideSound, FallbackValue=1}"
                            Classes.linked="{Binding SelectedDevice.IsConnected, FallbackValue=False}" Classes.away="{Binding !SelectedDevice.IsConnected, FallbackValue=False}" />
               <StackPanel Classes="onStage" Margin="28,24,28,16" Spacing="16" MaxWidth="1360">
                 <c:SplitPanel x:Name="DeviceHeader" MinPrimaryWidth="220" Spacing="16">

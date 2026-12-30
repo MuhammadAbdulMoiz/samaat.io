@@ -29,12 +29,12 @@
       <SolidColorBrush x:Key="Samaat.OnGo" Color="#101113" />
       <!-- On the lit stage (LitStage): text, quieter text, the unlit part of a ring, and the keys on it -->
       <SolidColorBrush x:Key="Samaat.Stage.Ink" Color="#FFFFFF" />
-      <SolidColorBrush x:Key="Samaat.Stage.Soft" Color="#E6FFFFFF" />
+      <SolidColorBrush x:Key="Samaat.Stage.Soft" Color="#F0FFFFFF" />
       <SolidColorBrush x:Key="Samaat.Stage.Track" Color="#52000000" />
       <SolidColorBrush x:Key="Samaat.Stage.Key" Color="#2EFFFFFF" />
       <SolidColorBrush x:Key="Samaat.Stage.Dim" Color="#8CFFFFFF" />
       <SolidColorBrush x:Key="Samaat.Stage.Warn" Color="#FFC670" />
-      <SolidColorBrush x:Key="Samaat.Stage.Critical" Color="#FFB3A8" />
+      <SolidColorBrush x:Key="Samaat.Stage.Critical" Color="#FFBDB3" />
       <SolidColorBrush x:Key="Samaat.Stage.Live" Color="#C8F169" />
       <SolidColorBrush x:Key="Samaat.Warn" Color="#FFB547" />
       <SolidColorBrush x:Key="Samaat.WarnSoft" Color="#26FFB547" />

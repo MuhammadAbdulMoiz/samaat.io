@@ -43,6 +43,12 @@ public sealed class LitStage : Control
 
     private const int Rings = 7;
 
+    /// <summary>What's left of a ring beyond the reach: enough to see that sound is being held back, not missing.</summary>
+    private const double Hushed = 0.16;
+
+    /// <summary>What's left of the outermost ring's strength inside the reach.</summary>
+    private const double Farthest = 0.35;
+
     static LitStage() => AffectsRender<LitStage>(ToneProperty, AnchorProperty, FloorProperty, InnerRingProperty, ReachProperty, PulseProperty, LightProperty, ShieldTiltProperty);
 
     private Rect? _drawnAt;
@@ -63,6 +69,15 @@ public sealed class LitStage : Control
 
     /// <summary>How closed the ring around the device is: 1 when hardly any sound comes in, 0 from halfway on.</summary>
     public static double Shield(double reach) => Math.Clamp((0.6 - reach) / 0.35, 0, 1);
+
+    /// <summary>The strength of ring <paramref name="ring"/> (1 is the innermost) of <paramref name="count"/>, before <see cref="RingOpacity"/>.</summary>
+    public static double RingStrength(int ring, int count, double reach)
+    {
+        var fade = 1 - ((1 - Farthest) * (ring - 1) / Math.Max(1, count - 1));
+        // The edge of the reach is one ring wide, so it glides instead of ticking from ring to ring.
+        var inside = Math.Clamp((Math.Clamp(reach, 0, 1) * count) - ring + 1, 0, 1);
+        return fade * (Hushed + ((1 - Hushed) * inside));
+    }
 
     /// <summary>Where the anchor is on the stage, or null while it isn't shown.</summary>
     private Rect? AnchorBox() =>
@@ -155,6 +170,7 @@ public sealed class LitStage : Control
         {
             // A page's short header: the same light from further away.
             Glow(new Point(width * 0.72, height * 0.3), width * 0.55, height * 0.7, shades.Pool, 0.8);
+            FadeOut();
             return;
         }
 
@@ -162,15 +178,19 @@ public sealed class LitStage : Control
         Glow(new Point(center.X, center.Y - (inner * 0.32)), inner * 1.5, inner * 0.95, shades.Halo, 1);
         Glow(center, inner * 1.55, Math.Max(130 * scale, 90), shades.Pool, 1);
         Glow(new Point(center.X, center.Y - (14 * scale)), inner * 1.02, inner * 0.3, shades.Core, 0.9);
+        FadeOut();
 
         // Everything is out by the front edge, where the page goes on (StageGlow).
-        var fade = Math.Min(72, height / 3);
-        context.FillRectangle(new LinearGradientBrush
+        void FadeOut()
         {
-            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
-            EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
-            GradientStops = [new GradientStop(Color.FromArgb(0, shades.Front.R, shades.Front.G, shades.Front.B), 0), new GradientStop(shades.Front, 1)],
-        }, new Rect(0, height - fade, width, fade));
+            var fade = Math.Min(72, height / 3);
+            context.FillRectangle(new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+                GradientStops = [new GradientStop(Color.FromArgb(0, shades.Front.R, shades.Front.G, shades.Front.B), 0), new GradientStop(shades.Front, 1)],
+            }, new Rect(0, height - fade, width, fade));
+        }
 
         void Glow(Point middle, double across, double down, Color color, double strength)
         {
@@ -212,7 +232,7 @@ public sealed class LitStage : Control
 
         for (var i = 1; i <= Rings; i++)
         {
-            Ring(inner + (step * (i - 1)), (dark ? 0.34 : 0.26) * (0.4 + (0.6 * Light)) * SoundWaves.RingStrength(i, Rings, Reach), 1.25);
+            Ring(inner + (step * (i - 1)), (dark ? 0.34 : 0.26) * (0.4 + (0.6 * Light)) * RingStrength(i, Rings, Reach), 1.25);
         }
 
         // Cancelling closes a ring of light around the device; Adaptive closes it part of the way.

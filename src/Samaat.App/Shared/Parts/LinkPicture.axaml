@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Samaat.UI.Controls"
+             x:Class="Samaat.App.Shared.Parts.LinkPicture"
+             AutomationProperties.AccessibilityView="Raw">
+  <!-- The phone and this computer, with the earbuds between them -->
+  <Border CornerRadius="{StaticResource Samaat.Radius.Tile}" ClipToBounds="True">
+    <Panel Height="152">
+      <ui:LitStage Anchor="{Binding #Between}" Floor="20" InnerRing="190" Reach="0.6" />
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16" MaxWidth="440" Margin="32,0">
+        <Border Classes="linkEnd"><PathIcon Data="{StaticResource Icon.Laptop}" /></Border>
+        <ui:MoveTrack x:Name="Between" Grid.Column="1" Position="0.5" LineBrush="{DynamicResource Samaat.Stage.Dim}" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <ui:BudArt Piece="LeftBud" Height="80" />
+            <ui:BudArt Piece="RightBud" Height="80" />
+          </StackPanel>
+        </ui:MoveTrack>
+        <Border Grid.Column="2" Classes="linkEnd"><PathIcon Data="{StaticResource Icon.Phone}" /></Border>
+      </Grid>
+    </Panel>
+  </Border>
+</UserControl>

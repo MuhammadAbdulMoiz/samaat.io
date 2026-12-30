@@ -141,7 +141,7 @@ public class RoundTwoTests
         var noise = vm.SelectedDevice!.NoiseControl;
         Assert.True(noise.IsToggle);
 
-        var tiles = Shown<Button>(window).Where(b => b.Classes.Contains("noiseTile")).ToList();
+        var tiles = Shown<Button>(window).Where(b => b.Classes.Contains("key")).ToList();
         Assert.Equal(["Noise cancelling", "Off"], tiles.Select(AutomationProperties.GetName));
         tiles[0].Command!.Execute(null);
         await noise.PendingCommand;
@@ -153,17 +153,24 @@ public class RoundTwoTests
     }
 
     [AvaloniaFact]
-    public async Task NoiseTiles_ShowHowMuchEachModeLetsIn()
+    public async Task EveryNoiseMode_HasItsOwnPicture_AndTheLightSitsUnderTheChosenOne()
     {
         var (window, vm) = await ShowAsync();
         Select(vm, "Buds Pro");
+        var keys = Shown<Button>(window).Where(b => b.Classes.Contains("key")).ToList();
+        Assert.Equal(4, keys.Select(k => k.GetVisualDescendants().OfType<ModeGlyph>().Single().Kind).Distinct().Count());
 
-        var reach = Shown<Button>(window).Where(b => b.Classes.Contains("noiseTile"))
-            .ToDictionary(b => AutomationProperties.GetName(b)!, b => b.GetVisualDescendants().OfType<SoundWaves>().Single().Reach);
+        var noise = vm.SelectedDevice!.NoiseControl;
+        var light = Shown<SlidingKeys>(window).Single();
+        foreach (var key in keys)
+        {
+            key.Command!.Execute(null);
+            await noise.PendingCommand;
+            Pump();
+            var place = key.TranslatePoint(default, light)!.Value.X;
+            Assert.Equal((place, place + key.Bounds.Width), (light.From, light.To));
+        }
 
-        Assert.True(reach["Noise cancelling"] < reach["Adaptive"]);
-        Assert.True(reach["Adaptive"] < reach["Off"]);
-        Assert.True(reach["Off"] < reach["Transparency"]);
         await CloseAsync(window, vm);
     }
 

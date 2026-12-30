@@ -4,6 +4,7 @@
              xmlns:set="using:Samaat.Core.Settings"
              xmlns:phone="using:Samaat.App.Features.Phone"
              xmlns:c="using:Samaat.App.Shared.Controls"
+             xmlns:parts="using:Samaat.App.Shared.Parts"
              xmlns:ui="using:Samaat.UI.Controls"
              xmlns:uilogo="using:Samaat.UI"
              x:Class="Samaat.App.Features.Settings.SettingsPage"
@@ -372,6 +373,8 @@
                   VerticalAlignment="Center" Margin="12,0,0,0" />
         </Grid>
 
+        <parts:LinkPicture Margin="0,8" />
+
         <Border Classes="alert critical" IsVisible="{Binding HasError}" HorizontalAlignment="Left">
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
             <PathIcon Data="{StaticResource Icon.Warning}" Width="14" Height="14" VerticalAlignment="Top" Margin="0,1,0,0" />
@@ -469,9 +472,17 @@
 
     </StackPanel>
 <Border Classes="panel" IsVisible="{Binding IsAbout}">
-<Grid ColumnDefinitions="Auto,*">
-  <Image Source="{x:Static uilogo:Logo.Image}" Width="40" Height="40" VerticalAlignment="Top" AutomationProperties.Name="Samaat logo" />
-  <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+<StackPanel Spacing="16">
+  <Border CornerRadius="{StaticResource Samaat.Radius.Tile}" ClipToBounds="True">
+    <Panel Height="200">
+      <ui:LitStage Anchor="{Binding #Mark}" Floor="4" InnerRing="150" Reach="0.6" />
+      <Panel Width="104" Height="104" Margin="0,0,0,16">
+        <ui:FloorMirror Of="{Binding #Mark}" />
+        <Image x:Name="Mark" Source="{x:Static uilogo:Logo.Image}" AutomationProperties.Name="Samaat logo" />
+      </Panel>
+    </Panel>
+  </Border>
+  <StackPanel>
     <TextBlock Text="Samaat" Classes="display" FontSize="{StaticResource Samaat.FontSize.Heading}" />
     <TextBlock Text="{Binding VersionText}" Classes="meta" />
     <TextBlock Text="A companion for Bluetooth earbuds from any brand" Classes="meta" TextWrapping="Wrap" />
@@ -485,7 +496,7 @@
       </HyperlinkButton>
     </StackPanel>
   </StackPanel>
-</Grid>
+</StackPanel>
 </Border>
       </StackPanel>
     </DockPanel>

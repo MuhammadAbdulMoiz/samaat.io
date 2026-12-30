@@ -318,6 +318,17 @@
   <Style Selector="Border.sk.lit">
     <Setter Property="Background" Value="{DynamicResource Samaat.Faint}" />
   </Style>
+  <Style Selector="Border.linkEnd">
+    <Setter Property="Width" Value="56" />
+    <Setter Property="Height" Value="56" />
+    <Setter Property="CornerRadius" Value="{StaticResource Samaat.Radius.Tile}" />
+    <Setter Property="Background" Value="{DynamicResource Samaat.Stage.Key}" />
+  </Style>
+  <Style Selector="Border.linkEnd PathIcon">
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Stage.Ink}" />
+  </Style>
   <Style Selector="Ellipse.skRing">
     <Setter Property="Width" Value="20" />
     <Setter Property="Height" Value="7" />

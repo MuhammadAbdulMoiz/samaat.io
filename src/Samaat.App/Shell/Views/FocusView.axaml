@@ -17,7 +17,7 @@
       <StackPanel Spacing="20" DataContext="{Binding SelectedDevice}" x:DataType="overview:DeviceViewModel">
         <!-- The same stage as Studio's, with the room to itself -->
         <Panel Classes="stage" Margin="-24,-24,-24,0">
-          <ui:LitStage ShieldTilt="0.335" Tone="{Binding Tone}" Reach="{Binding NoiseControl.OutsideSound, FallbackValue=1}" Classes.linked="{Binding IsConnected, FallbackValue=False}" Classes.away="{Binding !IsConnected, FallbackValue=False}" />
+          <ui:LitStage ShieldTilt="0.46" Tone="{Binding Tone}" Reach="{Binding NoiseControl.OutsideSound, FallbackValue=1}" Classes.linked="{Binding IsConnected, FallbackValue=False}" Classes.away="{Binding !IsConnected, FallbackValue=False}" />
           <StackPanel Classes="onStage focusStage" Margin="28,28,28,16" Spacing="24">
             <StackPanel Spacing="8" HorizontalAlignment="Center">
               <TextBlock Classes="title" Text="{Binding Name}" TextAlignment="Center" TextWrapping="Wrap" />
