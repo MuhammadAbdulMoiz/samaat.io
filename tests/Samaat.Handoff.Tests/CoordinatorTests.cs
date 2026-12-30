@@ -83,6 +83,7 @@ public class CoordinatorTests
     {
         _phone.ConnectResults.Enqueue(CommandResult.Rejected("no"));
         _device.ConnectResults.Enqueue(CommandResult.Rejected("also no"));
+        _device.ConnectResults.Enqueue(CommandResult.Rejected("still no"));
 
         var result = await Run(HandoffDirection.ToPhone);
 
