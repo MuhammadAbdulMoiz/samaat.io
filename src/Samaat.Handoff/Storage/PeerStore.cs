@@ -179,7 +179,7 @@ public sealed class PeerStore
         }
         catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
         {
-            LastError = $"Paired devices could not be read ({e.Message}); starting unpaired.";
+            LastError = PlainReason.Say("Your paired devices couldn't be read, so Samaat starts without them", e);
             SamaatLog.Warn("Phone link", LastError, e);
             TryKeepCopy();
         }
@@ -220,7 +220,7 @@ public sealed class PeerStore
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException)
         {
-            LastError = $"Paired devices could not be saved: {e.Message}";
+            LastError = PlainReason.Say("Your paired devices couldn't be saved", e);
             SamaatLog.Warn("Phone link", LastError, e);
         }
     }

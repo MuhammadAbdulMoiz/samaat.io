@@ -4,13 +4,17 @@ namespace Samaat.UI.Help;
 public enum HelpFor
 {
     Computer = 1,
+    /// <summary>An Android phone.</summary>
     Phone = 2,
-    Both = Computer | Phone,
+    /// <summary>Apple lets apps see and do less, so some answers differ.</summary>
+    IPhone = 4,
+    Phones = Phone | IPhone,
+    All = Computer | Phones,
 }
 
 /// <summary>One question people ask, and its answer in a few plain sentences.</summary>
 /// <param name="Words">Other words someone might search with.</param>
-public sealed record HelpTopic(string Question, string Answer, string Words, HelpFor For = HelpFor.Both)
+public sealed record HelpTopic(string Question, string Answer, string Words, HelpFor For = HelpFor.All)
 {
     public bool Matches(string word) => Has(Question, word) || Has(Answer, word) || Has(Words, word);
 
@@ -28,6 +32,8 @@ public static class HelpTopics
             "missing find add pair new empty detect", HelpFor.Computer),
         new("My earbuds aren't listed", "Pair them in your phone's Bluetooth settings first. Samaat lists what the phone has paired. Then pull them out of the case and come back here.",
             "missing find add pair new empty detect", HelpFor.Phone),
+        new("My earbuds aren't listed", "Pair them with your iPhone first: Settings, then Bluetooth. Then connect them while Samaat is open. Apple tells apps only about earbuds in use, so the others can't be listed.",
+            "missing find add pair new empty detect", HelpFor.IPhone),
         new("Why does a level show a dash?", "The earbuds haven't sent that level, or this model never does. Many report the case only while its lid is open. Samaat doesn't guess, so it shows a dash.",
             "battery percent unknown case blank – -"),
         new("Why is only one battery level shown?", "Some earbuds and every headset report one level for the whole device. Each bud and the case show up when Samaat knows the model's own language.",
@@ -43,11 +49,13 @@ public static class HelpTopics
         new("Can my earbuds play from two devices?", "Yes, if they have multipoint: a phone and a computer stay connected at once, and the one that plays is heard. Turn it on under Links when your earbuds let Samaat change it.",
             "multipoint two dual connect switch links", HelpFor.Computer),
         new("Can my earbuds play from two devices?", "Yes, if they have multipoint: this phone and a computer stay connected at once, and the one that plays is heard. You find it under Devices on their page when your earbuds let Samaat change it.",
-            "multipoint two dual connect switch links", HelpFor.Phone),
+            "multipoint two dual connect switch links", HelpFor.Phones),
         new("How do I move earbuds to my phone?", "Pair the phone once: Settings, Phone, Pair a phone, then the Computer tab in Samaat on the phone. After that, Links has a button that moves them there and back.",
             "handoff switch android transfer", HelpFor.Computer),
         new("How do I move earbuds to my computer?", "Pair the computer once in the Computer tab. After that, the page of your earbuds has a button that moves them there and back.",
             "handoff switch pc laptop windows transfer", HelpFor.Phone),
+        new("How do I move earbuds to my computer?", "Pair the computer once in the Computer tab. After that, the page of your earbuds has a button that moves them there and back. Keep Samaat open meanwhile: only you can connect or disconnect earbuds on an iPhone, so Samaat asks for a tap.",
+            "handoff switch pc laptop windows transfer", HelpFor.IPhone),
         new("Is there a quicker way to connect?", "Yes. On the list, swipe the picture of your earbuds to the left and let go. That connects them, or disconnects them if they're connected.",
             "swipe fast connect disconnect gesture list", HelpFor.Phone),
         new("Can two people listen at once?", "Yes. Open Sound, then Share audio, and switch on the other output. Most computers manage two headsets.",

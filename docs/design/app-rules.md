@@ -43,7 +43,7 @@ Two habits come from it. An animation is a tool, not a duty: if it answers no qu
 | S26 | Codes work once and end soon | Followed | A pairing code ends after two minutes and works once |
 | S27 | Trust Google and Microsoft emails only if verified | Doesn't apply | No sign-in |
 | S28 | HttpOnly cookies | Doesn't apply | No website |
-| S29 | Plain errors on screen, details in a private log | **Built** | `PlainReason`. A test keeps exception text off the desktop's screens. Two messages in the phone link still show it |
+| S29 | Plain errors on screen, details in a private log | **Built** | `PlainReason`. A test keeps exception text off the desktop's screens and out of the phone link's messages |
 | S30 | HTTPS, no test accounts or debug switches in a release | Followed | The phone link is encrypted; nothing else goes over a network |
 | S31 | Constant-time compare, no slow patterns | Followed | `FixedTimeEquals`; patterns have a time limit |
 
@@ -189,4 +189,4 @@ Two habits come from it. An animation is a tool, not a duty: if it answers no qu
 
 - **S16:** in GitHub, Settings, protect `dev`, `master` and the phone's `main`, and turn on secret scanning with push protection. A weekly code scan can be added when Actions minutes allow it.
 - **P4:** time opening the app, changing a noise mode and moving the earbuds on a real phone.
-- **S29, U22:** the phone link's two messages with system text, and an undo after Forget, wait for the work on the link that is under way.
+- **U22:** an undo after Forget (a paired phone or computer) isn't built yet.

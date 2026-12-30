@@ -489,7 +489,7 @@ public sealed class PhoneLinkHost : IAsyncDisposable
             }
             catch (SocketException ex)
             {
-                ListenError = $"Samaat couldn't listen for your phone: {ex.Message}";
+                ListenError = "Samaat can't wait for your phone on this network right now. Turn the computer's Wi-Fi off and on, then try again.";
                 SamaatLog.Error("Phone link", "Couldn't listen for phones", ex);
                 return;
             }

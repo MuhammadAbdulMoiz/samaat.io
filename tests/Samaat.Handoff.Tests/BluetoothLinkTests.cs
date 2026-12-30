@@ -424,6 +424,19 @@ public sealed class BluetoothLinkTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task APhoneThatCanNeverLinkOverBluetooth_TalksOfWiFiOnly()
+    {
+        _phoneStore.Add(new PairedPeer("pc", "Desk PC", RandomNumberGenerator.GetBytes(32), DateTimeOffset.UnixEpoch, Bluetooth: ComputerRadio));
+        await using var iPhone = new PhoneLinkClient(_phoneStore, "iPhone", new PhoneAgent(_phoneAudio), _bus.CreateListener());
+
+        Assert.Null(iPhone.BluetoothBlocker);
+        Assert.False(iPhone.IsBluetoothReady);
+        Assert.Empty(iPhone.BluetoothComputers);
+        var move = await iPhone.RequestMoveAsync(Buds, HandoffDirection.ToPhone);
+        Assert.Equal("Can't reach Desk PC. Make sure Samaat is running there and both are on the same Wi-Fi.", move.Message);
+    }
+
+    [Fact]
     public async Task AStrangerInRange_GetsNothingFromThePhone_AndNoSessionFromTheComputer()
     {
         await StartPairedAsync();

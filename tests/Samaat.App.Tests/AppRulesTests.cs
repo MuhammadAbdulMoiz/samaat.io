@@ -389,8 +389,9 @@ public class AppRulesTests
             root = System.IO.Path.GetDirectoryName(root)!;
         }
 
-        var shown = new Regex("""(StatusText|Status|ErrorText|Note|Message|Problem)\s*=[^;\n]*\b(e|ex|error|exception|Error)\.(Message|ToString)""");
-        var found = Directory.EnumerateFiles(System.IO.Path.Combine(root, "src", "Samaat.App"), "*.cs", SearchOption.AllDirectories)
+        var shown = new Regex("""(StatusText|Status|ErrorText|LastError|ListenError|Note|Message|Problem)\s*=[^;\n]*\b(e|ex|error|exception|Error)\.(Message|ToString)""");
+        var found = new[] { "Samaat.App", "Samaat.Handoff" }
+            .SelectMany(p => Directory.EnumerateFiles(System.IO.Path.Combine(root, "src", p), "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains("/obj/") && !f.Contains("\\obj\\"))
             .SelectMany(f => File.ReadLines(f).Where(l => shown.IsMatch(l)).Select(l => $"{System.IO.Path.GetFileName(f)}: {l.Trim()}"))
             .ToList();

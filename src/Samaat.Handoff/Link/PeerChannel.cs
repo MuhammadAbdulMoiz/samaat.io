@@ -62,7 +62,7 @@ public sealed class PeerChannel : IAsyncDisposable
                 ?? throw new HandshakeException("The other device closed the connection.");
             if (MessageCodec.Decode(channel._receive.Open(frame)) is not HelloMessage peer)
             {
-                throw new HandshakeException("The other device didn't say hello.");
+                throw HandshakeException.NotUnderstood("The other device didn't say hello.");
             }
 
             channel.PeerHello = peer;
