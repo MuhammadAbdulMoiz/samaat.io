@@ -249,3 +249,17 @@ The owner didn't see enough change after the first pass. Each row is what a pict
 | Equalizer presets as names | Names with the curve the earbuds report |
 | One long Settings page | Five groups; a row on top in a narrow window |
 | "No devices found" | Three steps and the button for the next one |
+
+## The lit stage (2026-12-30)
+
+The owner still didn't like it much. One idea now runs through every screen; the reasons are in the [decision record](../decisions/2026-12-30-lit-stage.md).
+
+| Before | After |
+|---|---|
+| Rings, tiles and panels, each with its own idea | The earbuds stand on a lit stage in a light taken from their own picture |
+| The accent on levels, choices, icons, links and buttons | Levels white, the choice one solid light key, the accent only for what is live |
+| Noise modes as dotted circles that looked alike | A picture per mode; the light under them slides to your choice |
+| The last day as a dotted line | A bar for each hour, in the accent while charging |
+| Menus in the theme's grey boxes | Samaat's own surfaces and corners |
+
+Movement added: the light turns to the next device's colour and its levels count up (420 to 700 ms), the ring closes for Cancelling (700 ms), the key's light slides to the choice, and the lights go down when the earbuds disconnect (600 ms). Reduce motion shows each of these at once.

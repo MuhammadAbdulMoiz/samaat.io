@@ -143,12 +143,12 @@ public sealed class LookTests : IDisposable
 
         device.ChangeLookCommand.Execute("c"); // a model with part photos
         Assert.All(parts, f => Assert.NotNull(f.Photo));
-        Assert.Null(overall.Photo);
+        Assert.NotNull(overall.Photo); // the whole picture
         Assert.False(parts[0].ShowsBudGlyph);
         Assert.False(parts[2].ShowsCaseGlyph);
 
         device.ChangeLookCommand.Execute("b"); // a model with only a full photo
-        Assert.All(device.Figures, f => Assert.Null(f.Photo));
+        Assert.All(device.Figures.Skip(1), f => Assert.Null(f.Photo));
         Assert.True(parts[0].ShowsBudGlyph);
         Assert.True(parts[2].ShowsCaseGlyph);
     }

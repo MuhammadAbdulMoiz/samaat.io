@@ -70,19 +70,65 @@
     </Style.Animations>
   </Style>
 
-  <!-- The rings behind the earbuds: they open or close with the noise mode, and one ring runs outwards on connect -->
-  <Style Selector=":is(Control).motion ui|SoundWaves">
+  <!-- The stage: its light turns to the next device's colour, its sound rings follow the noise mode, and one ring runs out on connect -->
+  <Style Selector=":is(Control).motion ui|LitStage">
     <Setter Property="Transitions">
       <Transitions>
-        <DoubleTransition Property="Reach" Duration="0:0:0.42" Easing="0.23,1,0.32,1" />
+        <ColorTransition Property="Tone" Duration="0:0:0.42" Easing="0.23,1,0.32,1" />
+        <DoubleTransition Property="Reach" Duration="0:0:0.7" Easing="0.23,1,0.32,1" />
+        <DoubleTransition Property="Light" Duration="0:0:0.6" Easing="0.23,1,0.32,1" />
       </Transitions>
     </Setter>
   </Style>
-  <Style Selector=":is(Control).motion ui|SoundWaves.linked">
+  <Style Selector=":is(Control).motion ui|LitStage.linked">
     <Style.Animations>
       <Animation Duration="0:0:0.9" Easing="0.23,1,0.32,1">
         <KeyFrame Cue="0%"><Setter Property="Pulse" Value="0" /></KeyFrame>
         <KeyFrame Cue="100%"><Setter Property="Pulse" Value="1" /></KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+  <Style Selector=":is(Control).motion ui|StageGlow">
+    <Setter Property="Transitions">
+      <Transitions>
+        <ColorTransition Property="Tone" Duration="0:0:0.42" Easing="0.23,1,0.32,1" />
+        <DoubleTransition Property="Light" Duration="0:0:0.6" Easing="0.23,1,0.32,1" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <!-- The big number counts up in step with the rings -->
+  <Style Selector=":is(Control).motion TextBlock.stageFigure">
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="ui:LevelFigure.Count" Duration="0:0:0.7" Easing="0.23,1,0.32,1" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <!-- The light under the chosen key slides to the next one -->
+  <Style Selector=":is(Control).motion ui|SlidingKeys">
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="From" Duration="0:0:0.32" Easing="0.23,1,0.32,1" />
+        <DoubleTransition Property="To" Duration="0:0:0.32" Easing="0.23,1,0.32,1" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector=":is(Control).motion Button.key TextBlock">
+    <Setter Property="Transitions">
+      <Transitions><BrushTransition Property="Foreground" Duration="0:0:0.2" /></Transitions>
+    </Setter>
+  </Style>
+  <Style Selector=":is(Control).motion Button.key ui|ModeGlyph">
+    <Setter Property="Transitions">
+      <Transitions><BrushTransition Property="Foreground" Duration="0:0:0.2" /></Transitions>
+    </Setter>
+  </Style>
+  <!-- The chosen noise mode draws itself: the ring closes, the sound comes in -->
+  <Style Selector=":is(Control).motion Button.key.selected ui|ModeGlyph">
+    <Style.Animations>
+      <Animation Duration="0:0:0.36" Easing="0.23,1,0.32,1">
+        <KeyFrame Cue="0%"><Setter Property="Shown" Value="0" /></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Shown" Value="1" /></KeyFrame>
       </Animation>
     </Style.Animations>
   </Style>

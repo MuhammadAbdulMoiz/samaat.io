@@ -40,6 +40,12 @@ The command and attribute layouts used by `src/Samaat.Protocols.Jieli` for noise
 
 `src/Samaat.Platform.Windows/WasapiBackend.cs` uses [NAudio](https://github.com/naudio/NAudio) (`NAudio.Wasapi`, `NAudio.Core`) for WASAPI loopback capture and playback. NAudio is licensed under the MIT License, Copyright (c) Mark Heath & contributors.
 
+## Archivo
+
+The numbers and headings are set in Archivo by Omnibus-Type and the Archivo Project Authors, from
+https://github.com/Omnibus-Type/Archivo, under the SIL Open Font License 1.1. The licence text is in
+`src/Samaat.UI/Assets/Fonts/Archivo-OFL.txt`.
+
 ## Ported protocol code
 
 Code ported from other open-source projects under the porting rule in [CONTRIBUTING.md](CONTRIBUTING.md#protocol-work-and-licences). Each ported file carries a provenance header naming its source; `ProvenanceTests` checks that every source in a header is listed here. Ported files are licensed GPL-3.0-or-later as part of Samaat; the original licence and copyright notice are kept below.

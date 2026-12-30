@@ -3,12 +3,20 @@
              xmlns:ui="using:Samaat.UI.Controls"
              x:Class="Samaat.App.Shared.Parts.EmptyPicture"
              AutomationProperties.AccessibilityView="Raw">
-  <!-- Nothing connected yet: a pair of earbuds with all their rings still quiet -->
-  <Panel Width="420" Height="180" ClipToBounds="True">
-    <ui:SoundWaves Classes="heroRings" Count="7" Reach="0" />
-    <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center">
-      <ui:BudArt Piece="LeftBud" Height="112" />
-      <ui:BudArt Piece="RightBud" Height="112" />
-    </StackPanel>
-  </Panel>
+  <!-- Nothing connected yet: the stage is set, the rings on the floor are unlit -->
+  <Border CornerRadius="{StaticResource Samaat.Radius.Panel}" ClipToBounds="True">
+    <Panel Width="520" Height="240">
+      <ui:LitStage Anchor="{Binding #Pair}" Floor="30" InnerRing="230" Reach="0.6" />
+      <StackPanel x:Name="Pair" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,24">
+        <Panel Classes="standing" Width="152" Height="180">
+          <ui:BatteryRing Classes="floor" HasValue="False" Thickness="5" />
+          <ui:BudArt Piece="LeftBud" Height="136" Margin="0,0,0,28" />
+        </Panel>
+        <Panel Classes="standing" Width="152" Height="180">
+          <ui:BatteryRing Classes="floor" HasValue="False" Thickness="5" />
+          <ui:BudArt Piece="RightBud" Height="136" Margin="0,0,0,28" />
+        </Panel>
+      </StackPanel>
+    </Panel>
+  </Border>
 </UserControl>

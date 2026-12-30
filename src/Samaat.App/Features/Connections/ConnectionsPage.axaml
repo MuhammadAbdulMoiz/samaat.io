@@ -90,7 +90,7 @@
 
         <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding ShowSetup}">
           <TextBlock Text="{Binding SetupText}" Classes="meta" TextWrapping="Wrap" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Classes="ghost" Content="Pair a phone" Command="{Binding OpenSettingsCommand}" VerticalAlignment="Center" Margin="12,0,0,0" />
+          <Button Grid.Column="1" Classes="subtle" Content="Pair a phone" Command="{Binding OpenSettingsCommand}" VerticalAlignment="Center" Margin="12,0,0,0" />
         </Grid>
 
         <ItemsControl ItemsSource="{Binding Targets}" IsVisible="{Binding HasPhones}">
@@ -125,14 +125,15 @@
               <PathIcon Data="{StaticResource Icon.Laptop}" Width="16" Height="16" />
             </Border>
             <ui:MoveTrack Grid.Column="1" Position="{Binding TrackPosition}">
-              <!-- What moves: a pair of earbuds, or a headset -->
+              <!-- What moves: the device itself, or Samaat's drawing of earbuds or a headset -->
               <Panel DataContext="{Binding $parent[UserControl].DataContext}" x:DataType="overview:DeviceViewModel">
-                <StackPanel Orientation="Horizontal" Spacing="2" IsVisible="{Binding HasBuds}">
+                <Image Source="{Binding ArtworkImage}" Height="44" MaxWidth="64" Stretch="Uniform" IsVisible="{Binding HasArtworkImage}" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                <StackPanel Orientation="Horizontal" Spacing="2" IsVisible="{Binding ShowDrawnBuds}">
                   <ui:BudArt Piece="LeftBud" Height="32" />
                   <ui:BudArt Piece="RightBud" Height="32" />
                 </StackPanel>
                 <PathIcon Data="{StaticResource Icon.Headphones}" Width="32" Height="32" Foreground="{DynamicResource Samaat.Text}"
-                          IsVisible="{Binding !HasBuds}" />
+                          IsVisible="{Binding ShowDrawnHeadset}" />
               </Panel>
             </ui:MoveTrack>
             <Border Grid.Column="2" Classes="optionIcon" Classes.on="{Binding IsOnPhone}" HorizontalAlignment="Center">

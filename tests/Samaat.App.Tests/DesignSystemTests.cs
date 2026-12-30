@@ -103,6 +103,14 @@ public class DesignSystemTests
     }
 
     /// <summary>The sparkle reads as "AI magic". Samaat has none, so every icon names what it does (unslop audit).</summary>
+    /// <summary>A bare digit is read as a key's number, so a menu that means Ctrl+Shift+1 says "Ctrl+Shift+Cancel".</summary>
+    [Theory]
+    [MemberData(nameof(MarkupFiles))]
+    public void Markup_NamesDigitKeysAsKeys(string file)
+    {
+        Assert.Empty(Violations(file, new Regex(@"Gesture=""[^""]*\+\d""")));
+    }
+
     [Theory]
     [MemberData(nameof(MarkupFiles))]
     public void Markup_DoesNotUseTheSparkleIcon(string file)

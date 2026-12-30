@@ -176,9 +176,9 @@ public static class NoiseControlPresentation
 
     public static string Description(NoiseMode mode) => mode switch
     {
-        NoiseMode.NoiseCancelling => "Block out the world",
-        NoiseMode.Adaptive => "Adjusts to your surroundings",
-        NoiseMode.Transparency => "Hear what's around you",
-        _ => "No processing",
+        NoiseMode.NoiseCancelling => "Quiets the room",
+        NoiseMode.Adaptive => "Follows the noise around you",
+        NoiseMode.Transparency => "Lets the room in",
+        _ => "Leaves the room as it is",
     };
 }

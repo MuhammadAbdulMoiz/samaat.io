@@ -337,7 +337,14 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     }
 
     [RelayCommand]
-    public Task RefreshDevicesAsync() => _registry.RefreshAsync();
+    public async Task RefreshDevicesAsync()
+    {
+        await _registry.RefreshAsync();
+        if (SelectedDevice is { } device)
+        {
+            await device.RefreshCommand.ExecuteAsync(null); // the levels too: one button for "look again"
+        }
+    }
 
     [RelayCommand]
     private void DismissAlerts() => Alerts.Clear();

@@ -7,16 +7,27 @@
   <!-- The level over the last day and a guess at the time left; both only from levels Samaat saw itself -->
   <Border Classes="panel">
     <DockPanel DataContext="{Binding Trend}" x:DataType="overview:BatteryTrendViewModel">
-      <StackPanel DockPanel.Dock="Top" Spacing="2">
-        <TextBlock Text="Battery over time" Classes="panelTitle" />
-        <TextBlock Text="{Binding Headline}" Classes="trendHeadline" TextWrapping="Wrap" Margin="0,8,0,0" />
-        <TextBlock Text="{Binding Note}" Classes="meta" TextWrapping="Wrap" />
-      </StackPanel>
-      <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" IsVisible="{Binding HasLine}" Margin="0,4,0,0">
-        <TextBlock Text="{Binding StartText}" Classes="meta" />
-        <TextBlock Grid.Column="1" Text="Now" Classes="meta" />
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+        <TextBlock Text="{Binding Title}" Classes="panelTitle" />
+        <TextBlock Grid.Column="1" Text="{Binding CardText}" ToolTip.Tip="{Binding Note}" Classes="meta" VerticalAlignment="Center" HorizontalAlignment="Right"
+                   TextTrimming="CharacterEllipsis" />
       </Grid>
-      <ui:TrendLine MinHeight="88" Margin="0,12,0,0" Runs="{Binding Runs}" AutomationProperties.Name="{Binding AccessibleText}" />
+      <!-- What the colours mean, only for those that show -->
+      <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" IsVisible="{Binding HasLevels}">
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,16,0" IsVisible="{Binding ShowsCharging}">
+          <Ellipse Classes="liveDot" VerticalAlignment="Center" />
+          <TextBlock Text="Charging" Classes="meta" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowsAway}">
+          <Ellipse Classes="awayDot" VerticalAlignment="Center" />
+          <TextBlock Text="Not connected" Classes="meta" />
+        </StackPanel>
+      </WrapPanel>
+      <Panel Margin="0,12,0,0" MinHeight="108">
+        <ui:DayBars Bars="{Binding Bars}" Marks="{Binding Marks}" IsVisible="{Binding HasLevels}" AutomationProperties.Name="{Binding AccessibleText}" />
+        <TextBlock Text="{Binding Note}" Classes="meta" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="220" VerticalAlignment="Center"
+                   HorizontalAlignment="Center" IsVisible="{Binding !HasLevels}" />
+      </Panel>
     </DockPanel>
   </Border>
 </UserControl>

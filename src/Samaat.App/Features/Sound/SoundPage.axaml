@@ -79,7 +79,7 @@
                     <Grid ColumnDefinitions="*,Auto">
                       <TextBlock Text="{Binding Label}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
                       <PathIcon Grid.Column="1" Data="{StaticResource Icon.Check}" Width="14" Height="14" VerticalAlignment="Center"
-                                Foreground="{DynamicResource Samaat.Accent}" IsVisible="{Binding IsSelected}" />
+                                Foreground="{DynamicResource Samaat.OnChoice}" IsVisible="{Binding IsSelected}" />
                     </Grid>
                   </StackPanel>
                 </Button>

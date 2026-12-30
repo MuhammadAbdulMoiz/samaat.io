@@ -91,9 +91,9 @@ public class MotionTests
 
         Assert.DoesNotContain("motion", window.Classes);
         Assert.All(Panels(window), p => Assert.Equal(1, p.Opacity));
-        Assert.All(All<SoundWaves>(window), w => Assert.Equal(0, w.Pulse));
+        Assert.All(All<LitStage>(window), w => Assert.Equal(0, w.Pulse));
         // Press feedback keeps its transition object but has nothing to move to (Gauges.axaml); everything else has none.
-        Assert.All(All<Visual>(window).Where(v => v is SoundWaves or MoveTrack or Ellipse { Name: "Knob" } or Border { Name: "Track" }),
+        Assert.All(All<Visual>(window).Where(v => v is LitStage or MoveTrack or Ellipse { Name: "Knob" } or Border { Name: "Track" }),
             v => Assert.True(v.Transitions is null or { Count: 0 }, $"{v.GetType().Name} still glides"));
         await CloseAsync(window, vm);
     }
@@ -191,7 +191,7 @@ public class MotionTests
     {
         var (window, vm) = await ShowAsync(reduceMotion: true);
         var noise = vm.SelectedDevice!.NoiseControl;
-        var waves = All<SoundWaves>(window).First(w => w.IsEffectivelyVisible);
+        var waves = All<LitStage>(window).First(w => w is { IsEffectivelyVisible: true, Anchor: not null });
 
         foreach (var mode in new[] { NoiseMode.NoiseCancelling, NoiseMode.Transparency })
         {
@@ -209,13 +209,13 @@ public class MotionTests
     {
         for (var ring = 1; ring <= 8; ring++)
         {
-            Assert.True(SoundWaves.RingStrength(ring, 8, 0.25) <= SoundWaves.RingStrength(ring, 8, 1));
-            Assert.True(SoundWaves.RingStrength(ring, 8, 0) > 0, "a hushed ring still shows");
+            Assert.True(LitStage.RingStrength(ring, 8, 0.25) <= LitStage.RingStrength(ring, 8, 1));
+            Assert.True(LitStage.RingStrength(ring, 8, 0) > 0, "a hushed ring still shows");
         }
 
         // The innermost rings are the wearer's own sound: noise cancelling leaves them alone.
-        Assert.Equal(SoundWaves.RingStrength(1, 8, 1), SoundWaves.RingStrength(1, 8, 0.25), 6);
-        Assert.True(SoundWaves.RingStrength(5, 8, 0.25) < SoundWaves.RingStrength(5, 8, 1));
+        Assert.Equal(LitStage.RingStrength(1, 8, 1), LitStage.RingStrength(1, 8, 0.25), 6);
+        Assert.True(LitStage.RingStrength(5, 8, 0.25) < LitStage.RingStrength(5, 8, 1));
     }
 
     [AvaloniaTheory]

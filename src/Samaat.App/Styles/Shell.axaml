@@ -8,7 +8,8 @@
     <DataTemplate x:Key="DeviceThumb" x:DataType="overview:DeviceViewModel">
       <Border Classes="deviceThumb">
         <Panel>
-          <Image Source="{Binding ArtworkImage}" IsVisible="{Binding HasArtworkImage}" Width="28" Height="28"
+          <ui:LitStage Classes.away="{Binding !IsConnected}" Tone="{Binding Tone}" />
+          <Image Source="{Binding ArtworkImage}" IsVisible="{Binding HasArtworkImage}" Width="38" Height="38"
                  Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
           <StackPanel Orientation="Horizontal" Spacing="1" HorizontalAlignment="Center" VerticalAlignment="Center">
             <StackPanel.IsVisible>
@@ -17,8 +18,8 @@
                 <Binding Path="!HasArtworkImage" />
               </MultiBinding>
             </StackPanel.IsVisible>
-            <ui:BudArt Piece="LeftBud" Height="22" />
-            <ui:BudArt Piece="RightBud" Height="22" />
+            <ui:BudArt Piece="LeftBud" Height="28" />
+            <ui:BudArt Piece="RightBud" Height="28" />
           </StackPanel>
           <PathIcon Classes="thumbGlyph" Data="{StaticResource Icon.Headphones}" Width="18" Height="18">
             <PathIcon.IsVisible>
@@ -37,8 +38,6 @@
   <Style Selector="Border.sidebar">
     <Setter Property="Width" Value="240" />
     <Setter Property="Background" Value="{DynamicResource Samaat.Rail}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Samaat.Border}" />
-    <Setter Property="BorderThickness" Value="0,0,1,0" />
   </Style>
   <Style Selector="Border.sidebar.compact">
     <Setter Property="Width" Value="68" />
@@ -64,34 +63,42 @@
 
   <!-- Device thumbnails in the sidebar: the product photo, or bud glyphs -->
   <Style Selector="Border.deviceThumb">
-    <Setter Property="Width" Value="36" />
-    <Setter Property="Height" Value="36" />
+    <Setter Property="Width" Value="48" />
+    <Setter Property="Height" Value="48" />
     <Setter Property="CornerRadius" Value="{StaticResource Samaat.Radius.Tile}" />
-    <Setter Property="Background" Value="{DynamicResource Samaat.Surface2}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Samaat.Border}" />
-    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="ClipToBounds" Value="True" />
   </Style>
-  <Style Selector="Button.deviceRow.current Border.deviceThumb">
-    <Setter Property="BorderBrush" Value="{DynamicResource Samaat.Accent}" />
+  <Style Selector="Border.sidebar.compact Border.deviceThumb">
+    <Setter Property="Width" Value="44" />
+    <Setter Property="Height" Value="44" />
   </Style>
-  <!-- The drawing is small here, so it's lit: the current device's in the accent, as its glyph always was -->
+  <!-- The drawing is small here, so it's lit -->
   <Style Selector="Border.deviceThumb ui|BudArt">
     <Setter Property="Fill" Value="{DynamicResource Samaat.Muted}" />
     <Setter Property="Face" Value="{DynamicResource Samaat.Text}" />
     <Setter Property="Tip" Value="{DynamicResource Samaat.Faint}" />
     <Setter Property="Edge" Value="{x:Null}" />
   </Style>
-  <Style Selector="Button.deviceRow.current Border.deviceThumb ui|BudArt">
-    <Setter Property="Fill" Value="{DynamicResource Samaat.Accent}" />
-    <Setter Property="Face" Value="{DynamicResource Samaat.Accent}" />
-    <Setter Property="Tip" Value="{DynamicResource Samaat.Accent}" />
-    <Setter Property="Detail" Value="{DynamicResource Samaat.OnAccent}" />
-  </Style>
   <Style Selector="PathIcon.thumbGlyph">
     <Setter Property="Foreground" Value="{DynamicResource Samaat.Muted}" />
   </Style>
   <Style Selector="Button.deviceRow.current PathIcon.thumbGlyph">
-    <Setter Property="Foreground" Value="{DynamicResource Samaat.Accent}" />
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Text}" />
+  </Style>
+  <Style Selector="TextBlock.rowLevel">
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontSize" Value="{StaticResource Samaat.FontSize.PanelTitle}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontFeatures" Value="+tnum" />
+  </Style>
+  <Style Selector="TextBlock.rowLevel.small">
+    <Setter Property="FontSize" Value="{StaticResource Samaat.FontSize.Meta}" />
+  </Style>
+  <Style Selector="TextBlock.rowLevel.low">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Warn}" />
+  </Style>
+  <Style Selector="TextBlock.rowLevel.critical">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Critical}" />
   </Style>
   <Style Selector="Border.sidebar:not(.compact) :is(Control).compactOnly">
     <Setter Property="IsVisible" Value="False" />
@@ -111,13 +118,12 @@
     <Setter Property="HorizontalContentAlignment" Value="Center" />
   </Style>
   <Style Selector="Button.deviceRow">
-    <Setter Property="MinHeight" Value="52" />
-    <Setter Property="Padding" Value="10,8" />
+    <Setter Property="MinHeight" Value="64" />
+    <Setter Property="Padding" Value="7" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
   </Style>
   <Style Selector="Border.sidebar.compact Button.deviceRow">
-    <!-- 3 px: the 36 px thumbnail needs all of the 44 px row less its border, or its edge is cut off -->
-    <Setter Property="Padding" Value="3,6" />
+    <Setter Property="Padding" Value="0,6" />
   </Style>
   <Style Selector="Button.nav /template/ ContentPresenter#PART_ContentPresenter, Button.deviceRow /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="Transparent" />
@@ -128,9 +134,8 @@
     <Setter Property="Background" Value="{DynamicResource Samaat.Surface2}" />
   </Style>
   <Style Selector="Button.nav.current /template/ ContentPresenter#PART_ContentPresenter, Button.deviceRow.current /template/ ContentPresenter#PART_ContentPresenter, Button.nav.current:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.deviceRow.current:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <!-- The current row is a raised neutral key with a lit edge; its glyph and thumbnail edge carry the accent -->
-    <Setter Property="Background" Value="{DynamicResource Samaat.Key}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Samaat.PanelEdge}" />
+    <!-- The current row is a step up from the sidebar, nothing louder: the stage says the rest -->
+    <Setter Property="Background" Value="{DynamicResource Samaat.Surface2}" />
   </Style>
   <Style Selector="Button.nav PathIcon">
     <Setter Property="Width" Value="18" />
@@ -142,7 +147,7 @@
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
   <Style Selector="Button.nav.current PathIcon, Button.deviceRow.current Border.initials PathIcon">
-    <Setter Property="Foreground" Value="{DynamicResource Samaat.Accent}" />
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Text}" />
   </Style>
   <Style Selector="Button.nav.current TextBlock, Button.deviceRow.current TextBlock.name">
     <Setter Property="Foreground" Value="{DynamicResource Samaat.Text}" />
@@ -196,17 +201,13 @@
     <Setter Property="BoxShadow" Value="{StaticResource Samaat.Shadow.Overlay}" />
   </Style>
 
-  <!-- Device filter beside Refresh: on the right when labelled, under Refresh in the icon rail -->
-  <Style Selector="DockPanel.refreshRow Button.filterButton">
+  <!-- The list's heading with its two small keys on the right; in the icon rail they stand one under the other -->
+  <Style Selector="DockPanel.listHead Button">
     <Setter Property="DockPanel.Dock" Value="Right" />
-    <Setter Property="HorizontalAlignment" Value="Right" />
-    <Setter Property="MinWidth" Value="40" />
-    <Setter Property="Margin" Value="4,0,0,0" />
   </Style>
-  <Style Selector="Border.sidebar.compact DockPanel.refreshRow Button.filterButton">
-    <Setter Property="DockPanel.Dock" Value="Bottom" />
-    <Setter Property="HorizontalAlignment" Value="Stretch" />
-    <Setter Property="Margin" Value="0,4,0,0" />
+  <Style Selector="Border.sidebar.compact DockPanel.listHead Button">
+    <Setter Property="DockPanel.Dock" Value="Top" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
   </Style>
   <Style Selector="Border.sidebar:not(.compact) Button#LayoutButton">
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />

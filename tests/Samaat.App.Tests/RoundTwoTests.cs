@@ -141,7 +141,7 @@ public class RoundTwoTests
         var noise = vm.SelectedDevice!.NoiseControl;
         Assert.True(noise.IsToggle);
 
-        var tiles = Shown<Button>(window).Where(b => b.Classes.Contains("noiseTile")).ToList();
+        var tiles = Shown<Button>(window).Where(b => b.Classes.Contains("key")).ToList();
         Assert.Equal(["Noise cancelling", "Off"], tiles.Select(AutomationProperties.GetName));
         tiles[0].Command!.Execute(null);
         await noise.PendingCommand;
@@ -153,17 +153,24 @@ public class RoundTwoTests
     }
 
     [AvaloniaFact]
-    public async Task NoiseTiles_ShowHowMuchEachModeLetsIn()
+    public async Task EveryNoiseMode_HasItsOwnPicture_AndTheLightSitsUnderTheChosenOne()
     {
         var (window, vm) = await ShowAsync();
         Select(vm, "Buds Pro");
+        var keys = Shown<Button>(window).Where(b => b.Classes.Contains("key")).ToList();
+        Assert.Equal(4, keys.Select(k => k.GetVisualDescendants().OfType<ModeGlyph>().Single().Kind).Distinct().Count());
 
-        var reach = Shown<Button>(window).Where(b => b.Classes.Contains("noiseTile"))
-            .ToDictionary(b => AutomationProperties.GetName(b)!, b => b.GetVisualDescendants().OfType<SoundWaves>().Single().Reach);
+        var noise = vm.SelectedDevice!.NoiseControl;
+        var light = Shown<SlidingKeys>(window).Single();
+        foreach (var key in keys)
+        {
+            key.Command!.Execute(null);
+            await noise.PendingCommand;
+            Pump();
+            var place = key.TranslatePoint(default, light)!.Value.X;
+            Assert.Equal((place, place + key.Bounds.Width), (light.From, light.To));
+        }
 
-        Assert.True(reach["Noise cancelling"] < reach["Adaptive"]);
-        Assert.True(reach["Adaptive"] < reach["Off"]);
-        Assert.True(reach["Off"] < reach["Transparency"]);
         await CloseAsync(window, vm);
     }
 
@@ -198,9 +205,25 @@ public class RoundTwoTests
         trend.Update([new(start, 90, false), new(start.AddMinutes(4), 88, false), new(start.AddHours(2), 60, false)],
             start.AddHours(4), TimeZoneInfo.Utc, isConnected: true, hasLevel: true);
 
-        Assert.Equal([2, 1], trend.Runs.Select(r => r.Count));
-        Assert.Equal(new Point(0, 0.9), trend.Runs[0][0]);
-        Assert.Equal(new Point(0.5, 0.6), trend.Runs[1][0]);
+        // A bar an hour, the last one for the hour it is now (12:00): 8:00 and 10:00 were seen, the rest wasn't.
+        Assert.Equal([null, null, null, 0.88, null, 0.6, null, null], trend.Bars.Select(b => b.Level));
+        Assert.Equal("Last 8 hours", trend.Title);
+        Assert.True(trend.ShowsAway);
+        Assert.False(trend.ShowsCharging);
+    }
+
+    [Fact]
+    public void Trend_KeepsToTheHoursOnTheClock_AlsoHalfAnHourOff()
+    {
+        var zone = TimeZoneInfo.CreateCustomTimeZone("half", TimeSpan.FromHours(5.5), "half", "half");
+        var now = new DateTimeOffset(2026, 12, 30, 12, 45, 0, TimeSpan.FromHours(5.5));
+        var trend = new BatteryTrendViewModel();
+
+        trend.Update([new(now.AddMinutes(-50), 40, true), new(now.AddMinutes(-40), 15, false), new(now, 14, false)], now, zone, isConnected: true, hasLevel: true);
+
+        Assert.Equal(new DayBar(0.4, Charging: true), trend.Bars[^2]);
+        Assert.Equal(new DayBar(0.14, Low: true), trend.Bars[^1]);
+        Assert.Equal([1, 3, 5, 7], trend.Marks.Select(m => m.Bar)); // 5:00 to 12:00, a time every other hour
     }
 
     [Theory]
@@ -223,8 +246,8 @@ public class RoundTwoTests
             return trend.Headline;
         }
 
-        Assert.Equal("Nothing to draw yet", Headline([]));
-        Assert.False(trend.HasLine);
+        Assert.Equal("Nothing to show yet", Headline([]));
+        Assert.False(trend.HasLevels);
         Assert.Equal("Too early to say", Headline([new(now, 50, false)]));
         Assert.Equal("Charging", Headline([new(now, 50, true)]));
         Assert.Equal("Not connected", Headline([new(now, 50, false)], connected: false));
@@ -235,7 +258,7 @@ public class RoundTwoTests
     {
         var folder = Path.Combine(Path.GetTempPath(), "samaat-tests-" + Guid.NewGuid().ToString("N"));
         var (window, vm) = await ShowAsync(folder: folder);
-        Assert.True(vm.SelectedDevice!.Trend.HasLine);
+        Assert.True(vm.SelectedDevice!.Trend.HasLevels);
         await CloseAsync(window, vm);
 
         var kept = new BatteryHistory(Path.Combine(folder, "battery-history.json"));
@@ -353,7 +376,7 @@ public class RoundTwoTests
         window.Width = width;
         Pump();
 
-        Assert.Equal(drawn, Shown<TrendLine>(window).Any());
+        Assert.Equal(drawn, Shown<DayBars>(window).Any());
         Assert.Equal(7, Shown<BatteryRing>(window).Count()); // two pairs with a case, and a headset
         await CloseAsync(window, vm);
     }

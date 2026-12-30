@@ -1,31 +1,46 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <!-- Samaat design tokens. Dark-first "listening room": ink surfaces, one signal colour.
-       The accent brushes (Accent, AccentSoft, OnAccent, Wave, SystemAccentColor) are replaced at runtime by AccentPalette. -->
+  <!-- Samaat design tokens. Quiet neutral surfaces around one lit stage, which takes its colour from the
+       earbuds (Controls/StageTone.cs). The accent brushes (Accent, AccentSoft, OnAccent, Go, OnGo, Wave, SystemAccentColor) are replaced at runtime by AccentPalette. -->
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Dark">
-      <SolidColorBrush x:Key="Samaat.Bg" Color="#0B0D10" />
-      <SolidColorBrush x:Key="Samaat.Rail" Color="#0F1216" />
-      <SolidColorBrush x:Key="Samaat.Well" Color="#0D1014" />
-      <SolidColorBrush x:Key="Samaat.Key" Color="#252C35" />
-      <LinearGradientBrush x:Key="Samaat.PanelEdge" StartPoint="0%,0%" EndPoint="0%,100%">
-        <GradientStop Offset="0" Color="#353D47" />
-        <GradientStop Offset="1" Color="#252B33" />
-      </LinearGradientBrush>
-      <SolidColorBrush x:Key="Samaat.Surface" Color="#14181D" />
-      <SolidColorBrush x:Key="Samaat.Surface2" Color="#1B2027" />
-      <SolidColorBrush x:Key="Samaat.Border" Color="#252B33" />
-      <SolidColorBrush x:Key="Samaat.Text" Color="#EEF1F4" />
-      <SolidColorBrush x:Key="Samaat.Muted" Color="#939DA9" />
-      <SolidColorBrush x:Key="Samaat.Faint" Color="#5C6571" />
+      <SolidColorBrush x:Key="Samaat.Bg" Color="#101113" />
+      <SolidColorBrush x:Key="Samaat.Rail" Color="#0B0C0E" />
+      <SolidColorBrush x:Key="Samaat.Well" Color="#0B0C0E" />
+      <SolidColorBrush x:Key="Samaat.Key" Color="#2A2C31" />
+      <SolidColorBrush x:Key="Samaat.PanelEdge" Color="#2B2D32" />
+      <SolidColorBrush x:Key="Samaat.Surface" Color="#191A1D" />
+      <SolidColorBrush x:Key="Samaat.Surface2" Color="#222327" />
+      <SolidColorBrush x:Key="Samaat.Border" Color="#2B2D32" />
+      <SolidColorBrush x:Key="Samaat.Text" Color="#F2F0EB" />
+      <SolidColorBrush x:Key="Samaat.Muted" Color="#A3A5AA" />
+      <SolidColorBrush x:Key="Samaat.Faint" Color="#666970" />
       <SolidColorBrush x:Key="Samaat.Accent" Color="#C8F169" />
       <SolidColorBrush x:Key="Samaat.AccentSoft" Color="#26C8F169" />
-      <SolidColorBrush x:Key="Samaat.OnAccent" Color="#0B0D10" />
+      <SolidColorBrush x:Key="Samaat.OnAccent" Color="#101113" />
+      <!-- What each kind of thing looks like, so a level, a choice and a state never look alike:
+           a level is white light (Level), a choice is a solid light key (Choice), and the accent is only for what is
+           live: connected, charging, switched on, and the one button that does the page's job (Go). -->
+      <SolidColorBrush x:Key="Samaat.Level" Color="#F2F0EB" />
+      <SolidColorBrush x:Key="Samaat.LevelSoft" Color="#33F2F0EB" />
+      <SolidColorBrush x:Key="Samaat.Choice" Color="#F2F0EB" />
+      <SolidColorBrush x:Key="Samaat.OnChoice" Color="#101113" />
+      <SolidColorBrush x:Key="Samaat.Go" Color="#C8F169" />
+      <SolidColorBrush x:Key="Samaat.OnGo" Color="#101113" />
+      <!-- On the lit stage (LitStage): text, quieter text, the unlit part of a ring, and the keys on it -->
+      <SolidColorBrush x:Key="Samaat.Stage.Ink" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Samaat.Stage.Soft" Color="#F0FFFFFF" />
+      <SolidColorBrush x:Key="Samaat.Stage.Track" Color="#52000000" />
+      <SolidColorBrush x:Key="Samaat.Stage.Key" Color="#2EFFFFFF" />
+      <SolidColorBrush x:Key="Samaat.Stage.Dim" Color="#8CFFFFFF" />
+      <SolidColorBrush x:Key="Samaat.Stage.Warn" Color="#FFC670" />
+      <SolidColorBrush x:Key="Samaat.Stage.Critical" Color="#FFBDB3" />
+      <SolidColorBrush x:Key="Samaat.Stage.Live" Color="#C8F169" />
       <SolidColorBrush x:Key="Samaat.Warn" Color="#FFB547" />
       <SolidColorBrush x:Key="Samaat.WarnSoft" Color="#26FFB547" />
       <SolidColorBrush x:Key="Samaat.Critical" Color="#FF6B5B" />
       <SolidColorBrush x:Key="Samaat.CriticalSoft" Color="#29FF6B5B" />
-      <SolidColorBrush x:Key="Samaat.Track" Color="#232A32" />
+      <SolidColorBrush x:Key="Samaat.Track" Color="#303238" />
       <SolidColorBrush x:Key="Samaat.Wave" Color="#C8F169" />
       <SolidColorBrush x:Key="Samaat.Glyph" Color="#2A313A" />
       <SolidColorBrush x:Key="Samaat.GlyphDetail" Color="#3A434E" />
@@ -33,7 +48,7 @@
         <GradientStop Offset="0" Color="#171C22" />
         <GradientStop Offset="1" Color="#101317" />
       </LinearGradientBrush>
-      <SolidColorBrush x:Key="Samaat.HeroBase" Color="#14181D" />
+      <SolidColorBrush x:Key="Samaat.HeroBase" Color="#191A1D" />
       <LinearGradientBrush x:Key="Samaat.GlyphFill" StartPoint="20%,0%" EndPoint="80%,100%">
         <GradientStop Offset="0" Color="#3B434D" />
         <GradientStop Offset="1" Color="#22282F" />
@@ -42,46 +57,68 @@
       <SolidColorBrush x:Key="Samaat.GlyphShine" Color="#66FFFFFF" />
       <!-- Samaat's own earbud drawing (BudArt): shell, lit face, silicone tip, openings and the lit edge -->
       <LinearGradientBrush x:Key="Samaat.Art.Shell" StartPoint="10%,0%" EndPoint="90%,100%">
-        <GradientStop Offset="0" Color="#7A8694" />
-        <GradientStop Offset="0.55" Color="#4E5966" />
-        <GradientStop Offset="1" Color="#2F3741" />
+        <GradientStop Offset="0" Color="#4A4F57" />
+        <GradientStop Offset="0.55" Color="#26292E" />
+        <GradientStop Offset="1" Color="#111215" />
       </LinearGradientBrush>
       <LinearGradientBrush x:Key="Samaat.Art.Face" StartPoint="0%,0%" EndPoint="60%,100%">
-        <GradientStop Offset="0" Color="#9AA6B4" />
-        <GradientStop Offset="0.5" Color="#66727F" />
-        <GradientStop Offset="1" Color="#414B56" />
+        <GradientStop Offset="0" Color="#6A7079" />
+        <GradientStop Offset="0.5" Color="#383C42" />
+        <GradientStop Offset="1" Color="#191B1E" />
       </LinearGradientBrush>
       <LinearGradientBrush x:Key="Samaat.Art.Tip" StartPoint="0%,20%" EndPoint="100%,80%">
-        <GradientStop Offset="0" Color="#3C444E" />
-        <GradientStop Offset="1" Color="#20262D" />
+        <GradientStop Offset="0" Color="#2C2F34" />
+        <GradientStop Offset="1" Color="#0C0D0F" />
       </LinearGradientBrush>
-      <SolidColorBrush x:Key="Samaat.Art.Detail" Color="#0F1216" />
-      <SolidColorBrush x:Key="Samaat.Art.Edge" Color="#73FFFFFF" />
+      <SolidColorBrush x:Key="Samaat.Art.Detail" Color="#07080A" />
+      <SolidColorBrush x:Key="Samaat.Art.Edge" Color="#4DFFFFFF" />
+      <!-- Sliders set a level, so they look like one -->
+      <SolidColorBrush x:Key="SliderTrackValueFill" Color="#F2F0EB" />
+      <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#F2F0EB" />
+      <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#F2F0EB" />
+      <SolidColorBrush x:Key="SliderThumbBackground" Color="#F2F0EB" />
+      <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#F2F0EB" />
+      <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#F2F0EB" />
       <Color x:Key="SystemAccentColor">#C8F169</Color>
     </ResourceDictionary>
     <ResourceDictionary x:Key="Light">
-      <SolidColorBrush x:Key="Samaat.Bg" Color="#F2F3EF" />
-      <SolidColorBrush x:Key="Samaat.Rail" Color="#E9EBE5" />
-      <SolidColorBrush x:Key="Samaat.Well" Color="#E9EBE5" />
-      <SolidColorBrush x:Key="Samaat.Key" Color="#FFFFFF" />
-      <LinearGradientBrush x:Key="Samaat.PanelEdge" StartPoint="0%,0%" EndPoint="0%,100%">
-        <GradientStop Offset="0" Color="#E9ECE3" />
-        <GradientStop Offset="1" Color="#DFE2DA" />
-      </LinearGradientBrush>
+      <SolidColorBrush x:Key="Samaat.Bg" Color="#F0EFEB" />
+      <SolidColorBrush x:Key="Samaat.Rail" Color="#E6E5E0" />
+      <SolidColorBrush x:Key="Samaat.Well" Color="#E6E5E0" />
+      <SolidColorBrush x:Key="Samaat.Key" Color="#E2E1DB" />
+      <SolidColorBrush x:Key="Samaat.PanelEdge" Color="#E0DFD9" />
       <SolidColorBrush x:Key="Samaat.Surface" Color="#FFFFFF" />
-      <SolidColorBrush x:Key="Samaat.Surface2" Color="#F5F6F2" />
-      <SolidColorBrush x:Key="Samaat.Border" Color="#DFE2DA" />
-      <SolidColorBrush x:Key="Samaat.Text" Color="#12161B" />
-      <SolidColorBrush x:Key="Samaat.Muted" Color="#58616B" />
-      <SolidColorBrush x:Key="Samaat.Faint" Color="#8A929B" />
+      <SolidColorBrush x:Key="Samaat.Surface2" Color="#F3F2EE" />
+      <SolidColorBrush x:Key="Samaat.Border" Color="#E0DFD9" />
+      <SolidColorBrush x:Key="Samaat.Text" Color="#16181B" />
+      <SolidColorBrush x:Key="Samaat.Muted" Color="#5A5E64" />
+      <SolidColorBrush x:Key="Samaat.Faint" Color="#8C9096" />
       <SolidColorBrush x:Key="Samaat.Accent" Color="#4A7A00" />
       <SolidColorBrush x:Key="Samaat.AccentSoft" Color="#1F4A7A00" />
       <SolidColorBrush x:Key="Samaat.OnAccent" Color="#FFFFFF" />
+      <!-- What each kind of thing looks like, so a level, a choice and a state never look alike:
+           a level is white light (Level), a choice is a solid light key (Choice), and the accent is only for what is
+           live: connected, charging, switched on, and the one button that does the page's job (Go). -->
+      <SolidColorBrush x:Key="Samaat.Level" Color="#16181B" />
+      <SolidColorBrush x:Key="Samaat.LevelSoft" Color="#2416181B" />
+      <SolidColorBrush x:Key="Samaat.Choice" Color="#1D1F23" />
+      <SolidColorBrush x:Key="Samaat.OnChoice" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Samaat.Go" Color="#C8F169" />
+      <SolidColorBrush x:Key="Samaat.OnGo" Color="#101113" />
+      <!-- On the lit stage (LitStage): text, quieter text, the unlit part of a ring, and the keys on it -->
+      <SolidColorBrush x:Key="Samaat.Stage.Ink" Color="#16181B" />
+      <SolidColorBrush x:Key="Samaat.Stage.Soft" Color="#D916181B" />
+      <SolidColorBrush x:Key="Samaat.Stage.Track" Color="#2616181B" />
+      <SolidColorBrush x:Key="Samaat.Stage.Key" Color="#8CFFFFFF" />
+      <SolidColorBrush x:Key="Samaat.Stage.Dim" Color="#8016181B" />
+      <SolidColorBrush x:Key="Samaat.Stage.Warn" Color="#7A4300" />
+      <SolidColorBrush x:Key="Samaat.Stage.Critical" Color="#96200F" />
+      <SolidColorBrush x:Key="Samaat.Stage.Live" Color="#4A7A00" />
       <SolidColorBrush x:Key="Samaat.Warn" Color="#8A5000" />
       <SolidColorBrush x:Key="Samaat.WarnSoft" Color="#1FA35F00" />
       <SolidColorBrush x:Key="Samaat.Critical" Color="#B02A18" />
       <SolidColorBrush x:Key="Samaat.CriticalSoft" Color="#1FC2321F" />
-      <SolidColorBrush x:Key="Samaat.Track" Color="#E3E6DF" />
+      <SolidColorBrush x:Key="Samaat.Track" Color="#DEDDD7" />
       <SolidColorBrush x:Key="Samaat.Wave" Color="#4A7A00" />
       <SolidColorBrush x:Key="Samaat.Glyph" Color="#E4E7E0" />
       <SolidColorBrush x:Key="Samaat.GlyphDetail" Color="#CDD2C8" />
@@ -89,7 +126,7 @@
         <GradientStop Offset="0" Color="#FFFFFF" />
         <GradientStop Offset="1" Color="#F4F6F0" />
       </LinearGradientBrush>
-      <SolidColorBrush x:Key="Samaat.HeroBase" Color="#FBFCF9" />
+      <SolidColorBrush x:Key="Samaat.HeroBase" Color="#FFFFFF" />
       <LinearGradientBrush x:Key="Samaat.GlyphFill" StartPoint="20%,0%" EndPoint="80%,100%">
         <GradientStop Offset="0" Color="#FFFFFF" />
         <GradientStop Offset="1" Color="#DADFD4" />
@@ -112,6 +149,12 @@
       </LinearGradientBrush>
       <SolidColorBrush x:Key="Samaat.Art.Detail" Color="#8A929B" />
       <SolidColorBrush x:Key="Samaat.Art.Edge" Color="#98A190" />
+      <SolidColorBrush x:Key="SliderTrackValueFill" Color="#16181B" />
+      <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#16181B" />
+      <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#16181B" />
+      <SolidColorBrush x:Key="SliderThumbBackground" Color="#16181B" />
+      <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#16181B" />
+      <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#16181B" />
       <Color x:Key="SystemAccentColor">#4A7A00</Color>
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>

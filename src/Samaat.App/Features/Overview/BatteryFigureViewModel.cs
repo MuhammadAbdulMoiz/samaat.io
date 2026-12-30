@@ -21,7 +21,7 @@ public sealed partial class BatteryFigureViewModel(string label) : ObservableObj
 
     /// <summary>The model's own photo of this part, shown instead of the drawn bud or case; null draws the generic glyph.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsBudGlyph), nameof(ShowsCaseGlyph), nameof(IsDrawn), nameof(IsDrawnPiece))]
+    [NotifyPropertyChangedFor(nameof(ShowsBudGlyph), nameof(ShowsCaseGlyph), nameof(IsDrawn), nameof(IsDrawnPiece), nameof(IsDrawnWhole))]
     public partial Avalonia.Media.Imaging.Bitmap? Photo { get; set; }
 
     public bool ShowsBudGlyph => IsBud && Photo is null;
@@ -34,6 +34,8 @@ public sealed partial class BatteryFigureViewModel(string label) : ObservableObj
     public bool IsWhole => !IsBud && !IsCase;
 
     public bool IsDrawnPiece => IsDrawn && !IsWhole;
+
+    public bool IsDrawnWhole => IsDrawn && IsWhole;
 
     [ObservableProperty]
     public partial string Value { get; set; } = "–";
