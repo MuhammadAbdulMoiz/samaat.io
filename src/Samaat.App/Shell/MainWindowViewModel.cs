@@ -24,6 +24,7 @@ public enum AppSection
     Info,
     Details,
     Settings,
+    Help,
 }
 
 /// <summary>What the content area shows. Switching pages cross-fades.</summary>
@@ -45,6 +46,8 @@ public sealed record DetailsPageModel(DeviceViewModel Device) : DevicePageModel(
 
 public sealed record SettingsPageModel(SettingsViewModel Settings) : PageModel;
 
+public sealed record HelpPageModel : PageModel;
+
 public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisposable
 {
     private const int MaxAlerts = 3;
@@ -52,7 +55,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     /// <summary>Toasts disappear on their own; the alert counter in the sidebar keeps the state.</summary>
     public static readonly TimeSpan ToastLifetime = TimeSpan.FromSeconds(8);
 
-    private readonly List<ITimer> _toastTimers = [];
+    private readonly Dictionary<string, ITimer> _toastTimers = [];
 
     private readonly DeviceRegistry _registry;
     private readonly TimeProvider _time;
@@ -102,12 +105,23 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         Alerts.CollectionChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(CurrentAlert));
+            if (Alerts.Count < 2)
+            {
+                IsPileOpen = false;
+            }
+
             OnPropertyChanged(nameof(MoreAlertsText));
+            OnPropertyChanged(nameof(OlderAlerts));
+            OnPropertyChanged(nameof(HasPile));
+            OnPropertyChanged(nameof(HasDeepPile));
         };
         _registry = new DeviceRegistry(sources ?? options.CreateSources(_time));
         _registry.DevicesChanged += (_, _) => Dispatcher.UIThread.Post(SyncDevices);
         _registry.SourceFailed += (_, failure) => Dispatcher.UIThread.Post(() =>
-            StatusText = $"{failure.Source.Name} failed: {failure.Error.Message}");
+        {
+            SamaatLog.Warn("Devices", $"{failure.Source.Name} failed", failure.Error);
+            StatusText = "Couldn't look for devices. Check that Bluetooth is on, then refresh.";
+        });
 
         if (options.UsesSimulator)
         {
@@ -116,8 +130,16 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
                 : "Simulation mode: real Bluetooth is only implemented for Windows so far.";
         }
 
+        WatchForAnswers();
+        WatchTheStart();
+        var ticks = 0;
         _ageTimer = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) =>
         {
+            if (++ticks % 60 == 0)
+            {
+                TimeZoneInfo.ClearCachedData(); // a laptop that travels: .NET keeps the zone it started in
+            }
+
             foreach (var device in Devices)
             {
                 device.UpdateAges();
@@ -145,7 +167,22 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     public string? CurrentAlert => Alerts.Count > 0 ? Alerts[0] : null;
 
     /// <summary>"+2 more" under the toast when others are queued behind it.</summary>
-    public string? MoreAlertsText => Alerts.Count > 1 ? $"+{Alerts.Count - 1} more" : null;
+    public string? MoreAlertsText => Alerts.Count > 1 ? IsPileOpen ? "Show less" : $"+{Alerts.Count - 1} more" : null;
+
+    /// <summary>The ones behind <see cref="CurrentAlert"/>, oldest first, listed above it while the pile is open.</summary>
+    public IReadOnlyList<string> OlderAlerts => IsPileOpen ? [.. Alerts.Skip(1).Reverse()] : [];
+
+    public bool HasPile => Alerts.Count > 1 && !IsPileOpen;
+
+    public bool HasDeepPile => Alerts.Count > 2 && !IsPileOpen;
+
+    /// <summary>The pile is spread into a list; nothing disappears by itself while someone reads it.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MoreAlertsText), nameof(OlderAlerts), nameof(HasPile), nameof(HasDeepPile))]
+    public partial bool IsPileOpen { get; set; }
+
+    [RelayCommand]
+    private void TogglePile() => IsPileOpen = !IsPileOpen;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelection))]
@@ -187,11 +224,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     {
         foreach (var device in Devices)
         {
-            device.IsCurrent = ReferenceEquals(device, SelectedDevice) && !IsSettings;
+            device.IsCurrent = ReferenceEquals(device, SelectedDevice) && !IsAppPage;
         }
     }
 
     private void UpdatePage() => CurrentPage = Section == AppSection.Settings ? new SettingsPageModel(Settings)
+        : Section == AppSection.Help ? new HelpPageModel()
         : SelectedDevice is not { } device ? null
         : Section switch
         {
@@ -284,7 +322,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     public partial bool IsEmpty { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsOverview), nameof(IsSound), nameof(IsConnections), nameof(IsInfo), nameof(IsDetails), nameof(IsSettings), nameof(ShowEmptyState),
+    [NotifyPropertyChangedFor(nameof(IsOverview), nameof(IsSound), nameof(IsConnections), nameof(IsInfo), nameof(IsDetails), nameof(IsSettings), nameof(IsHelp), nameof(IsAppPage), nameof(IsAnswerDue), nameof(ShowEmptyState),
         nameof(ShowFocusHero), nameof(ShowFocusPage), nameof(ShowGlance), nameof(ShowFilterEmpty))]
     public partial AppSection Section { get; set; }
 
@@ -301,15 +339,23 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     public bool IsSettings => Section == AppSection.Settings;
 
     /// <summary>Settings has no device, so the "no earbuds" message must not cover it.</summary>
-    public bool ShowEmptyState => IsEmpty && !IsSettings;
+    public bool ShowEmptyState => IsEmpty && !IsAppPage;
 
     [RelayCommand]
-    private void Navigate(AppSection section) => Section = section;
+    private void Navigate(AppSection section)
+    {
+        if (!IsAppPage)
+        {
+            _cameFrom = Section;
+        }
+
+        Section = section;
+    }
 
     private void OpenPhoneSettings()
     {
         Settings.Group = SettingsGroup.Phone;
-        Section = AppSection.Settings;
+        Navigate(AppSection.Settings);
     }
 
     /// <summary>The empty page's way out: earbuds are paired in Windows, not in Samaat.</summary>
@@ -330,7 +376,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     private void SelectDevice(DeviceViewModel device)
     {
         SelectedDevice = device;
-        if (IsSettings)
+        if (IsAppPage)
         {
             Section = AppSection.Overview;
         }
@@ -354,6 +400,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
 
     private void SyncDevices()
     {
+        EndTheStart();
         var current = _registry.Devices;
         var selectedId = SelectedDevice?.Device.Identity.Id;
         foreach (var stale in Devices.Where(vm => !current.Contains(vm.Device)).ToList())
@@ -441,15 +488,33 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
 
     private void PushToast(string text)
     {
+        // The same message again is still one message: it comes to the front and stays its full time.
+        if (_toastTimers.Remove(text, out var earlier))
+        {
+            earlier.Dispose();
+        }
+
+        Alerts.Remove(text);
         Alerts.Insert(0, text);
         ITimer? timer = null;
         timer = _time.CreateTimer(_ => Dispatcher.UIThread.Post(() =>
         {
+            if (_toastTimers.GetValueOrDefault(text) != timer)
+            {
+                return; // the message came again meanwhile
+            }
+
+            if (IsPileOpen)
+            {
+                timer!.Change(ToastLifetime, Timeout.InfiniteTimeSpan); // being read
+                return;
+            }
+
             Alerts.Remove(text);
-            _toastTimers.Remove(timer!);
+            _toastTimers.Remove(text);
             timer!.Dispose();
         }), null, ToastLifetime, Timeout.InfiniteTimeSpan);
-        _toastTimers.Add(timer);
+        _toastTimers[text] = timer;
         while (Alerts.Count > MaxAlerts)
         {
             Alerts.RemoveAt(Alerts.Count - 1);
@@ -493,9 +558,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         }
 
         _ageTimer.Stop();
+        EndTheStart();
         _history.Save();
         MarkConnectedNow(Devices);
-        foreach (var timer in _toastTimers)
+        foreach (var timer in _toastTimers.Values)
         {
             timer.Dispose();
         }

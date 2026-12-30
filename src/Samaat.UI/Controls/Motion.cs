@@ -23,6 +23,13 @@ public static class Motion
     public static readonly AttachedProperty<double> TurnProperty =
         AvaloniaProperty.RegisterAttached<Visual, double>("Turn", typeof(Motion));
 
+    /// <summary>
+    /// 1 while animations are on, 0 with "Reduce motion": set once on each app's root (Motion.axaml) and inherited, so a
+    /// control that moves something itself asks <see cref="IsOn"/> and needs no style of its own.
+    /// </summary>
+    public static readonly AttachedProperty<double> PaceProperty =
+        AvaloniaProperty.RegisterAttached<Visual, double>("Pace", typeof(Motion), inherits: true);
+
     static Motion()
     {
         RiseProperty.Changed.AddClassHandler<Visual>((v, _) => Apply(v));
@@ -41,6 +48,12 @@ public static class Motion
     public static double GetTurn(Visual visual) => visual.GetValue(TurnProperty);
 
     public static void SetTurn(Visual visual, double value) => visual.SetValue(TurnProperty, value);
+
+    public static double GetPace(Visual visual) => visual.GetValue(PaceProperty);
+
+    public static void SetPace(Visual visual, double value) => visual.SetValue(PaceProperty, value);
+
+    public static bool IsOn(Visual visual) => GetPace(visual) > 0;
 
     private static void Apply(Visual visual)
     {

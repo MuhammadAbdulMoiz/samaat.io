@@ -31,7 +31,7 @@
                   </Panel>
                   <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                     <PathIcon Classes="bolt" Data="{StaticResource Icon.BatteryCharge}" IsVisible="{Binding IsCharging}" />
-                    <TextBlock Classes="pieceLevel" Classes.low="{Binding IsLow}" Classes.critical="{Binding IsCritical}" Text="{Binding Value}" />
+                    <ui:RollingDigits Classes="pieceLevel" Classes.low="{Binding IsLow}" Classes.critical="{Binding IsCritical}" Text="{Binding Value}" />
                     <TextBlock Classes="pieceUnit" Text="{Binding Unit}" />
                   </StackPanel>
                   <TextBlock Classes="soft" Text="{Binding Label}" HorizontalAlignment="Center" />
@@ -77,7 +77,7 @@
                   <StackPanel AutomationProperties.Name="{Binding AccessibleText}">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                       <PathIcon Classes="bolt" Data="{StaticResource Icon.BatteryCharge}" IsVisible="{Binding IsCharging}" />
-                      <TextBlock Classes="pieceLevel" Classes.low="{Binding IsLow}" Classes.critical="{Binding IsCritical}" Text="{Binding Value}" />
+                      <ui:RollingDigits Classes="pieceLevel" Classes.low="{Binding IsLow}" Classes.critical="{Binding IsCritical}" Text="{Binding Value}" />
                       <TextBlock Classes="pieceUnit" Text="{Binding Unit}" />
                     </StackPanel>
                     <TextBlock Classes="soft" Text="{Binding Label}" HorizontalAlignment="Center" />

@@ -18,7 +18,7 @@
 
     <ItemsControl x:Name="GlanceCards" ItemsSource="{Binding VisibleDevices}" AutomationProperties.Name="{Binding DeviceListTitle}">
       <ItemsControl.ItemsPanel>
-        <ItemsPanelTemplate><c:AdaptiveColumns MinColumnWidth="332" MaxColumns="3" Spacing="16" /></ItemsPanelTemplate>
+        <ItemsPanelTemplate><c:AdaptiveColumns MinColumnWidth="332" MaxColumns="3" Spacing="16" ui:Settle.Rows="True" /></ItemsPanelTemplate>
       </ItemsControl.ItemsPanel>
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="overview:DeviceViewModel">
@@ -69,7 +69,7 @@
                             </Panel>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                               <PathIcon Classes="bolt" Width="24" Height="24" Data="{StaticResource Icon.BatteryCharge}" IsVisible="{Binding IsCharging}" />
-                              <TextBlock Classes="pieceLevel big" Classes.low="{Binding IsLow}" Classes.critical="{Binding IsCritical}" Text="{Binding Value}" />
+                              <ui:RollingDigits Classes="pieceLevel big" Classes.low="{Binding IsLow}" Classes.critical="{Binding IsCritical}" Text="{Binding Value}" />
                               <TextBlock Classes="pieceUnit big" Text="{Binding Unit}" />
                             </StackPanel>
                           </StackPanel>

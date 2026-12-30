@@ -182,7 +182,8 @@ public sealed class SettingsViewModelTests : IDisposable
 
         Assert.False(vm.StartWithWindows);
         Assert.True(vm.HasError);
-        Assert.Contains("denied", vm.ErrorText);
+        Assert.Contains("access was refused", vm.ErrorText);
+        Assert.DoesNotContain("denied", vm.ErrorText); // what the system calls it goes to the log
     }
 
     [AvaloniaFact]

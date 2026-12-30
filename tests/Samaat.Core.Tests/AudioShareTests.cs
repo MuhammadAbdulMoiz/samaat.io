@@ -200,7 +200,7 @@ public class AudioShareTests
         var backend = Backend(Speakers, Buds);
         await using var share = await Sharing(backend);
 
-        backend.Pipes[0].RaiseStopped(new Exception("device lost"));
+        backend.Pipes[0].RaiseStopped(new InvalidOperationException("device lost"));
 
         await WaitUntil(() => share.State == AudioShareState.Stopped);
         Assert.Equal("Stopped: device lost", share.StatusText);

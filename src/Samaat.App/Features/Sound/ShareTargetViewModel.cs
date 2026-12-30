@@ -1,3 +1,4 @@
+using Samaat.Core.Diagnostics;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -163,7 +164,8 @@ public sealed partial class ShareTargetViewModel : ObservableObject, IAsyncDispo
             }
             catch (Exception e)
             {
-                Status = e.Message;
+                Status = PlainReason.Say("Sharing failed", e);
+                SamaatLog.Warn("Audio share", "Sharing to an output failed", e);
                 await TearDownAsync(share, version);
                 return;
             }
@@ -199,7 +201,8 @@ public sealed partial class ShareTargetViewModel : ObservableObject, IAsyncDispo
                 }
                 catch (Exception e)
                 {
-                    Status = e.Message;
+                    Status = PlainReason.Say("Sharing failed", e);
+                    SamaatLog.Warn("Audio share", "Sharing to an output failed", e);
                 }
 
                 await TearDownAsync(share, version);
@@ -267,7 +270,8 @@ public sealed partial class ShareTargetViewModel : ObservableObject, IAsyncDispo
         }
         catch (Exception e)
         {
-            Status = e.Message;
+            Status = PlainReason.Say("Sharing failed", e);
+            SamaatLog.Warn("Audio share", "Sharing to an output failed", e);
         }
     }
 

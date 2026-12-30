@@ -9,6 +9,11 @@
 
   <!-- Movement goes through ui:Motion, never a transform keyframe (Controls/Motion.cs says why; DesignSystemTests checks). -->
 
+  <!-- What moves in code (rolling digits, rows closing a gap, an icon changing, a toast pile) asks this instead of a style -->
+  <Style Selector=":is(Control).motion">
+    <Setter Property="(ui:Motion.Pace)" Value="1" />
+  </Style>
+
   <!-- Arriving: a panel, a question or a message comes up into place. Only ever in, never out, so two views can't overlap. -->
   <Style Selector=":is(Control).motion Border.appear[IsVisible=True], :is(Control).motion TextBlock.appear[IsVisible=True], :is(Control).motion Border.alert[IsVisible=True]">
     <Style.Animations>
@@ -96,7 +101,7 @@
       </Transitions>
     </Setter>
   </Style>
-  <!-- The big number counts up in step with the rings -->
+  <!-- The big number counts up in step with the rings when a device comes on; after that its digits roll (LevelFigure) -->
   <Style Selector=":is(Control).motion TextBlock.stageFigure">
     <Setter Property="Transitions">
       <Transitions>

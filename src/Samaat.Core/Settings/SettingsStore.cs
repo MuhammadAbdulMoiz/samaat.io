@@ -38,7 +38,7 @@ public sealed class SettingsStore(string path)
 
         try
         {
-            var text = File.ReadAllText(Path);
+            var text = SmallFile.ReadAllText(Path);
             var loaded = JsonSerializer.Deserialize<AppSettings>(text, Json)
                 ?? throw new JsonException("empty settings");
             // Files written before the schema had a version are version 1.
@@ -50,7 +50,7 @@ public sealed class SettingsStore(string path)
 
             return loaded.Normalize();
         }
-        catch (JsonException)
+        catch (Exception damaged) when (damaged is JsonException or InvalidDataException)
         {
             LastError = TryKeepCopy()
                 ? "Settings file was unreadable; using defaults (the old file was kept as settings.json.bad)."
@@ -59,7 +59,7 @@ public sealed class SettingsStore(string path)
         }
         catch (Exception e)
         {
-            LastError = $"Settings could not be read: {e.Message} Using defaults.";
+            LastError = PlainReason.Say("Settings could not be read", e) + " Using defaults.";
             SamaatLog.Warn("Settings", LastError, e);
         }
 
@@ -92,7 +92,7 @@ public sealed class SettingsStore(string path)
         }
         catch (Exception e)
         {
-            LastError = $"Settings could not be saved: {e.Message}";
+            LastError = PlainReason.Say("Settings could not be saved", e);
             SamaatLog.Warn("Settings", LastError, e);
             try
             {

@@ -201,6 +201,77 @@
     <Setter Property="BoxShadow" Value="{StaticResource Samaat.Shadow.Overlay}" />
   </Style>
 
+  <!-- Each message draws its shadow past its own edge -->
+  <Style Selector="ItemsControl.older, ItemsControl.older ItemsPresenter, ItemsControl.older ContentPresenter">
+    <Setter Property="ClipToBounds" Value="False" />
+  </Style>
+
+  <!-- The edges of the toasts behind the front one, each a little narrower and higher -->
+  <Style Selector="Border.pileEdge">
+    <Setter Property="Background" Value="{DynamicResource Samaat.Surface2}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Samaat.PanelEdge}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Samaat.Radius.Panel}" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="Margin" Value="12,-8,12,0" />
+  </Style>
+  <Style Selector="Border.pileEdge.deep">
+    <Setter Property="Margin" Value="24,-16,24,0" />
+    <Setter Property="Background" Value="{DynamicResource Samaat.Surface}" />
+  </Style>
+  <Style Selector="Button.pile">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="{StaticResource Samaat.Size.Control}" />
+    <Setter Property="MinWidth" Value="64" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="FontSize" Value="{StaticResource Samaat.FontSize.Meta}" />
+  </Style>
+  <Style Selector="Button.pile /template/ ContentPresenter#PART_ContentPresenter, Button.pile:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.pile:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Text}" />
+  </Style>
+
+  <!-- While a phone's code waits for an answer, everything that isn't the question steps back. It still works. -->
+  <Style Selector="Border.sidebar.hushed, WrapPanel.groupList.hushed">
+    <Setter Property="Opacity" Value="0.4" />
+  </Style>
+  <Style Selector=":is(Window).motion Border.sidebar, :is(Window).motion WrapPanel.groupList">
+    <Setter Property="Transitions">
+      <Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.24" /></Transitions>
+    </Setter>
+  </Style>
+
+  <!-- Keys in the help page's list -->
+  <Style Selector="Border.kbd">
+    <Setter Property="Background" Value="{DynamicResource Samaat.Key}" />
+    <Setter Property="CornerRadius" Value="{StaticResource Samaat.Radius.Control}" />
+    <Setter Property="Padding" Value="8,4" />
+  </Style>
+  <Style Selector="Border.kbd TextBlock">
+    <Setter Property="FontSize" Value="{StaticResource Samaat.FontSize.Meta}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBox.search">
+    <Setter Property="MinHeight" Value="{StaticResource Samaat.Size.Row}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="CornerRadius" Value="{StaticResource Samaat.Radius.Panel}" />
+    <Setter Property="Background" Value="{DynamicResource Samaat.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Samaat.PanelEdge}" />
+  </Style>
+  <Style Selector="TextBox.search:pointerover /template/ Border#PART_BorderElement, TextBox.search:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource Samaat.Surface}" />
+  </Style>
+  <Style Selector="TextBox.search:focus /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{DynamicResource Samaat.Text}" />
+  </Style>
+  <Style Selector="TextBox.search /template/ TextBlock#PART_Watermark, TextBox.search:focus /template/ TextBlock#PART_Watermark">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Muted}" />
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+
   <!-- The list's heading with its two small keys on the right; in the icon rail they stand one under the other -->
   <Style Selector="DockPanel.listHead Button">
     <Setter Property="DockPanel.Dock" Value="Right" />

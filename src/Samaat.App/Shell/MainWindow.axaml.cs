@@ -30,6 +30,27 @@ public partial class MainWindow : Window
         DataContextChanged += (_, _) => Attach();
     }
 
+    // Esc waits its turn: an open menu or drop-down closes first. The mouse's back button does the same as Alt+Left.
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (!e.Handled && e is { Key: Key.Escape, KeyModifiers: KeyModifiers.None } && ViewModel is { } viewModel)
+        {
+            viewModel.GoBackCommand.Execute(null);
+            e.Handled = true;
+        }
+    }
+
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        if (!e.Handled && e.GetCurrentPoint(this).Properties.IsXButton1Pressed && ViewModel is { } viewModel)
+        {
+            viewModel.GoBackCommand.Execute(null);
+            e.Handled = true;
+        }
+    }
+
     private MainWindowViewModel? ViewModel => DataContext as MainWindowViewModel;
 
     private void UpdateCompact()

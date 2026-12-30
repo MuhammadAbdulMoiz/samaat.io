@@ -251,7 +251,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         catch (Exception e)
         {
             Show(Current with { StartWithWindows = !value });
-            ErrorText = $"Couldn't change start with Windows: {e.Message}";
+            ErrorText = PlainReason.Say("Couldn't change start with Windows", e);
             SamaatLog.Warn("Settings", "Changing start with Windows failed", e);
             return;
         }

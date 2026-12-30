@@ -39,7 +39,7 @@ public sealed partial class NoiseControlViewModel : ObservableObject, IDisposabl
             var options = _feature.Options;
             foreach (var mode in NoiseControlPresentation.OrderedModes(options))
             {
-                Modes.Add(new NoiseModeOptionViewModel(mode, SelectAsync));
+                Modes.Add(new NoiseModeOptionViewModel(mode, SelectAsync, $"Alt+{Modes.Count + 1}"));
             }
 
             AncMin = options.AncLevel?.Min ?? 0;
@@ -303,13 +303,20 @@ public sealed partial class NoiseControlViewModel : ObservableObject, IDisposabl
 
 public sealed partial class NoiseModeOptionViewModel : ObservableObject
 {
-    public NoiseModeOptionViewModel(NoiseMode mode, Func<NoiseMode, Task> select)
+    public NoiseModeOptionViewModel(NoiseMode mode, Func<NoiseMode, Task> select, string keys = "")
     {
+        Keys = keys;
         Mode = mode;
         SelectCommand = new AsyncRelayCommand(() => select(mode));
     }
 
     public NoiseMode Mode { get; }
+
+    /// <summary>The keys that choose it, such as "Alt+1".</summary>
+    public string Keys { get; }
+
+    /// <summary>What it does and its keys, for the tooltip.</summary>
+    public string Tip => $"{Label}: {char.ToLowerInvariant(Description[0])}{Description[1..]} ({Keys})";
 
     public string Label => NoiseControlPresentation.Label(Mode);
 
