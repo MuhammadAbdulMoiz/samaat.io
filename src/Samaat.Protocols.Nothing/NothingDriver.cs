@@ -76,6 +76,7 @@ public sealed class NothingDriver(bool allowWrites = true, TimeSpan? commandTime
 
             if (features.Count == 0)
             {
+                SamaatLog.Info("Nothing", "The device answered none of the questions");
                 await DisposeQuietlyAsync(session, channel);
                 return [];
             }

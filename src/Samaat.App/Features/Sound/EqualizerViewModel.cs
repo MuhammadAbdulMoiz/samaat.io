@@ -46,6 +46,8 @@ public sealed partial class EqualizerViewModel : ObservableObject, IDisposable
 
     public string UnavailableText => DriverRetry.WaitsForConnection(_device)
         ? "Connect your earbuds to change their EQ presets."
+        : DriverRetry.IsRetrying(_device) ? "Your earbuds haven't answered Samaat yet. It tries again by itself."
+        : DriverRetry.GaveUp(_device) ? "Your earbuds didn't answer Samaat. Press F5 or reconnect them to try again."
         : "Samaat can't change this device's EQ yet. That needs support for this model's own protocol.";
 
     public ObservableCollection<EqPresetOptionViewModel> Presets { get; } = [];

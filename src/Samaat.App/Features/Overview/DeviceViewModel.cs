@@ -101,9 +101,22 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
     // A catalogued model's own driver needs the buds connected; until then "Basic" would undersell it.
     private bool WaitsForDriver => DriverRetry.WaitsForConnection(_device);
 
-    public string TierText => WaitsForDriver ? "Connect for full support" : CapabilityText.Tier(_device.Identity.Tier);
+    // Connected, but the driver didn't open: what is missing can still come, so no claim that the model lacks it.
+    private string? MissingPartsText => WaitsForDriver ? "Connect the earbuds to read each bud and the case"
+        : DriverRetry.IsRetrying(_device) ? "No levels for left, right and case yet. Samaat tries again by itself"
+        : DriverRetry.GaveUp(_device) ? "Couldn't read left, right and case. Press F5 to try again"
+        : null;
 
-    public string TierDescription => WaitsForDriver ? "Samaat speaks this model's own protocol once the earbuds are connected" : _device.Identity.Tier switch
+    private string? MissingLevelText => DriverRetry.IsRetrying(_device) ? "No battery level yet. Samaat tries again by itself"
+        : DriverRetry.GaveUp(_device) ? "Couldn't read the battery. Press F5 to try again"
+        : null;
+
+    public string TierText => WaitsForDriver ? "Connect for full support" : DriverRetry.IsRetrying(_device) ? "Trying again for full support" : CapabilityText.Tier(_device.Identity.Tier);
+
+    public string TierDescription => WaitsForDriver ? "Samaat speaks this model's own protocol once the earbuds are connected"
+        : DriverRetry.IsRetrying(_device) ? "The earbuds haven't answered in this model's own protocol yet"
+        : DriverRetry.GaveUp(_device) ? "The earbuds didn't answer in this model's own protocol. Press F5 to try again"
+        : _device.Identity.Tier switch
     {
         SupportTier.Full => "Samaat speaks this model's own protocol",
         SupportTier.Standard => "Standard Bluetooth services only",
@@ -723,8 +736,8 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
         HasBatteryGap = components ? waiting is not null || notReported is not null
             : HasBuds || !HasSummary; // one level is all a headset has to say
         BatteryReasonText = !HasSummary && !components
-            ? IsConnected ? "This device reports no battery level" : "Connect the device to read its battery"
-            : !components ? WaitsForDriver ? "Connect the earbuds to read each bud and the case" : "Left, right and case aren't reported for this device"
+            ? IsConnected ? MissingLevelText ?? "This device reports no battery level" : "Connect the device to read its battery"
+            : !components ? MissingPartsText ?? "Left, right and case aren't reported for this device"
             : (waiting, notReported) switch
             {
                 ({ } w, { } n) => $"{w}, and {n}",

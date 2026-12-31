@@ -53,7 +53,7 @@ public static class WorstCaseDevices
         // 2. A two-letter name with no model or firmware, one bud flat at 0 % and the other never reported.
         var jo = new SimulatedEarbudDevice(
             new DeviceIdentity("worst-short", "Jo", "Jieli", null, null, SupportTier.Standard),
-            SimulatedBatteryLayout.BudsOnly, time, [SimulatorDeviceSource.Diagnostics("Jo")], latency,
+            SimulatedBatteryLayout.BudsOnly, time, [SimulatorDeviceSource.Diagnostics("Jo", ownDriver: false)], latency,
             levels: new Dictionary<BatteryComponent, int> { [BatteryComponent.Left] = 0 },
             unreported: new HashSet<BatteryComponent> { BatteryComponent.Right });
 
@@ -61,14 +61,14 @@ public static class WorstCaseDevices
         const string urdu = "عبدالمعیز کے ایئربڈز";
         var rtl = new SimulatedEarbudDevice(
             new DeviceIdentity("worst-rtl", urdu, null, null, null, SupportTier.Basic),
-            SimulatedBatteryLayout.CombinedOnly, time, [SimulatorDeviceSource.Diagnostics(urdu)], latency,
+            SimulatedBatteryLayout.CombinedOnly, time, [SimulatorDeviceSource.Diagnostics(urdu, ownDriver: false)], latency,
             levels: new Dictionary<BatteryComponent, int> { [BatteryComponent.Combined] = 100 });
 
         // 4. A Japanese name with an emoji, nothing known about it, disconnected, and no level ever reported.
         const string emoji = "ソニー WF-1000XM5 🎧";
         var away = new SimulatedEarbudDevice(
             new DeviceIdentity("worst-away", emoji, null, null, null, SupportTier.Basic),
-            SimulatedBatteryLayout.CombinedOnly, time, [SimulatorDeviceSource.Diagnostics(emoji)], latency,
+            SimulatedBatteryLayout.CombinedOnly, time, [SimulatorDeviceSource.Diagnostics(emoji, ownDriver: false)], latency,
             unreported: new HashSet<BatteryComponent> { BatteryComponent.Combined });
         away.SetConnected(false);
 

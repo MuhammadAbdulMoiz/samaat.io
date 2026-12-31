@@ -28,17 +28,21 @@ public sealed class JieliDriver(TimeSpan? authStepTimeout = null, TimeSpan? resp
     {
         try
         {
-            if (context.Transports.Gatt is not { } gatt
-                || (await gatt.GetServicesAsync(JieliGatt.Service, cancellationToken)).FirstOrDefault() is not { } service)
+            if (context.Transports.Gatt is not { } gatt)
             {
-                return [];
+                return Nothing("The earbuds gave no Bluetooth LE connection");
+            }
+
+            if ((await gatt.GetServicesAsync(JieliGatt.Service, cancellationToken)).FirstOrDefault() is not { } service)
+            {
+                return Nothing("The earbuds didn't show their control service");
             }
 
             var write = (await service.GetCharacteristicsAsync(JieliGatt.Write, cancellationToken)).FirstOrDefault(c => c.CanWrite);
             var notify = (await service.GetCharacteristicsAsync(JieliGatt.Notify, cancellationToken)).FirstOrDefault(c => c.CanNotify);
             if (write is null || notify is null)
             {
-                return [];
+                return Nothing("The earbuds' control service was incomplete");
             }
 
             return await OpenSessionAsync(write, notify, context.Time, cancellationToken);
@@ -49,6 +53,13 @@ public sealed class JieliDriver(TimeSpan? authStepTimeout = null, TimeSpan? resp
             SamaatLog.Info("Jieli", "The RCSP session didn't open", ex);
             return [];
         }
+    }
+
+    /// <summary>Says why in the log, which is also the device's history.</summary>
+    private static IReadOnlyList<IFeature> Nothing(string reason, Exception? error = null)
+    {
+        SamaatLog.Info("Jieli", reason, error);
+        return [];
     }
 
     private async Task<IReadOnlyList<IFeature>> OpenSessionAsync(
@@ -63,10 +74,14 @@ public sealed class JieliDriver(TimeSpan? authStepTimeout = null, TimeSpan? resp
         var battery = JieliBatteryFeature.Attach(session, time);
         JieliNoiseControlFeature? noise = null;
         JieliEqualizerFeature? equalizer = null;
+        var reason = "The earbuds refused or didn't finish the handshake";
+        Exception? error = null;
         try
         {
             if (await session.StartAsync(cancellationToken))
             {
+                reason = "The earbuds sent no battery level in time";
+
                 // Noise and EQ reads queue behind each other in the session while the battery push is awaited.
                 await Task.WhenAll(
                     battery.FirstReadingAsync(cancellationToken),
@@ -80,9 +95,10 @@ public sealed class JieliDriver(TimeSpan? authStepTimeout = null, TimeSpan? resp
                 return [battery, .. new IFeature?[] { noise, equalizer }.OfType<IFeature>()];
             }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
             // No battery data in time (or a transport error): release everything below.
+            error = ex;
         }
 
         if (noise is not null)
@@ -96,6 +112,6 @@ public sealed class JieliDriver(TimeSpan? authStepTimeout = null, TimeSpan? resp
         }
 
         await battery.DisposeAsync();
-        return [];
+        return Nothing(reason, error);
     }
 }

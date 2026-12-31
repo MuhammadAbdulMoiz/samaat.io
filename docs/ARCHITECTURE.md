@@ -58,7 +58,7 @@ Rules the table encodes:
 2. `DriverRegistry.Resolve(signals)` matches the **catalog** (`devices/**/*.json`, loaded by `DeviceCatalog`). A model entry always beats a protocol-level `generic` entry: any Fast Pair Message Stream device gets `fast-pair`, and any Jieli vendor ID gets `jieli-rcsp`. Otherwise the most specific match wins ([scoring](../devices/README.md#matching)). The result is one of:
    - **Generic** (not in the catalog): the Windows battery level and the BLE Battery Service only.
    - **Recognised** (catalog entry, no driver): the catalog's features show as "supported by your device, not yet by Samaat".
-   - **Driver**: `IEarbudDriver.OpenAsync(context)` gets the transports and returns the feature modules the earbuds actually answer for. A generic match whose earbuds don't answer falls back to the Windows battery within the 8 s driver budget (`DriverRetry`).
+   - **Driver**: `IEarbudDriver.OpenAsync(context)` gets the transports and returns the feature modules the earbuds actually answer for. A generic match whose earbuds don't answer falls back to the Windows battery within the 8 s driver budget (`DriverRetry`). When a model's own driver doesn't open while the earbuds stay connected, it gets three more tries by itself, 5, 15 and 45 seconds apart (`DriverRetrySchedule`); `DriverOpening` records in the device's history how each try ended. The Windows source uses both; the Android one (samaat-mobile) doesn't yet.
 3. The device carries an `IDeviceDiagnostics` feature that records what was seen and how it resolved. Diagnostics and "Copy report" show it.
 4. `DeviceRegistry` merges every source's devices. **View models** read features and `DeviceCapabilities.For(device)` and render only what exists.
 

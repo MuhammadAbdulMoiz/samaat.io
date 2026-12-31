@@ -48,6 +48,9 @@ internal sealed class WinRtRfcommChannel : IRfcommChannel
             .AsTask(cancellationToken);
         if (services.Error != BluetoothError.Success || services.Services.Count == 0)
         {
+            SamaatLog.Info("RFCOMM", services.Error == BluetoothError.Success
+                ? "The earbuds didn't list the driver's service"
+                : $"Asking for the driver's service returned {services.Error}");
             return null;
         }
 

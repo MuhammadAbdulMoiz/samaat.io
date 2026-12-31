@@ -3,6 +3,7 @@ using Microsoft.Extensions.Time.Testing;
 using Samaat.Core.Battery;
 using Samaat.Core.Capabilities;
 using Samaat.Core.Devices;
+using Samaat.Core.Diagnostics;
 using Samaat.Core.Drivers;
 using Samaat.Core.Commands;
 using Samaat.Core.Equalizer;
@@ -282,6 +283,85 @@ public sealed class JieliDriverTests
     {
         var write = new FakeJieliCharacteristic(JieliGatt.Write, canWrite: true, canNotify: false);
         Assert.Empty(await Open(new FakeJieliGatt(new FakeJieliService(JieliGatt.Service, write))));
+    }
+
+    public static TheoryData<string, string> Reasons => new()
+    {
+        { "no link", "The earbuds gave no Bluetooth LE connection" },
+        { "no service", "The earbuds didn't show their control service" },
+        { "half a service", "The earbuds' control service was incomplete" },
+        { "silent", "The earbuds refused or didn't finish the handshake" },
+        { "no level", "The earbuds sent no battery level in time" },
+    };
+
+    /// <summary>A driver that gives nothing always leaves the reason in the device's history, or the next failure can't be explained.</summary>
+    [Theory]
+    [MemberData(nameof(Reasons))]
+    public async Task AFailedTry_SaysWhyInTheDevicesHistory(string failure, string reason)
+    {
+        var journal = new DeviceJournal();
+        using (journal.Scope("buds"))
+        {
+            Assert.Empty(await Open(failure switch
+            {
+                "no link" => null,
+                "no service" => new FakeJieliGatt(),
+                "half a service" => new FakeJieliGatt(new FakeJieliService(JieliGatt.Service)),
+                "silent" => new FakeBuds(BudsMode.Silent).Gatt,
+                _ => new FakeBuds(BudsMode.NoPush).Gatt,
+            }));
+        }
+
+        Assert.Contains(journal.For("buds"), e => e.Text == $"Jieli: {reason}");
+    }
+
+    /// <summary>What the owner saw on Dec 31: the ParadoX-E connected, its driver gave nothing, and nothing tried again.</summary>
+    [Fact]
+    public async Task EarbudsThatAnswerOnTheSecondTry_GetTheirPartsWithoutAnyonePressingRefresh()
+    {
+        var time = new FakeTimeProvider();
+        var journal = new DeviceJournal(time);
+        var tries = new Queue<IGattClient?>([new FakeBuds(BudsMode.Silent).Gatt, new FakeBuds().Gatt]);
+        FakeConnectedDevice? device = null;
+        Task round = Task.CompletedTask;
+
+        DriverRetrySchedule schedule = null!;
+        async Task TryAsync()
+        {
+            schedule.TakeRound();
+            using var budget = new CancellationTokenSource(1500);
+            var driver = new JieliDriver(Short, Short);
+            var opened = await DriverOpening.OpenAsync(driver, Context(tries.Dequeue()), "buds", budget.Token, default, journal);
+            device = new FakeConnectedDevice(new DeviceIdentity("buds", "ParadoX-E", Tier: opened.Count > 0 ? SupportTier.Full : SupportTier.Basic),
+                [new DeviceDiagnostics(new DeviceSignals("ParadoX-E"), new DriverResolution(DriverResolutionKind.Driver, Entry, driver)), .. opened]);
+            schedule.Track("buds", device);
+        }
+
+        using var tracked = schedule = new DriverRetrySchedule(time, () => round = TryAsync(), journal);
+        await TryAsync();
+        Assert.Null(device!.GetFeature<INoiseControlFeature>());
+
+        time.Advance(DriverRetrySchedule.Waits[0]);
+        await round;
+
+        Assert.Equal(100, device!.GetFeature<IBatteryFeature>()!.Current.Get(BatteryComponent.Left)!.Percent);
+        Assert.NotNull(device!.GetFeature<INoiseControlFeature>());
+        Assert.False(DriverRetry.IsRetrying(device!));
+        foreach (var feature in device!.Features.OfType<IAsyncDisposable>())
+        {
+            await feature.DisposeAsync();
+        }
+    }
+
+    private sealed class FakeConnectedDevice(DeviceIdentity identity, IReadOnlyCollection<IFeature> features) : IEarbudDevice
+    {
+        public DeviceIdentity Identity => identity;
+
+        public ConnectionState Connection => ConnectionState.Connected;
+
+        public IReadOnlyCollection<IFeature> Features => features;
+
+        public event EventHandler? ConnectionChanged { add { } remove { } }
     }
 
     [Fact]

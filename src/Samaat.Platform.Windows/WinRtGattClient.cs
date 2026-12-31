@@ -16,6 +16,8 @@ internal sealed class WinRtGattClient(BluetoothLEDevice device) : ILowEnergyLink
         var result = await device.GetGattServicesForUuidAsync(serviceUuid, BluetoothCacheMode.Uncached).AsTask(cancellationToken);
         if (result.Status != GattCommunicationStatus.Success)
         {
+            // Unreachable, AccessDenied (another app holds it) or ProtocolError: not the same as "doesn't have it".
+            SamaatLog.Info("Bluetooth LE", $"Asking for the earbuds' services returned {result.Status}");
             return [];
         }
 
@@ -55,9 +57,13 @@ internal sealed class WinRtGattClient(BluetoothLEDevice device) : ILowEnergyLink
         public async Task<IReadOnlyList<IGattCharacteristic>> GetCharacteristicsAsync(Guid characteristicUuid, CancellationToken cancellationToken = default)
         {
             var result = await service.GetCharacteristicsForUuidAsync(characteristicUuid, BluetoothCacheMode.Uncached).AsTask(cancellationToken);
-            return result.Status == GattCommunicationStatus.Success
-                ? result.Characteristics.Select(c => (IGattCharacteristic)new Characteristic(c)).ToList()
-                : [];
+            if (result.Status != GattCommunicationStatus.Success)
+            {
+                SamaatLog.Info("Bluetooth LE", $"Opening a service of the earbuds returned {result.Status}");
+                return [];
+            }
+
+            return result.Characteristics.Select(c => (IGattCharacteristic)new Characteristic(c)).ToList();
         }
     }
 

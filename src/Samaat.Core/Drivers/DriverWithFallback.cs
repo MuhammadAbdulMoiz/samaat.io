@@ -1,4 +1,5 @@
 using Samaat.Core.Devices;
+using Samaat.Core.Diagnostics;
 
 namespace Samaat.Core.Drivers;
 
@@ -42,6 +43,7 @@ public sealed class DriverWithFallback(IEarbudDriver own, IEarbudDriver fallback
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
                 // Its share of the time ran out; the fallback gets the rest.
+                SamaatLog.Info(own.DisplayName, "The earbuds didn't answer in time");
             }
         }
 

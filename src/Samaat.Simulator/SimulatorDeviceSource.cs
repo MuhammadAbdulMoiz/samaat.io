@@ -64,21 +64,22 @@ public sealed class SimulatorDeviceSource : IDeviceSource
                 SimulatedBatteryLayout.BudsAndCase, time, [proNoise, proEq, proMultipoint, Diagnostics("Simulated Buds Pro")], latency),
             new(new DeviceIdentity("sim-buds-lite", "Simulated Buds Lite", "Samaat", "Buds Lite (simulated)", "1.0.0", SupportTier.Standard,
                 new DeviceDetails { Address = "02:00:5E:10:00:02", VendorId = 0x00D7, ProductId = 0x1002, Services = ["A2DP", "AVRCP", "HFP"] }),
-                SimulatedBatteryLayout.BudsOnly, time, [liteNoise, Diagnostics("Simulated Buds Lite")], latency),
+                SimulatedBatteryLayout.BudsOnly, time, [liteNoise, Diagnostics("Simulated Buds Lite", ownDriver: false)], latency),
             new(new DeviceIdentity("sim-headset", "Simulated Headset", "Samaat", "Headset (simulated)", null, SupportTier.Basic,
                 new DeviceDetails { Address = "02:00:5E:10:00:03", VendorId = 0x005D, ProductId = 0x2001, Services = ["A2DP", "HSP"] }),
-                SimulatedBatteryLayout.CombinedOnly, time, [Diagnostics("Simulated Headset")], latency),
+                SimulatedBatteryLayout.CombinedOnly, time, [Diagnostics("Simulated Headset", ownDriver: false)], latency),
         ];
     }
 
     public string Name => "Simulator";
 
-    internal static DeviceDiagnostics Diagnostics(string name)
+    /// <param name="ownDriver">False for a device below full support: that is all there is to it, not a driver that failed to open.</param>
+    internal static DeviceDiagnostics Diagnostics(string name, bool ownDriver = true)
     {
         var entry = new CatalogEntry($"samaat.{name.ToLowerInvariant().Replace(' ', '-')}", name, "Samaat", SimulatorDriver.Instance.Id,
             new DeviceMatch(NamePattern: $"^{name}$"), Verified: true, VerifiedFirmware: ["1.0.0"], Features: new HashSet<Core.Capabilities.FeatureId>());
         return new DeviceDiagnostics(new DeviceSignals(name, Manufacturer: "Samaat"),
-            new DriverResolution(DriverResolutionKind.Driver, entry, SimulatorDriver.Instance));
+            new DriverResolution(DriverResolutionKind.Driver, entry, SimulatorDriver.Instance, ProtocolFallback: !ownDriver));
     }
 
     public IReadOnlyList<SimulatedEarbudDevice> Devices => _devices;

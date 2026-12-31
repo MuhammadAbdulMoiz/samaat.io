@@ -12,12 +12,14 @@ public static class DriverOutcome
 {
     public static string Describe(string driver, IReadOnlyList<IFeature> features, TimeSpan elapsed)
     {
-        var took = $"{elapsed.TotalSeconds.ToString("0.0", CultureInfo.InvariantCulture)} s";
+        var took = Seconds(elapsed);
         var names = features.Select(Name).OfType<string>().Distinct().ToList();
         return names.Count == 0
             ? $"The {driver} driver gave nothing ({took})"
             : $"The {driver} driver opened: {string.Join(", ", names)} ({took})";
     }
+
+    internal static string Seconds(TimeSpan elapsed) => $"{elapsed.TotalSeconds.ToString("0.0", CultureInfo.InvariantCulture)} s";
 
     private static string? Name(IFeature feature) => feature switch
     {

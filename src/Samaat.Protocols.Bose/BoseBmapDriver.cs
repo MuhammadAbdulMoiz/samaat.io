@@ -70,6 +70,7 @@ public sealed class BoseBmapDriver(TimeSpan? replyTimeout = null) : IEarbudDrive
             var features = await ReadAsync(link, model, cancellationToken);
             if (features.Count == 0)
             {
+                SamaatLog.Info("Bose", "The device sent no battery level");
                 await DisposeQuietlyAsync(link);
             }
 
