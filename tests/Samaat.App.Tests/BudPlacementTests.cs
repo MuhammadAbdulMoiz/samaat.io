@@ -16,7 +16,7 @@ using Samaat.UI.Solids;
 namespace Samaat.App.Tests;
 
 /// <summary>A bud that isn't in use stands in the case, and comes out when it connects, by what the earbuds say.</summary>
-public sealed class BudPlacementTests : IAsyncDisposable
+public sealed class BudPlacementTests : IAsyncLifetime
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "samaat-tests-" + Guid.NewGuid().ToString("N"));
     private readonly FakeTimeProvider _time = new();
@@ -59,7 +59,9 @@ public sealed class BudPlacementTests : IAsyncDisposable
         }
     }
 
-    public async ValueTask DisposeAsync()
+    public Task InitializeAsync() => Task.CompletedTask;
+
+    public async Task DisposeAsync()
     {
         _window?.Close();
         if (_vm is not null)
