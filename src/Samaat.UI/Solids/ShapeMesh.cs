@@ -147,6 +147,90 @@ public sealed class ShapeMesh
         };
     }
 
+    /// <summary>How long its longest side is.</summary>
+    public float Size => MaxOf(Bounds().High - Bounds().Low);
+
+    private (Vector3 Low, Vector3 High) Bounds()
+    {
+        var (low, high) = (new Vector3(float.MaxValue), new Vector3(float.MinValue));
+        foreach (var p in Points)
+        {
+            (low, high) = (Vector3.Min(low, p), Vector3.Max(high, p));
+        }
+
+        return (low, high);
+    }
+
+    /// <summary>
+    /// The same piece from fewer triangles: corners of one part that are close together and face about the same way become
+    /// one, halfway between them. <paramref name="cell"/> is how close, in millimetres.
+    /// </summary>
+    public ShapeMesh Simpler(float cell)
+    {
+        var low = Bounds().Low;
+        var partOf = new byte[Points.Length];
+        for (var t = 0; t < PartOf.Length; t++)
+        {
+            (partOf[Corners[3 * t]], partOf[Corners[(3 * t) + 1]], partOf[Corners[(3 * t) + 2]]) = (PartOf[t], PartOf[t], PartOf[t]);
+        }
+
+        // Which corner each one becomes. A thin wall has corners on both sides: which way they face keeps those apart.
+        var place = new int[Points.Length];
+        var cells = new Dictionary<(int, int), int>(Points.Length / 3);
+        for (var i = 0; i < place.Length; i++)
+        {
+            var (at, n) = ((Points[i] - low) / cell, Normals[i]);
+            var (x, y, z) = (Math.Abs(n.X), Math.Abs(n.Y), Math.Abs(n.Z));
+            var side = x >= y && x >= z ? (n.X < 0 ? 0 : 1) : y >= z ? (n.Y < 0 ? 2 : 3) : n.Z < 0 ? 4 : 5;
+            var box = ((int)at.X << 20) | ((int)at.Y << 10) | (int)at.Z;
+            if (!cells.TryGetValue((box, (partOf[i] * 6) + side), out place[i]))
+            {
+                place[i] = cells.Count;
+                cells.Add((box, (partOf[i] * 6) + side), place[i]);
+            }
+        }
+
+        var many = cells.Count;
+        var (points, normals, marks, open, count) = (new Vector3[many], new Vector3[many], new Vector4[many], new int[many * Ways.Length], new int[many]);
+        for (var i = 0; i < place.Length; i++)
+        {
+            var to = place[i];
+            points[to] += Points[i];
+            normals[to] += Normals[i];
+            marks[to] += Marks[i];
+            count[to]++;
+            for (var w = 0; w < Ways.Length; w++)
+            {
+                open[(to * Ways.Length) + w] += Openness[(i * Ways.Length) + w];
+            }
+        }
+
+        for (var i = 0; i < many; i++)
+        {
+            points[i] /= count[i];
+            normals[i] = Vector3.Normalize(normals[i]);
+            marks[i] /= count[i];
+        }
+
+        var (corners, parts, clearFrom) = (new List<int>(Corners.Length / 3), new List<byte>(PartOf.Length / 3), 0);
+        for (var t = 0; t < PartOf.Length; t++)
+        {
+            clearFrom = t == ClearFrom ? parts.Count : clearFrom;
+            var (a, b, c) = (place[Corners[3 * t]], place[Corners[(3 * t) + 1]], place[Corners[(3 * t) + 2]]);
+            if (a != b && b != c && a != c)
+            {
+                corners.AddRange([a, b, c]);
+                parts.Add(PartOf[t]);
+            }
+        }
+
+        return new ShapeMesh
+        {
+            Points = points, Normals = normals, Marks = marks, Corners = [.. corners], PartOf = [.. parts], Parts = Parts, Places = Places, Back = Back,
+            ClearFrom = ClearFrom == PartOf.Length ? parts.Count : clearFrom, Openness = [.. open.Select((o, i) => (byte)(o / count[i / Ways.Length]))],
+        };
+    }
+
     /// <summary>The same piece for the other ear.</summary>
     public ShapeMesh Mirrored()
     {
