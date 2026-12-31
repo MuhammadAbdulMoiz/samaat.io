@@ -2,49 +2,87 @@ using System.Numerics;
 
 namespace Samaat.UI.Solids;
 
+/// <summary>The buds that sit in a case.</summary>
+[Flags]
+public enum HeldBuds { None = 0, Left = 1, Right = 2, Both = Left | Right }
+
 /// <summary>
 /// One piece of a model in one colour: which `.shape` file, the colour's key ("" for the first) and the piece's name
-/// (<see cref="ShapeRecipe.Left"/>, Right, Case or Whole).
+/// (<see cref="ShapeRecipe.Left"/>, Right, Case or Whole). A case can hold buds.
 /// </summary>
-public sealed record SolidPiece(string File, string Look, string Piece)
+public sealed record SolidPiece(string File, string Look, string Piece, HeldBuds Holds = HeldBuds.None)
 {
     /// <summary>How finely a piece is cut: its longest side in this many cells.</summary>
     private const int Cells = 72;
 
     /// <summary>The pieces of this device and the one before it, so going back and forth builds nothing twice.</summary>
-    private const int Kept = 6;
+    private const int Kept = 8;
 
-    private static readonly Lock Gate = new();
-    private static readonly LinkedList<(SolidPiece Piece, Task<ModelPainter?> Painter)> Ready = new();
+    private static readonly Recent<SolidPiece, ModelPainter> Painters = new(Kept);
+    private static readonly Recent<(string File, string Look, string Piece), Part> Parts = new(Kept);
+
+    private sealed record Part(ShapeRecipe Recipe, ShapeLook Look, ShapeMesh Mesh);
 
     /// <summary>What draws this piece. It's built behind the page, in about a second; null when the file can't be used.</summary>
-    public Task<ModelPainter?> PainterAsync()
+    public Task<ModelPainter?> PainterAsync() => Painters.Get(this, Build);
+
+    /// <summary>Builds the piece now, on the caller's thread; its parts are kept for the next one that needs them.</summary>
+    public ModelPainter? Build()
     {
-        lock (Gate)
+        if (Piece == ShapeRecipe.Whole)
         {
-            for (var node = Ready.First; node is not null; node = node.Next)
-            {
-                if (node.Value.Piece == this)
-                {
-                    Ready.Remove(node);
-                    Ready.AddFirst(node);
-                    return node.Value.Painter;
-                }
-            }
-
-            var painter = Task.Run(Build);
-            Ready.AddFirst((this, painter));
-            while (Ready.Count > Kept)
-            {
-                Ready.RemoveLast();
-            }
-
-            return painter;
+            return Load(ShapeRecipe.Whole) is { } whole
+                ? Painter(whole, whole.Mesh, "whole", whole.Look.Light)
+                : Load(ShapeRecipe.Case) is { Recipe.Stand: [_, _, var up, ..] } box && WithBuds(box, HeldBuds.Both, up) is { } open
+                    ? Painter(box, open, "whole", (box.Look.Light + box.Look.CaseLight) / 2)
+                    : null;
         }
+
+        if (Load(Piece) is not { } part)
+        {
+            return null;
+        }
+
+        return Piece != ShapeRecipe.Case ? Painter(part, part.Mesh, "bud", part.Look.Light)
+            : Holds != HeldBuds.None && part.Recipe.Seat is { } seat && WithBuds(part, Holds, seat) is { } full ? Painter(part, full, "case", part.Look.CaseLight, part.Mesh)
+            : Painter(part, part.Mesh, "case", part.Look.CaseLight);
     }
 
-    /// <summary>Builds the piece now, on the caller's thread.</summary>
-    public ModelPainter? Build()
+    private ModelPainter? Painter(Part part, ShapeMesh mesh, string view, float light, ShapeMesh? framed = null) =>
+        !part.Recipe.Views.TryGetValue(view, out var seen) ? null
+            // The right bud is seen from the other side
+            : new ModelPainter(mesh, part.Recipe.Materials, light, Piece == ShapeRecipe.Right ? seen with { Yaw = -seen.Yaw } : seen, framed);
+
+    /// <summary>The case with buds in it, each at the same place, <paramref name="up"/> high.</summary>
+    private ShapeMesh? WithBuds(Part box, HeldBuds buds, float up)
+    {
+        if (box.Recipe.Stand is not [var aside, var back, _, var lean, var turn, ..])
+        {
+            return null;
+        }
+
+        Matrix4x4 Stands(int side) => Matrix4x4.CreateRotationZ(side * turn * MathF.PI / 180) * Matrix4x4.CreateRotationY(side * lean * MathF.PI / 180)
+            * Matrix4x4.CreateTranslation(side * aside, back, up);
+        List<(ShapeMesh, Matrix4x4)> pieces = [(box.Mesh, Matrix4x4.Identity)];
+        foreach (var (bud, name, side) in new[] { (HeldBuds.Left, ShapeRecipe.Left, -1), (HeldBuds.Right, ShapeRecipe.Right, 1) })
+        {
+            if (buds.HasFlag(bud))
+            {
+                if (Load(name) is not { } part)
+                {
+                    return null;
+                }
+
+                pieces.Add((part.Mesh, Stands(side)));
+            }
+        }
+
+        return ShapeMesh.Together([.. pieces]);
+    }
+
+    private Part? Load(string piece) => Parts.Get((File, Look, piece), () => Make(piece)).GetAwaiter().GetResult();
+
+    private Part? Make(string piece)
     {
         try
         {
@@ -55,7 +93,17 @@ public sealed record SolidPiece(string File, string Look, string Piece)
             }
 
             using var text = new StreamReader(file);
-            return Build(ShapeRecipe.Read(text));
+            var recipe = ShapeRecipe.Read(text);
+            if (!recipe.Looks.TryGetValue(Look, out var look))
+            {
+                return null;
+            }
+
+            // A right bud has a line of its own only when something on it differs
+            var (from, mirrored) = piece == ShapeRecipe.Right ? (look.Pieces.ContainsKey(piece) ? piece : ShapeRecipe.Left, true) : (piece, false);
+            return look.Pieces.TryGetValue(from, out var parts) && ShapeMesh.Build(recipe, parts, Cells) is { } mesh
+                ? new Part(recipe, look, mirrored ? mesh.Mirrored() : mesh)
+                : null;
         }
         catch (Exception) // a file someone changed can fail in any way: it's only ever a nicer view of the picture that's there
         {
@@ -63,44 +111,38 @@ public sealed record SolidPiece(string File, string Look, string Piece)
         }
     }
 
-    private ModelPainter? Build(ShapeRecipe recipe)
+    /// <summary>The last few things made, each once however many ask for it.</summary>
+    private sealed class Recent<TKey, TValue>(int most)
+        where TKey : notnull
+        where TValue : class
     {
-        if (!recipe.Looks.TryGetValue(Look, out var look))
-        {
-            return null;
-        }
+        private readonly Lock _gate = new();
+        private readonly LinkedList<(TKey Key, Lazy<Task<TValue?>> Value)> _made = new();
 
-        ShapeMesh? Made(string piece) => look.Pieces.TryGetValue(piece, out var parts) ? ShapeMesh.Build(recipe, parts, Cells) : null;
-        // A right bud has a line of its own only when something on it differs
-        ShapeMesh? RightBud(ShapeMesh? left) => (Made(ShapeRecipe.Right) ?? left)?.Mirrored();
-        var alone = look.Pieces.ContainsKey(ShapeRecipe.Whole);
-        var (mesh, view, light) = Piece switch
+        public Task<TValue?> Get(TKey key, Func<TValue?> make)
         {
-            ShapeRecipe.Left => (Made(ShapeRecipe.Left), "bud", look.Light),
-            ShapeRecipe.Right => (RightBud(look.Pieces.ContainsKey(ShapeRecipe.Right) ? null : Made(ShapeRecipe.Left)), "bud", look.Light),
-            ShapeRecipe.Case => (Made(ShapeRecipe.Case), "case", look.CaseLight),
-            ShapeRecipe.Whole when alone => (Made(ShapeRecipe.Whole), "whole", look.Light),
-            ShapeRecipe.Whole => (OutOfTheCase(), "whole", (look.Light + look.CaseLight) / 2),
-            _ => (null, "", 0f),
-        };
-        if (mesh is null || !recipe.Views.TryGetValue(view, out var seen))
-        {
-            return null;
-        }
-
-        // The right bud is seen from the other side
-        return new ModelPainter(mesh, recipe.Materials, light, Piece == ShapeRecipe.Right ? seen with { Yaw = -seen.Yaw } : seen);
-
-        ShapeMesh? OutOfTheCase()
-        {
-            if (Made(ShapeRecipe.Case) is not { } box || Made(ShapeRecipe.Left) is not { } left || recipe.Stand is not [var aside, var back, var up, var lean, var turn, ..])
+            Lazy<Task<TValue?>> value;
+            lock (_gate)
             {
-                return null;
+                for (var node = _made.First; node is not null; node = node.Next)
+                {
+                    if (node.Value.Key.Equals(key))
+                    {
+                        _made.Remove(node);
+                        _made.AddFirst(node);
+                        return node.Value.Value.Value;
+                    }
+                }
+
+                value = new(() => Task.Run(make));
+                _made.AddFirst((key, value));
+                while (_made.Count > most)
+                {
+                    _made.RemoveLast();
+                }
             }
 
-            Matrix4x4 Stands(int side) => Matrix4x4.CreateRotationZ(side * turn * MathF.PI / 180) * Matrix4x4.CreateRotationY(side * lean * MathF.PI / 180)
-                * Matrix4x4.CreateTranslation(side * aside, back, up);
-            return ShapeMesh.Together((box, Matrix4x4.Identity), (left, Stands(-1)), (RightBud(left)!, Stands(1)));
+            return value.Value;
         }
     }
 }

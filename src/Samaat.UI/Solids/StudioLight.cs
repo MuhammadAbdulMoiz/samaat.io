@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 
 namespace Samaat.UI.Solids;
@@ -8,6 +9,7 @@ namespace Samaat.UI.Solids;
 /// pictures. They stay where they are while the model turns. x is right, y goes away from the camera, z is up; the
 /// model is 10 units across.
 /// </summary>
+[ExcludeFromCodeCoverage(Justification = "Counting every line makes this many times slower. SolidTests checks what comes out.")]
 public sealed class StudioLight
 {
     private static readonly ConcurrentDictionary<int, StudioLight> Made = new();

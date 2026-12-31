@@ -1,13 +1,13 @@
 # Samaat: status, remaining work and getting started
 
-Last updated: 2026-12-30
+Last updated: 2026-12-31
 
 ## TL;DR
 
 - **Done:** project foundation, the capability engine, the first three modules (battery, noise control, multipoint), the driver registry and device catalog, and **Settings, Bluetooth details, the device profile DB, and the tray with system notifications**. Real Bluetooth on Windows has now **run on hardware** (Zero Lifestyle Quantum Zbuds, [test notes](hardware-tests/2026-11-02-quantum.md)): discovery, the Windows battery level, device details and profile matching work. The **first vendor adapter** (Jieli RCSP over BLE) reads per-bud battery and switches noise control (off, noise cancelling, transparency) and EQ presets on the Audionic ParadoX-E ([test notes](hardware-tests/2026-11-03-audionic-paradox-e.md), [protocol](protocols/jieli-rcsp.md)). Fast Pair reads battery and firmware on the realme Buds T200 Lite, and the **Bose QC Headphones** show the Windows battery and their current noise mode (Quiet or Aware), read-only over BMAP ([test notes](hardware-tests/2026-11-05-bose-qc-headphones.md), [protocol](protocols/bose-bmap.md)). Everything else runs against **simulated devices**.
 - **New: move earbuds between this computer and a phone, and the Android app** ([details](modules/phone-handoff.md)). Works with single-connection earbuds: the computer checks the phone, disconnects here, the phone connects, and the computer reconnects if the phone doesn't. Pairing by a 6-digit code, encrypted link over the local network. The Android app (Avalonia, sharing Core and the drivers) has battery, noise control, EQ and the move card. **Not run on a phone yet**; CI builds the APK. One switch, `AppOptions.PhoneHandoff`, turns it on or off: on by default, off in the Microsoft Store (MSIX) build.
 - **Not done:** multipoint and custom EQ bands on real earbuds, and any write on real devices other than the ParadoX-E. The Quantum Zbuds have no usable vendor protocol.
-- **Tests:** 2,183 automated tests here (Core 388, Protocols 923, App 659, Handoff 213), plus the Platform.Windows ones, which run on Windows only, and 383 phone tests in [samaat-mobile](https://github.com/MuhammadAbdulMoiz/samaat-mobile). CI runs them on Linux and Windows and reports line coverage; samaat-mobile's CI builds the Android APK. The UI tests render dark and light screenshots of every page, on a fixed clock so the images only change when the UI does.
+- **Tests:** 2,441 automated tests here (Core 484, Protocols 930, App 814, Handoff 213), plus the Platform.Windows ones, which run on Windows only, and 383 phone tests in [samaat-mobile](https://github.com/MuhammadAbdulMoiz/samaat-mobile). CI runs them on Linux and Windows and reports line coverage; samaat-mobile's CI builds the Android APK. The UI tests render dark and light screenshots of every page, on a fixed clock so the images only change when the UI does.
 
 | Overview | Sound | Links |
 |---|---|---|
@@ -50,7 +50,7 @@ Host list with states, switch / connect / disconnect, a multipoint switch, and a
 Redrawn earbud artwork and charging badges, a compact stat strip, toasts that hide themselves plus an alert counter, animated rings and page cross-fades, layouts that work down to 640 px, and automated WCAG contrast tests.
 
 ### Pictures of the earbuds ([details](decisions/2026-12-30-earbud-pictures.md))
-Every known model has its own picture, drawn by `tools/pictures`, 130 of the models in the colours they are sold in. On Overview it is a model in 3D that turns with a drag, the arrow keys or a button ([details](decisions/2026-12-31-turning-models.md)). "Change look" picks a colour, another model or your own photo, which stays on the device. When earbuds connect, each one comes out of its case and goes to its ring.
+Every known model has its own picture, drawn by `tools/pictures`, 130 of the models in the colours they are sold in. On Overview it is a model in 3D that turns with a drag, the arrow keys or a button ([details](decisions/2026-12-31-turning-models.md)). "Change look" picks a colour, another model or your own photo, which stays on the device. When earbuds connect, each one comes out of its case and goes to its ring; one that isn't in use stays in the case, for models that report it.
 
 ### Settings ([details](modules/settings.md))
 Theme, accent preset, reduce motion, battery alert thresholds, case alerts, system notifications, keep running in the tray, battery on the tray icon, start with Windows. Saved to `%APPDATA%/Samaat/settings.json`; bad files fall back to defaults.

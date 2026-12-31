@@ -27,6 +27,8 @@ The earlier note read op `0x02` as GetTargetInfo; it is `CMD_GET_TARGET_FEATURE_
 | `0x09` | `CMD_SYS_INFO_AUTO_UPDATE` (device → host) | `function(1) TLV…` | Listen |
 | `0xC2` | `CMD_ADV_DEVICE_NOTIFY` (device → host) | AdvInfo | Battery |
 
+AdvInfo has a byte each for the left bud, the right bud and the case: bit 7 is charging, the rest the level, 0 is no level. A charging bud is in the case. An empty bud while the other one has a level is read as not connected (inferred, not recorded on a real pair yet).
+
 Never sent: `0xD0`–`0xEF` (app info, MTU, MD5, and the OTA range `0xE1`–`0xE8`: update, reboot).
 
 TLV = `len(1) type(1) value(len-1)`. Function `0xFF` = public attributes. Mask bit *n* asks for attribute *n*.

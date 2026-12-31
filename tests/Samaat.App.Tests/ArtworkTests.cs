@@ -96,7 +96,7 @@ public class ArtworkTests
         Assert.True(device.ShowArtworkParts);
         Assert.Equal(["Left bud", "Right bud", "Case"], device.ArtworkParts.Select(p => p.Figure.Label));
         var (left, right, @case) = (device.ArtworkParts[0].Figure, device.ArtworkParts[1].Figure, device.ArtworkParts[2].Figure);
-        Assert.Equal(("80", true, "Left bud, 80 percent, charging"), (left.Value, left.IsCharging, left.AccessibleText));
+        Assert.Equal(("80", true, "Left bud, 80 percent, charging, in the case"), (left.Value, left.IsCharging, left.AccessibleText));
         Assert.Equal(("–", false, "Right bud, no reading"), (right.Value, right.HasLevel, right.AccessibleText));
         Assert.Equal(("40", false, "Case, 40 percent"), (@case.Value, @case.IsCharging, @case.AccessibleText));
     }

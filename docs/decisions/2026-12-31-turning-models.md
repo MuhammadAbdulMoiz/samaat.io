@@ -1,6 +1,6 @@
 # Models you can turn, 2026-12-31
 
-**Status:** branch `claude/turning-models`, into `dev`, for the version after 1.2.0. · **Date:** 2026-12-31
+**Status:** in version 1.3.0. · **Date:** 2026-12-31
 
 ## Why this work happened
 
@@ -9,6 +9,8 @@ Seven models still showed a photo. The owner asked for models of those too, "bec
 ## The last seven photos are gone
 
 ParadoX-E, Buds T200 Lite, Quantum Zbuds, Nebula, CMF Buds, Bose QC Headphones and the Microsoft Modern Wireless Headset are now drawn by `tools/pictures` like the other 298, in the 24 colours they are sold in. That also settles the open question of whether those photos may be published: they no longer are.
+
+The first drawings of these seven were made from descriptions alone, and the owner saw that the Quantum didn't match. All seven were then held beside their old photo and described again: the Quantum's flat, pointed stem with its groove and its angular case, the ParadoX-E's ribbed band, and so on. Makers' logos and names are left out on purpose. The Bose drawing follows the QuietComfort Headphones, which is what the known product number most likely is; the old photo showed the QC Ultra.
 
 ## How it turns: three ways compared
 
@@ -36,6 +38,25 @@ At rest nothing is drawn and nothing is running.
 
 The picture is always there first. The model is built behind the page (well under a second to about two) and fades in over it. A missing or damaged file, an unknown pair, or your own photo leaves the picture and hides the button. On a slow computer the model is drawn with fewer pixels while it moves, and in full when it stops.
 
+## A bud that isn't in use is in the case
+
+The owner: "If one is connected, show one outside the box. If two are connected, show both outside the box."
+
+- **Only what the earbuds report counts**: in the case, not connected, or charging, since a bud charges only in its case. Nothing is guessed from a level that is missing for another reason. Both "not connected" on earbuds that are connected makes no sense, so it moves nothing.
+- **Out at once, in after 3 s.** A reading that drops out for a moment moves nothing. The words under it change with the picture.
+- The level stays under the bud's ring, which goes pale, with "in the case" or "not connected" beside its name.
+- Earbuds that aren't connected to this computer are both in the case.
+- The model has a mark for how deep a bud sits (`seat` in the `.shape` file). Headsets, closed cases and earbuds Samaat doesn't know look as before.
+
+| What they say about each bud | Makers |
+|---|---|
+| In the case or in use | Samsung |
+| Not connected | Sony, Bose, SOUNDPEATS and others on the serial protocol, and, inferred from an empty level, Audionic ParadoX-E and other Jieli models, Huawei and Honor |
+| Charging | the ones above, Nothing and CMF, realme, OPPO and OnePlus, Fast Pair (Buds T200 Lite), Edifier, some Soundcore |
+| Nothing: one level for the pair | Zero Lifestyle Quantum Zbuds and Nebula, and every pair without a protocol of its own |
+
+None of this was seen on a real pair yet.
+
 ## Found on the way
 
 On five cases with a metal line (EarFun Air Pro 4+, FreeBuds Pro 4, OnePlus Buds Pro 4, Enco X, SoundPEATS Air5 Pro+) the line's inside covered the wells of the buds. Their case pictures are drawn again.
@@ -44,7 +65,7 @@ On five cases with a metal line (EarFun Air Pro 4+, FreeBuds Pro 4, OnePlus Buds
 
 `SolidTests`: every model has a shape with the colours and pieces of its pictures, every kind of step gives the distances of the Python original, the front view matches the picture, nothing is cut off on the way round, damaged files are refused. `TurntableTests`: drag, throw, catch, keys, button, Reduce motion, connecting, no model, figures stay in place. All 305 models were built, drawn and compared with their pictures.
 
-Not checked: a real Windows PC, how it feels on a slow one, and the battery of a laptop. The drawings of the seven were not held beside the real earbuds.
+Not checked: a real Windows PC, how it feels on a slow one, and the battery of a laptop. Where a bud is, on a real pair of any maker.
 
 ## Where the facts of the seven come from
 

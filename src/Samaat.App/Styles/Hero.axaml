@@ -217,6 +217,13 @@
   <Style Selector="StackPanel.heroPiece.case Panel.standing">
     <Setter Property="Width" Value="232" />
   </Style>
+  <!-- A bud that isn't in use stands in the case: its ring and its level stay, paler, and its place is empty -->
+  <Style Selector="StackPanel.heroPiece.away Panel.standing Image.heroPhoto, StackPanel.heroPiece.away Panel.standing ui|FloorMirror">
+    <Setter Property="Opacity" Value="0" />
+  </Style>
+  <Style Selector="StackPanel.heroPiece.away Panel.standing ui|BatteryRing">
+    <Setter Property="Opacity" Value="0.5" />
+  </Style>
   <Style Selector="StackPanel.heroPiece.whole Panel.standing">
     <Setter Property="Width" Value="336" />
     <Setter Property="Height" Value="292" />

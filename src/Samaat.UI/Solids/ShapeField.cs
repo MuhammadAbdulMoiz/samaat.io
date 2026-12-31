@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Runtime.InteropServices;
 
@@ -8,6 +9,7 @@ namespace Samaat.UI.Solids;
 /// operations on whole columns of numbers, so a step that several others use is worked out once.
 /// Each operation is the function of the same name in tools/pictures/sdf.py.
 /// </summary>
+[ExcludeFromCodeCoverage(Justification = "Counting every line makes this many times slower. SolidTests checks what comes out.")]
 public sealed class ShapeField
 {
     /// <summary>How many points are worked out together: few enough to stay in the processor's nearest memory.</summary>

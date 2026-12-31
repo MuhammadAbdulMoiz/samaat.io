@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Runtime.InteropServices;
 
@@ -8,6 +9,7 @@ namespace Samaat.UI.Solids;
 /// The surface of a piece as triangles, built from its recipe on this device. Every corner lies on the exact surface and
 /// has the exact direction the surface faces there, so a round body stays round however close one looks.
 /// </summary>
+[ExcludeFromCodeCoverage(Justification = "Counting every line makes this many times slower. SolidTests checks what comes out.")]
 public sealed class ShapeMesh
 {
     /// <summary>The directions in which each corner knows whether the way out is free (<see cref="Openness"/>).</summary>

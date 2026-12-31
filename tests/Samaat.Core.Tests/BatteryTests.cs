@@ -46,6 +46,29 @@ public class BatteryStateTests
         Assert.Equal(35, state.SummaryPercent);
     }
 
+    [Theory]
+    [InlineData(BudStatus.InCase, ChargingState.Unknown, true)]
+    [InlineData(BudStatus.Disconnected, ChargingState.Unknown, true)]
+    [InlineData(BudStatus.Unknown, ChargingState.Charging, true)] // a bud charges only in the case
+    [InlineData(BudStatus.Unknown, ChargingState.NotCharging, false)]
+    [InlineData(BudStatus.Unknown, ChargingState.Unknown, false)] // it doesn't say
+    [InlineData(BudStatus.Connected, ChargingState.Charging, false)] // what it says about its place counts first
+    public void IsPutAway_IsOnlyWhatTheBudSays(BudStatus status, ChargingState charging, bool away) =>
+        Assert.Equal(away, BatteryState.IsPutAway(new BatteryReading(BatteryComponent.Left, 50, Now, charging, status)));
+
+    [Fact]
+    public void AnAbsentBud_KeepsItsLastLevel_ButIsNotTheSummary()
+    {
+        Assert.False(BatteryState.IsPutAway(null));
+        var state = BatteryState.Empty.With([new(BatteryComponent.Left, 20, Now), new(BatteryComponent.Right, 70, Now)]);
+
+        var alone = state.WithAbsent(BatteryComponent.Left, true, Now.AddHours(1));
+
+        Assert.Same(state, state.WithAbsent(BatteryComponent.Left, false, Now));
+        Assert.Equal(new BatteryReading(BatteryComponent.Left, 20, Now, ChargingState.Unknown, BudStatus.Disconnected), alone.Get(BatteryComponent.Left));
+        Assert.Equal((20, 70), (state.SummaryPercent, alone.SummaryPercent));
+    }
+
     [Fact]
     public void SummaryPercent_FallsBackToCombined()
     {

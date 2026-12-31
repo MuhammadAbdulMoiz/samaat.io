@@ -101,30 +101,65 @@
       </Transitions>
     </Setter>
   </Style>
-  <!-- The earbuds have just connected: each bud rises out of the open case and goes to its ring, and its reflection
-       arrives with it. 224 is the way from a ring to the case (Hero.axaml: half of 184, 16 apart, half of 232); 40 less
-       leaves the two side by side over it. The last frame leaves the opacity out: a piece without a level is paler. -->
-  <Style Selector=":is(Control).motion ItemsControl.liftOut StackPanel.heroPiece:not(.case):not(.right) Image.heroPhoto, :is(Control).motion ItemsControl.liftOut StackPanel.heroPiece:not(.case):not(.right) ui|BudArt">
+  <!-- A bud connects: it rises out of the open case and goes to its ring, and its reflection arrives with it. When it's
+       put away it goes back the same way. 224 is the way from a ring to the case (Hero.axaml: half of 184, 16 apart, half
+       of 232), less what a bud sits aside in it; a case is drawn smaller than a bud, so a bud in it is 0.57 of its size.
+       `liftOut` is all of them at once, when the device connects; `leaving` and `entering` are one bud. A bud
+       shows once it's above the case, which by then is drawn without it. The last frame leaves the opacity out: a piece
+       without a level is paler. -->
+  <Style Selector=":is(Control).motion ItemsControl.liftOut StackPanel.heroPiece:not(.case):not(.right):not(.away) Image.heroPhoto,
+                   :is(Control).motion ItemsControl StackPanel.heroPiece:not(.case):not(.right):not(.away).leaving Image.heroPhoto,
+                   :is(Control).motion ItemsControl.liftOut StackPanel.heroPiece:not(.case):not(.right):not(.away) ui|BudArt,
+                   :is(Control).motion ItemsControl StackPanel.heroPiece:not(.case):not(.right):not(.away).leaving ui|BudArt">
     <Style.Animations>
-      <Animation Duration="0:0:0.82" FillMode="Backward">
-        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /><Setter Property="(ui:Motion.Slide)" Value="184" /><Setter Property="(ui:Motion.Rise)" Value="-20" /></KeyFrame>
-        <KeyFrame Cue="42%" KeySpline="0.23,1,0.32,1"><Setter Property="Opacity" Value="1" /><Setter Property="(ui:Motion.Slide)" Value="184" /><Setter Property="(ui:Motion.Rise)" Value="-84" /></KeyFrame>
-        <KeyFrame Cue="100%" KeySpline="0.45,0.05,0.2,1"><Setter Property="(ui:Motion.Slide)" Value="0" /><Setter Property="(ui:Motion.Rise)" Value="0" /></KeyFrame>
+      <Animation Duration="0:0:0.9" FillMode="Backward">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /><Setter Property="(ui:Motion.Slide)" Value="190" /><Setter Property="(ui:Motion.Rise)" Value="-18" /><Setter Property="(ui:Motion.Size)" Value="0.57" /></KeyFrame>
+        <KeyFrame Cue="14%"><Setter Property="Opacity" Value="0" /></KeyFrame>
+        <KeyFrame Cue="26%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+        <KeyFrame Cue="46%" KeySpline="0.33,0,0.2,1"><Setter Property="(ui:Motion.Slide)" Value="190" /><Setter Property="(ui:Motion.Rise)" Value="-64" /><Setter Property="(ui:Motion.Size)" Value="0.66" /></KeyFrame>
+        <KeyFrame Cue="100%" KeySpline="0.45,0.05,0.2,1"><Setter Property="(ui:Motion.Slide)" Value="0" /><Setter Property="(ui:Motion.Rise)" Value="0" /><Setter Property="(ui:Motion.Size)" Value="1" /></KeyFrame>
       </Animation>
     </Style.Animations>
   </Style>
-  <Style Selector=":is(Control).motion ItemsControl.liftOut StackPanel.heroPiece.right Image.heroPhoto, :is(Control).motion ItemsControl.liftOut StackPanel.heroPiece.right ui|BudArt">
+  <Style Selector=":is(Control).motion ItemsControl.liftOut StackPanel.heroPiece.right:not(.away) Image.heroPhoto,
+                   :is(Control).motion ItemsControl StackPanel.heroPiece.right:not(.away).leaving Image.heroPhoto,
+                   :is(Control).motion ItemsControl.liftOut StackPanel.heroPiece.right:not(.away) ui|BudArt,
+                   :is(Control).motion ItemsControl StackPanel.heroPiece.right:not(.away).leaving ui|BudArt">
     <Style.Animations>
-      <Animation Duration="0:0:0.82" FillMode="Backward">
-        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /><Setter Property="(ui:Motion.Slide)" Value="-184" /><Setter Property="(ui:Motion.Rise)" Value="-20" /></KeyFrame>
-        <KeyFrame Cue="42%" KeySpline="0.23,1,0.32,1"><Setter Property="Opacity" Value="1" /><Setter Property="(ui:Motion.Slide)" Value="-184" /><Setter Property="(ui:Motion.Rise)" Value="-84" /></KeyFrame>
-        <KeyFrame Cue="100%" KeySpline="0.45,0.05,0.2,1"><Setter Property="(ui:Motion.Slide)" Value="0" /><Setter Property="(ui:Motion.Rise)" Value="0" /></KeyFrame>
+      <Animation Duration="0:0:0.9" FillMode="Backward">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /><Setter Property="(ui:Motion.Slide)" Value="-190" /><Setter Property="(ui:Motion.Rise)" Value="-18" /><Setter Property="(ui:Motion.Size)" Value="0.57" /></KeyFrame>
+        <KeyFrame Cue="14%"><Setter Property="Opacity" Value="0" /></KeyFrame>
+        <KeyFrame Cue="26%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+        <KeyFrame Cue="46%" KeySpline="0.33,0,0.2,1"><Setter Property="(ui:Motion.Slide)" Value="-190" /><Setter Property="(ui:Motion.Rise)" Value="-64" /><Setter Property="(ui:Motion.Size)" Value="0.66" /></KeyFrame>
+        <KeyFrame Cue="100%" KeySpline="0.45,0.05,0.2,1"><Setter Property="(ui:Motion.Slide)" Value="0" /><Setter Property="(ui:Motion.Rise)" Value="0" /><Setter Property="(ui:Motion.Size)" Value="1" /></KeyFrame>
       </Animation>
     </Style.Animations>
   </Style>
-  <Style Selector=":is(Control).motion ItemsControl.liftOut StackPanel.heroPiece:not(.case) ui|FloorMirror">
+  <Style Selector=":is(Control).motion ItemsControl StackPanel.heroPiece:not(.case):not(.right):not(.away).entering Image.heroPhoto,
+                   :is(Control).motion ItemsControl StackPanel.heroPiece:not(.case):not(.right):not(.away).entering ui|BudArt">
     <Style.Animations>
-      <Animation Duration="0:0:0.82" FillMode="Backward">
+      <Animation Duration="0:0:0.8" FillMode="Both">
+        <KeyFrame Cue="0%"><Setter Property="(ui:Motion.Slide)" Value="0" /><Setter Property="(ui:Motion.Rise)" Value="0" /><Setter Property="(ui:Motion.Size)" Value="1" /></KeyFrame>
+        <KeyFrame Cue="58%" KeySpline="0.45,0.05,0.2,1"><Setter Property="(ui:Motion.Slide)" Value="190" /><Setter Property="(ui:Motion.Rise)" Value="-64" /><Setter Property="(ui:Motion.Size)" Value="0.66" /></KeyFrame>
+        <KeyFrame Cue="82%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+        <KeyFrame Cue="100%" KeySpline="0.45,0.05,0.55,0.95"><Setter Property="Opacity" Value="0" /><Setter Property="(ui:Motion.Slide)" Value="190" /><Setter Property="(ui:Motion.Rise)" Value="-18" /><Setter Property="(ui:Motion.Size)" Value="0.57" /></KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+  <Style Selector=":is(Control).motion ItemsControl StackPanel.heroPiece.right:not(.away).entering Image.heroPhoto,
+                   :is(Control).motion ItemsControl StackPanel.heroPiece.right:not(.away).entering ui|BudArt">
+    <Style.Animations>
+      <Animation Duration="0:0:0.8" FillMode="Both">
+        <KeyFrame Cue="0%"><Setter Property="(ui:Motion.Slide)" Value="0" /><Setter Property="(ui:Motion.Rise)" Value="0" /><Setter Property="(ui:Motion.Size)" Value="1" /></KeyFrame>
+        <KeyFrame Cue="58%" KeySpline="0.45,0.05,0.2,1"><Setter Property="(ui:Motion.Slide)" Value="-190" /><Setter Property="(ui:Motion.Rise)" Value="-64" /><Setter Property="(ui:Motion.Size)" Value="0.66" /></KeyFrame>
+        <KeyFrame Cue="82%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+        <KeyFrame Cue="100%" KeySpline="0.45,0.05,0.55,0.95"><Setter Property="Opacity" Value="0" /><Setter Property="(ui:Motion.Slide)" Value="-190" /><Setter Property="(ui:Motion.Rise)" Value="-18" /><Setter Property="(ui:Motion.Size)" Value="0.57" /></KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+  <Style Selector=":is(Control).motion ItemsControl.liftOut StackPanel.heroPiece:not(.case) ui|FloorMirror, :is(Control).motion StackPanel.heroPiece.leaving ui|FloorMirror">
+    <Style.Animations>
+      <Animation Duration="0:0:0.9" FillMode="Backward">
         <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /></KeyFrame>
         <KeyFrame Cue="76%"><Setter Property="Opacity" Value="0" /></KeyFrame>
       </Animation>

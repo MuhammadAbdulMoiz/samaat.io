@@ -14,6 +14,15 @@ public static class ReleaseNotes
 {
     public static IReadOnlyList<Release> All { get; } =
     [
+        new("1.3.0",
+        [
+            "Your earbuds are in 3D now. Drag them to turn them, or press the turn button beside them.",
+            "An earbud that isn't in use sits in the case on Overview, and comes out when it connects. This works with earbuds that tell Samaat where each one is.",
+            "Noise control shows what each mode lets through. A choice is filled in once your earbuds confirm it.",
+            "To disconnect, press Connected under the name of your earbuds. Connect is in the same place afterwards.",
+            "The last seven models that had a photo have a sharp drawing too, like all the others.",
+            "If your earbuds don't answer at first, Samaat tries again by itself, up to three times.",
+        ]),
         new("1.2.0",
         [
             "A new look for every screen, with your earbuds on a lit stage.",

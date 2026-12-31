@@ -249,6 +249,7 @@ public class MainWindowTests
         {
             viewModel.NavigateCommand.Execute(AppSection.Info);
             SettleAnimations();
+            SettleAnimations(); // the stage's own movements at the start take up to 0.9 s
             var before = Png(window);
 
             await Task.Delay(TimeSpan.FromSeconds(2.5)); // longer than the simulator's 2 s battery tick

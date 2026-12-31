@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Runtime.InteropServices;
 
@@ -8,6 +9,7 @@ namespace Samaat.UI.Solids;
 /// graphics can't draw in 3D. It looks at the model through the lens, and in the light, of tools/pictures/studio.py.
 /// One painter serves one picture at a time.
 /// </summary>
+[ExcludeFromCodeCoverage(Justification = "Counting every line makes this many times slower. SolidTests checks what comes out.")]
 public sealed class ModelPainter
 {
     private const float Lens = 110f / 18f; // focal length over half the film's width
@@ -33,7 +35,8 @@ public sealed class ModelPainter
     private int[] _first = [], _front = [], _back = [], _starts = [], _sorted = [];
     private float[] _depth = [], _frontDepth = [], _backDepth = [];
 
-    public ModelPainter(ShapeMesh mesh, IReadOnlyList<ShapeMaterial> materials, float light, ShapeView view)
+    /// <param name="framed">What the still picture shows, when the mesh holds more than that: it fills the frame, and the rest comes on top.</param>
+    public ModelPainter(ShapeMesh mesh, IReadOnlyList<ShapeMaterial> materials, float light, ShapeView view, ShapeMesh? framed = null)
     {
         _mesh = mesh;
         _materials = [.. materials];
@@ -51,7 +54,8 @@ public sealed class ModelPainter
         var axes = Axes(view.Yaw, view.Pitch);
         var (low, high) = (new Vector3(float.MaxValue), new Vector3(float.MinValue));
         var (bottom, top) = (float.MaxValue, float.MinValue);
-        foreach (var p in mesh.Points)
+        var still = (framed ?? mesh).Points;
+        foreach (var p in still)
         {
             var q = new Vector3(Vector3.Dot(p, axes.Right), Vector3.Dot(p, axes.Up), Vector3.Dot(p, axes.Back));
             (low, high) = (Vector3.Min(low, q), Vector3.Max(high, q));
@@ -65,7 +69,7 @@ public sealed class ModelPainter
 
         // It turns about the spot it stands on
         var (from, to) = (new Vector2(float.MaxValue), new Vector2(float.MinValue));
-        foreach (var p in mesh.Points.Where(p => p.Z < bottom + ((top - bottom) * 0.12f)))
+        foreach (var p in still.Where(p => p.Z < bottom + ((top - bottom) * 0.12f)))
         {
             (from, to) = (Vector2.Min(from, new(p.X, p.Y)), Vector2.Max(to, new(p.X, p.Y)));
         }
@@ -74,7 +78,7 @@ public sealed class ModelPainter
 
         // A wide, low shape moves down to where the others stand (`standing` in tools/pictures/render.py)
         Place(0);
-        var lowest = _flat.Max(f => f.Y);
+        var lowest = _flat.AsSpan(0, still.Length).ToArray().Max(f => f.Y); // what is framed comes first in the mesh
         var room = (1 - 0.055f) - ((lowest + 1) / 2);
         _down = room > 0.031f ? room * 2 : 0;
         Reach = Around();

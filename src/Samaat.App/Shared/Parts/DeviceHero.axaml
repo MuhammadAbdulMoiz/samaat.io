@@ -17,7 +17,8 @@
                       AutomationProperties.HelpText="Drag, or press Left and Right, to turn. Home shows the front again.">
           <ui:Turntable.FocusAdorner>
             <FocusAdornerTemplate>
-              <Border Margin="-10" BorderThickness="2" BorderBrush="{DynamicResource Samaat.Text}" CornerRadius="{DynamicResource Samaat.Radius.Panel}" />
+              <!-- Around the pieces, so it mustn't be cut off at their size -->
+              <Border Margin="-10" AdornerLayer.IsClipEnabled="False" BorderThickness="2" BorderBrush="{DynamicResource Samaat.Text}" CornerRadius="{DynamicResource Samaat.Radius.Panel}" />
             </FocusAdornerTemplate>
           </ui:Turntable.FocusAdorner>
           <!-- Left bud, case, right bud: the model's own pictures, or Samaat's drawing -->
@@ -32,6 +33,7 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="overview:BatteryFigureViewModel">
                 <StackPanel Classes="heroPiece" Classes.missing="{Binding !HasLevel}" Classes.case="{Binding IsCase}" Classes.right="{Binding IsRightBud}"
+                            Classes.away="{Binding IsAway}" Classes.leaving="{Binding IsLeaving}" Classes.entering="{Binding IsEntering}"
                             AutomationProperties.Name="{Binding AccessibleText}" ToolTip.Tip="{Binding AccessibleText}">
                   <Panel Classes="standing">
                     <ui:BatteryRing Classes="floor" Value="{Binding Percent}" HasValue="{Binding HasLevel}" Thickness="5"
@@ -46,7 +48,7 @@
                     <ui:RollingDigits Classes="pieceLevel" Classes.low="{Binding IsLow}" Classes.critical="{Binding IsCritical}" Text="{Binding Value}" />
                     <TextBlock Classes="pieceUnit" Text="{Binding Unit}" />
                   </StackPanel>
-                  <TextBlock Classes="soft" Text="{Binding Label}" HorizontalAlignment="Center" />
+                  <TextBlock Classes="soft" Text="{Binding Caption}" HorizontalAlignment="Center" />
                 </StackPanel>
               </DataTemplate>
             </ItemsControl.ItemTemplate>

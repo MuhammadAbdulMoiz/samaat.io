@@ -138,6 +138,17 @@ def standing_place(m):
     return max(apart, w * 0.42), h * m["case"].get("split", 0.32) + up
 
 
+def seat(m):
+    """How high a bud sits in its open case; None in one that hides it."""
+    if m["case"].get("opening") == "book":
+        return None
+    return case_rim(m) + {"stem": 2.0, "pebble": 3.5, "clip": 5.5, "hook": 5.0, "live": 4.5, "loop": 5.0}.get(m["kind"], 4.0)
+
+
+def case_rim(m):
+    return shapes.case_size(m["case"])[1] * m["case"].get("split", 0.32)
+
+
 # How far from the middle a bud stands, and how far above the rim, by kind
 STANDS = {"pebble": (14, 13), "clip": (15, 16), "hook": (23, 12), "live": (12, 16), "loop": (14, 15)}
 

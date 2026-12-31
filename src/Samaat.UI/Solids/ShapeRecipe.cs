@@ -49,8 +49,8 @@ public sealed class ShapeRecipe
 
     private const int MostLines = 4000, MostNumbers = 1200; // a file can be broken; it must not take the memory
 
-    private ShapeRecipe(ShapeStep[] steps, ShapeMaterial[] materials, Dictionary<string, ShapeLook> looks, Dictionary<string, ShapeView> views, float[]? stand)
-        => (Steps, Materials, Looks, Views, Stand) = (steps, materials, looks, views, stand);
+    private ShapeRecipe(ShapeStep[] steps, ShapeMaterial[] materials, Dictionary<string, ShapeLook> looks, Dictionary<string, ShapeView> views, float[]? stand, float? seat)
+        => (Steps, Materials, Looks, Views, Stand, Seat) = (steps, materials, looks, views, stand, seat);
 
     public IReadOnlyList<ShapeStep> Steps { get; }
 
@@ -65,6 +65,9 @@ public sealed class ShapeRecipe
     /// <summary>Where a bud stands out of its open case: aside, back, up, and how far it leans and turns; null without a case.</summary>
     public IReadOnlyList<float>? Stand { get; }
 
+    /// <summary>How high a bud sits in the open case, or null for a case that hides what is in it.</summary>
+    public float? Seat { get; }
+
     /// <summary>Reads a recipe; throws <see cref="FormatException"/> when it isn't one.</summary>
     public static ShapeRecipe Read(TextReader file)
     {
@@ -73,6 +76,7 @@ public sealed class ShapeRecipe
         var looks = new Dictionary<string, ShapeLook>();
         var views = new Dictionary<string, ShapeView>();
         float[]? stand = null;
+        float? seat = null;
         Dictionary<string, ShapePart[]>? pieces = null;
         if (file.ReadLine() != "samaat-shape 1")
         {
@@ -105,6 +109,9 @@ public sealed class ShapeRecipe
                 case ["stand", ..] when part == 0:
                     stand = Numbers(words, 1, 5);
                     break;
+                case ["seat", ..] when part == 0:
+                    seat = Numbers(words, 1, 1)[0];
+                    break;
                 case ["look", var name, ..]:
                     var light = Numbers(words, 2, 2);
                     looks[name == "-" ? "" : name] = new ShapeLook(light[0], light[1], pieces = []);
@@ -128,7 +135,7 @@ public sealed class ShapeRecipe
         }
 
         return looks.ContainsKey("") && views.Count > 0
-            ? new ShapeRecipe([.. steps], [.. materials], looks, views, stand)
+            ? new ShapeRecipe([.. steps], [.. materials], looks, views, stand, seat)
             : throw new FormatException("The shape file has no pieces");
     }
 

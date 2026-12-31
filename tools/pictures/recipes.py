@@ -24,7 +24,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import shapes  # noqa: E402
 from models import M, looks  # noqa: E402
-from render import BUD_VIEW, CASE_VIEW, STANDS, WORN, can_open, files, standing_place  # noqa: E402
+from render import BUD_VIEW, CASE_VIEW, STANDS, WORN, can_open, files, seat, standing_place  # noqa: E402
 
 VERSION = 1
 
@@ -126,6 +126,8 @@ def recipe(id):
         views += [f"view bud {BUD_VIEW['yaw']} {BUD_VIEW['pitch']} .94", f"view case {CASE_VIEW['yaw']} {CASE_VIEW['pitch']} .94", "view whole -20 14 .92"]
         x, up = standing_place(seen)
         views.append(f"stand {number(x)} -1 {number(up)} 7 -9")
+        if seat(seen) is not None:  # and where it sits while it isn't in use
+            views.append(f"seat {number(seat(seen))}")
     return "\n".join([f"samaat-shape {VERSION}", *views, *steps.lines, "materials", *materials, "pieces", *pieces]) + "\n"
 
 

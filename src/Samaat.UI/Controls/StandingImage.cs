@@ -45,8 +45,9 @@ public sealed class StandingImage : Image
     private uint[] _pixels = [];
     private int _shown = -1, _version;
     private double _fade, _angle;
-    private bool _moving, _painting, _again;
+    private bool _moving, _painting, _again, _quick;
     private (int Frame, double Angle, bool Fine) _drawn;
+    private (int Frame, int Left, int Top) _place; // where the picture's frame is on the canvas on show
 
     static StandingImage()
     {
@@ -87,6 +88,13 @@ public sealed class StandingImage : Image
         }
         else if (change.Property == SolidProperty)
         {
+            var (was, now) = change.GetOldAndNewValue<SolidPiece?>();
+            if (_shown >= 0 && was is not null && now is not null && was with { Holds = now.Holds } == now)
+            {
+                Refill(now); // the same case with another bud in it: it stays on show, turned as it is
+                return;
+            }
+
             Forget();
             _table?.Reset();
             Show();
@@ -160,6 +168,19 @@ public sealed class StandingImage : Image
         Paint();
     }
 
+    private async void Refill(SolidPiece solid)
+    {
+        var version = _version;
+        var painter = await solid.PainterAsync();
+        if (painter is not null && version == _version && Solid == solid)
+        {
+            _painter = painter;
+            _drawn = default;
+            _quick = true; // at once, as while it moves: the bud is on its way already. Then in full.
+            Paint();
+        }
+    }
+
     /// <summary>The pixels the picture's frame takes up on the screen.</summary>
     private int PixelsAcross() => TopLevel.GetTopLevel(this) is { } root && this.TransformToVisual(root) is { } place
         ? (int)Math.Round(Bounds.Width * Math.Sqrt(Math.Abs(place.GetDeterminant())) * root.RenderScaling)
@@ -179,7 +200,9 @@ public sealed class StandingImage : Image
             return;
         }
 
-        var (angle, fine, version) = (_angle, !_moving, _version);
+        var (angle, fine, version) = (_angle, !_moving && !_quick, _version);
+        _again |= _quick;
+        _quick = false;
         var frame = fine ? full : Math.Max(8, (int)(full * _movingShare));
         if (_shown >= 0 && _drawn == (frame, angle, fine))
         {
@@ -187,7 +210,7 @@ public sealed class StandingImage : Image
         }
 
         _painting = true;
-        var (width, height, _, _) = painter.Canvas(frame);
+        var (width, height, left, top) = painter.Canvas(frame);
         if (_pixels.Length < width * height)
         {
             _pixels = new uint[width * height];
@@ -211,8 +234,13 @@ public sealed class StandingImage : Image
             _movingShare = took > 20 ? Math.Max(0.6, _movingShare * 0.85) : took < 10 ? Math.Min(1, _movingShare * 1.03) : _movingShare;
         }
 
+        _place = (frame, left, top);
         Put(pixels, width, height);
-        _drawn = (frame, angle, fine);
+        if (painter == _painter)
+        {
+            _drawn = (frame, angle, fine);
+        }
+
         if (_again)
         {
             _again = false;
@@ -260,14 +288,14 @@ public sealed class StandingImage : Image
 
     private void DrawSolid(DrawingContext context, Rect place)
     {
-        if (_shown < 0 || _painter is not { } painter || _canvases[_shown] is not { } canvas)
+        if (_shown < 0 || _canvases[_shown] is not { } canvas)
         {
             return;
         }
 
         // The frame of the picture is this control's place; what swings out of it is drawn around it
-        var (_, _, left, top) = painter.Canvas(_drawn.Frame);
-        var pixel = place.Width / _drawn.Frame;
+        var (frame, left, top) = _place;
+        var pixel = place.Width / frame;
         using (context.PushOpacity(_fade))
         {
             context.DrawImage(canvas, new Rect(canvas.Size),

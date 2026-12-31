@@ -3,6 +3,7 @@ view bud -20 9 .94
 view case -24 20 .94
 view whole -20 14 .92
 stand 14 -1 20.04 7 -9
+seat 10.54
 ellipsoid 0 0 0 8.976 6.688 8.976
 capsule -3.872 1.408 -2.112 -9.754 3.614 -5.2 4.4 3.6
 blend 3.5 #0 #1

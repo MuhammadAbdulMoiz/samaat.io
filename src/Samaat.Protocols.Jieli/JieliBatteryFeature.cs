@@ -139,7 +139,10 @@ public sealed class JieliBatteryFeature : IBatteryFeature, IAsyncDisposable
         BatteryState updated;
         lock (_gate)
         {
-            _current = _current.With(readings);
+            // Every push has a place for both buds. One that is empty while the other bud has a level: that bud isn't connected.
+            _current = _current.With(readings)
+                .WithAbsent(BatteryComponent.Left, info.Left is null && info.Right is not null, now)
+                .WithAbsent(BatteryComponent.Right, info.Right is null && info.Left is not null, now);
             updated = _current;
         }
 

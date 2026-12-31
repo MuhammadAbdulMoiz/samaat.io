@@ -377,6 +377,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
             Figures[1].Solid = look.Kind == LookKind.PartsPhoto ? Solid(UI.Solids.ShapeRecipe.Left) : null;
             Figures[2].Solid = look.Kind == LookKind.PartsPhoto ? Solid(UI.Solids.ShapeRecipe.Right) : null;
             Figures[3].Solid = look.Kind == LookKind.PartsPhoto ? Solid(UI.Solids.ShapeRecipe.Case) : null;
+            FillCase();
 
             ShowArtworkParts = look.Kind == LookKind.PartsPhoto;
             Figures[0].Photo = ArtworkImage;
@@ -760,9 +761,14 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
             figure.IsLow = tile.IsLow;
             figure.IsCritical = tile.IsCritical;
             figure.IsCharging = tile.IsCharging;
-            figure.AccessibleText = !tile.IsReported ? $"{figure.Label}, not reported"
+            figure.Reading = !tile.IsReported ? $"{figure.Label}, not reported"
                 : !tile.HasLevel ? $"{figure.Label}, no reading"
                 : $"{figure.Label}, {(int)tile.Percent} percent{(tile.IsCharging ? ", charging" : tile.StateText == "Full" ? ", fully charged" : "")}";
+            if (figure.IsBud)
+            {
+                Place(figure, Levels.Get(component));
+            }
+
             // Nobody listens through a case, so "In use" is for the buds only.
             figure.Meta = !tile.IsReported ? "Not reported"
                 : component == BatteryComponent.Case && tile.DetailText == "In use" ? (tile.IsLow || tile.IsCritical ? tile.StateText : "")
@@ -800,6 +806,39 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
                 (null, { } n) => char.ToUpperInvariant(n[0]) + n[1..],
                 _ => "Each level is reported by the earbuds",
             };
+    }
+
+    private UI.Solids.BudPlacement? _leftBud, _rightBud;
+
+    /// <summary>
+    /// Puts a bud on its ring or in the case, by what the earbuds themselves say. Earbuds that aren't connected are both in
+    /// it. A connected pair with neither bud connected is a reading that makes no sense: then nothing changes.
+    /// </summary>
+    private void Place(BatteryFigureViewModel figure, BatteryReading? reading)
+    {
+        static bool Gone(BatteryReading? r) => r?.Status == BudStatus.Disconnected;
+        var nonsense = IsConnected && Gone(Levels.Get(BatteryComponent.Left)) && Gone(Levels.Get(BatteryComponent.Right));
+        ref var bud = ref figure.IsRightBud ? ref _rightBud : ref _leftBud;
+        bud ??= new UI.Solids.BudPlacement(figure, _time, FillCase);
+        var away = BatteryState.IsPutAway(reading);
+        if (!nonsense)
+        {
+            bud.Report(away || !IsConnected);
+        }
+
+        figure.Place = !IsConnected || !away || nonsense ? "" : Gone(reading) ? "not connected" : "in the case";
+    }
+
+    /// <summary>The case on the stage holds the buds that aren't on their rings.</summary>
+    private void FillCase()
+    {
+        if (Figures[3].Solid is { } box)
+        {
+            Figures[3].Solid = box with
+            {
+                Holds = (_leftBud?.IsInCase == true ? UI.Solids.HeldBuds.Left : 0) | (_rightBud?.IsInCase == true ? UI.Solids.HeldBuds.Right : 0),
+            };
+        }
     }
 
     private void Update()
@@ -907,6 +946,8 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
     {
         _device.ConnectionChanged -= OnDeviceChanged;
         _justConnected?.Dispose();
+        _leftBud?.Dispose();
+        _rightBud?.Dispose();
         ArtworkThumb?.Dispose();
         DisposeArtwork(ArtworkImage, ArtworkParts);
         if (_battery is not null)

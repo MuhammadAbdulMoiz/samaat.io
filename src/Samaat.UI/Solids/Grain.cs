@@ -1,8 +1,10 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 
 namespace Samaat.UI.Solids;
 
 /// <summary>The fine texture of plastic and leather: a small cube of slopes that repeats in every direction.</summary>
+[ExcludeFromCodeCoverage(Justification = "Counting every line makes this many times slower. SolidTests checks what comes out.")]
 internal static class Grain
 {
     private const int Side = 32, Row = Side + 1, Dots = 8; // samples along the cube, and bumps (four samples each)
