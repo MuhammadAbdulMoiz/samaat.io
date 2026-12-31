@@ -84,8 +84,8 @@
               <!-- The battery over the last day; a small window has room for the levels only (GlanceView.axaml.cs) -->
               <StackPanel Classes="glanceTrend" Spacing="8" DataContext="{Binding Trend}" x:DataType="overview:BatteryTrendViewModel">
                 <TextBlock Text="{Binding Headline}" FontWeight="SemiBold" TextWrapping="Wrap" ToolTip.Tip="{Binding Note}" />
-                <ui:DayBars Height="96" Bars="{Binding Bars}" Marks="{Binding Marks}" IsVisible="{Binding HasLevels}" AutomationProperties.Name="{Binding AccessibleText}" />
-                <TextBlock Text="{Binding Note}" Classes="meta" TextWrapping="Wrap" IsVisible="{Binding !HasLevels}" />
+                <ui:DayBars Height="96" Bars="{Binding Bars}" Marks="{Binding Marks}" IsVisible="{Binding ShowsBars}" AutomationProperties.Name="{Binding AccessibleText}" />
+                <TextBlock Text="{Binding Note}" Classes="meta" TextWrapping="Wrap" IsVisible="{Binding !ShowsBars}" />
               </StackPanel>
 
               <!-- Noise control without opening the device -->

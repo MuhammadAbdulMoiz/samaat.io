@@ -20,6 +20,11 @@ public sealed partial class BatteryTrendViewModel : ObservableObject
 
     public bool HasLevels => Bars.Any(b => b.Level is not null);
 
+    /// <summary>One bar alone says nothing the level doesn't: the bars wait for a full hour and a second one.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CardText))]
+    public partial bool ShowsBars { get; private set; }
+
     /// <summary>The key under the title names only what the bars show.</summary>
     public bool ShowsCharging => Bars.Any(b => b.Charging);
 
@@ -35,18 +40,24 @@ public sealed partial class BatteryTrendViewModel : ObservableObject
 
     /// <summary>What the stage says under the level: the time left, or that it's charging. Null when there is nothing to add.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CardText))]
+    [NotifyPropertyChangedFor(nameof(CardText), nameof(WaitingTitle), nameof(WaitingNote))]
     public partial string? StageText { get; private set; }
 
     /// <summary>What the bars' own card says: nothing the stage already does.</summary>
-    public string CardText => StageText is null ? Headline : "";
+    public string CardText => ShowsBars && StageText is null ? Headline : "";
+
+    /// <summary>What stands where the bars will be: the time left is still coming or, when the stage has it, the bars are.</summary>
+    public string WaitingTitle => StageText is null ? Headline : "The chart is coming";
+
+    public string WaitingNote => StageText is null ? Note : "It gets a bar for each hour, so it starts after your first hour.";
 
     /// <summary>"About 3 h 20 min left", or what stands in the way of a guess.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CardText))]
+    [NotifyPropertyChangedFor(nameof(CardText), nameof(WaitingTitle))]
     public partial string Headline { get; private set; } = "";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(WaitingNote))]
     public partial string Note { get; private set; } = "";
 
     /// <summary>What a screen reader says for the picture.</summary>
@@ -63,7 +74,7 @@ public sealed partial class BatteryTrendViewModel : ObservableObject
             : !isConnected ? ("Not connected", "The day fills in again when the earbuds connect")
             : samples[^1].IsCharging ? ("Charging", "The time left shows once they're off the charger")
             : guess is { } left ? (TimeLeftText(left), "A guess, from how fast it has been falling")
-            : ("Too early to say", $"Samaat needs to watch it fall for about {BatteryHistory.MinimumWatched.TotalMinutes:0} minutes first");
+            : ("Time left is coming", $"Samaat first watches how fast the battery drops. That takes at least {BatteryHistory.MinimumWatched.TotalMinutes:0} minutes.");
     }
 
     /// <summary>Rounded to what a guess can honestly claim: 5 minutes under an hour, 10 above.</summary>
@@ -85,7 +96,7 @@ public sealed partial class BatteryTrendViewModel : ObservableObject
     {
         if (samples.Count == 0)
         {
-            (Bars, Marks, Title, AccessibleText) = ([], [], "Battery", "No battery levels seen yet");
+            (Bars, Marks, ShowsBars, Title, AccessibleText) = ([], [], false, "Battery", "No battery levels seen yet");
             return;
         }
 
@@ -105,7 +116,8 @@ public sealed partial class BatteryTrendViewModel : ObservableObject
         }
 
         Bars = bars;
-        Title = $"Last {hours} hours";
+        ShowsBars = now - samples[0].At >= TimeSpan.FromHours(1) && bars.Count(b => b.Level is not null) > 1;
+        Title = ShowsBars ? $"Last {hours} hours" : "Battery";
         var every = hours > 18 ? 6 : hours > 9 ? 3 : 2;
         Marks = [.. from hour in Enumerable.Range(0, hours)
                     let at = TimeZoneInfo.ConvertTime(first + TimeSpan.FromHours(hour), zone)

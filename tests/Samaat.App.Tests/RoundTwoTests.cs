@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -249,9 +250,70 @@ public class RoundTwoTests
 
         Assert.Equal("Nothing to show yet", Headline([]));
         Assert.False(trend.HasLevels);
-        Assert.Equal("Too early to say", Headline([new(now, 50, false)]));
+        Assert.Equal("Time left is coming", Headline([new(now, 50, false)]));
         Assert.Equal("Charging", Headline([new(now, 50, true)]));
         Assert.Equal("Not connected", Headline([new(now, 50, false)], connected: false));
+    }
+
+    [Fact]
+    public void Trend_SaysWhatIsComing_UntilTheFirstHourIsOver()
+    {
+        var start = new DateTimeOffset(2026, 12, 30, 8, 50, 0, TimeSpan.Zero);
+        var trend = new BatteryTrendViewModel();
+        void After(int minutes, int minutesPerPercent, bool charging = false) =>
+            trend.Update([.. from m in Enumerable.Range(0, minutes + 1) select new BatterySample(start.AddMinutes(m), 80 - (m / minutesPerPercent), charging)],
+                start.AddMinutes(minutes), TimeZoneInfo.Utc, isConnected: true, hasLevel: true);
+
+        // The clock has passed nine, so there are two bars to draw, but only a quarter of an hour behind them.
+        After(15, minutesPerPercent: 5);
+        Assert.False(trend.ShowsBars);
+        Assert.Equal(("Battery", ""), (trend.Title, trend.CardText));
+        Assert.Equal("Time left is coming", trend.WaitingTitle);
+        Assert.Contains("at least 20 minutes", trend.WaitingNote);
+
+        // The stage has the time left, or says that it's charging: only the bars are still to come.
+        After(40, minutesPerPercent: 5);
+        Assert.NotNull(trend.StageText);
+        Assert.False(trend.ShowsBars);
+        Assert.Equal("The chart is coming", trend.WaitingTitle);
+        After(15, minutesPerPercent: 5, charging: true);
+        Assert.Equal("The chart is coming", trend.WaitingTitle);
+
+        After(60, minutesPerPercent: 5);
+        Assert.True(trend.ShowsBars);
+        Assert.Equal("Last 8 hours", trend.Title);
+
+        // A battery too slow for a guess gets its bars all the same, and the card still says what is coming.
+        After(60, minutesPerPercent: 40);
+        Assert.True(trend.ShowsBars);
+        Assert.Equal("Time left is coming", trend.CardText);
+    }
+
+    [Fact]
+    public void Trend_WaitsForASecondBar_AfterAShortListen()
+    {
+        var start = new DateTimeOffset(2026, 12, 30, 8, 0, 0, TimeSpan.Zero);
+        var trend = new BatteryTrendViewModel();
+
+        trend.Update([new(start, 80, false), new(start.AddMinutes(5), 79, false)], start.AddHours(3), TimeZoneInfo.Utc, isConnected: false, hasLevel: true);
+        Assert.False(trend.ShowsBars);
+        Assert.Equal("Not connected", trend.WaitingTitle);
+
+        trend.Update([new(start, 80, false), new(start.AddMinutes(5), 79, false), new(start.AddHours(3), 78, false)], start.AddHours(3), TimeZoneInfo.Utc, isConnected: true, hasLevel: true);
+        Assert.True(trend.ShowsBars);
+    }
+
+    [AvaloniaFact]
+    public async Task BatteryCard_ShowsWordsFirst_AndNoLoneBar()
+    {
+        var (window, vm) = await ShowAsync();
+        Select(vm, "Buds Pro");
+        Pump();
+
+        Assert.True(vm.SelectedDevice!.Trend.HasLevels);
+        Assert.Empty(Shown<DayBars>(window));
+        Assert.Contains(Shown<TextBlock>(window), t => t.Text == vm.SelectedDevice.Trend.WaitingTitle);
+        await CloseAsync(window, vm);
     }
 
     [AvaloniaFact]
@@ -372,13 +434,18 @@ public class RoundTwoTests
     [InlineData(420, false)]
     public async Task Glance_DrawsTheBatteryOverTime_WhereThereIsRoom(double width, bool drawn)
     {
-        var (window, vm) = await ShowAsync(width);
+        // Levels from before, so there are bars to draw
+        var folder = Directory.CreateTempSubdirectory("samaat-tests-").FullName;
+        var earlier = new Dictionary<string, BatterySample[]> { ["sim-buds-pro"] = [new(DateTimeOffset.UtcNow.AddHours(-3), 95, false)] };
+        File.WriteAllBytes(Path.Combine(folder, "battery-history.json"), JsonSerializer.SerializeToUtf8Bytes(earlier));
+        var (window, vm) = await ShowAsync(width, folder: folder);
         vm.SetDashboardCommand.Execute(DashboardView.Glance);
         window.Width = width;
         Pump();
 
-        Assert.Equal(drawn, Shown<DayBars>(window).Any());
+        Assert.Equal(drawn ? 1 : 0, Shown<DayBars>(window).Count()); // the other two have only just been seen
         Assert.Equal(7, Shown<BatteryRing>(window).Count()); // two pairs with a case, and a headset
         await CloseAsync(window, vm);
+        Directory.Delete(folder, recursive: true);
     }
 }
