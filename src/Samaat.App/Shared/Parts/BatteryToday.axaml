@@ -13,7 +13,7 @@
                    TextTrimming="CharacterEllipsis" />
       </Grid>
       <!-- What the colours mean, only for those that show -->
-      <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" IsVisible="{Binding HasLevels}">
+      <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" IsVisible="{Binding ShowsBars}">
         <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,16,0" IsVisible="{Binding ShowsCharging}">
           <Ellipse Classes="liveDot" VerticalAlignment="Center" />
           <TextBlock Text="Charging" Classes="meta" />
@@ -24,9 +24,12 @@
         </StackPanel>
       </WrapPanel>
       <Panel Margin="0,12,0,0" MinHeight="108">
-        <ui:DayBars Bars="{Binding Bars}" Marks="{Binding Marks}" IsVisible="{Binding HasLevels}" AutomationProperties.Name="{Binding AccessibleText}" />
-        <TextBlock Text="{Binding Note}" Classes="meta" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="220" VerticalAlignment="Center"
-                   HorizontalAlignment="Center" IsVisible="{Binding !HasLevels}" />
+        <ui:DayBars Bars="{Binding Bars}" Marks="{Binding Marks}" IsVisible="{Binding ShowsBars}" AutomationProperties.Name="{Binding AccessibleText}" />
+        <!-- The first hour: what is coming, in place of one lone bar -->
+        <StackPanel Spacing="4" MaxWidth="240" VerticalAlignment="Center" HorizontalAlignment="Center" IsVisible="{Binding !ShowsBars}">
+          <TextBlock Text="{Binding WaitingTitle}" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center" />
+          <TextBlock Text="{Binding WaitingNote}" Classes="meta" TextWrapping="Wrap" TextAlignment="Center" />
+        </StackPanel>
       </Panel>
     </DockPanel>
   </Border>
