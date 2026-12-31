@@ -117,7 +117,8 @@ The phone app lives in its own repo, [samaat-mobile](https://github.com/Muhammad
 handles without a logging framework or a logger in every constructor. Writing never throws. `SamaatLog.Guard` runs
 fire-and-forget work (event handlers) and logs its failure instead of crashing, replacing `async void`. The app installs
 `RollingFileLog` at start-up (`logs/samaat.log` beside the settings, rolled at 256 KB), and Diagnostics → Copy report ends
-with its last 40 lines. Expected events (a phone dropping, a cancelled command) aren't logged.
+with the app-wide lines among its last 40. `DeviceJournal` keeps a short in-memory history per device, and
+`DiagnosticRedactor` takes addresses and computer and user names out of the whole report. Expected events (a phone dropping, a cancelled command) aren't logged.
 
 ## Quality gates
 

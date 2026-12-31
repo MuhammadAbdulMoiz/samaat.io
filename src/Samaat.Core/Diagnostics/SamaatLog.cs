@@ -48,6 +48,7 @@ public static class SamaatLog
         try
         {
             Sink.Write(level, source, message, error);
+            DeviceJournal.Capture(level, source, message, error);
         }
         catch (Exception e)
         {

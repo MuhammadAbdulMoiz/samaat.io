@@ -82,6 +82,7 @@ public sealed class WindowsDeviceSource : IDeviceSource
                 {
                     // One failing device must not hide the others; it is simply absent this round.
                     SamaatLog.Error("Windows Bluetooth", $"Couldn't read {info.Name}", ex);
+                    DeviceJournal.Shared.Record(info.Id, LogLevel.Error, "Setup failed", error: ex);
                     await RemoveAsync(info.Id);
                 }
             }
@@ -115,6 +116,8 @@ public sealed class WindowsDeviceSource : IDeviceSource
 
             // No battery yet, or its vendor driver failed: rebuild so a Refresh can pick them up.
             // A session that died with the connection is rebuilt too.
+            DeviceJournal.Shared.Record(info.Id, LogLevel.Info, existing.SessionStale ? "Reopening the driver after a reconnect"
+                : DriverRetry.NeedsDriverRetry(existing) ? "Retrying the driver" : "Looking again for a battery level");
             await RemoveAsync(info.Id);
         }
 
@@ -198,6 +201,9 @@ public sealed class WindowsDeviceSource : IDeviceSource
             info.Name, bluetooth.Name, bluetooth.ClassOfDevice.RawValue, ids, await ReadServiceUuidsAsync(bluetooth, cancellationToken), info.Properties);
         var name = signals.Name;
         var resolution = _registry.Resolve(signals);
+        // From here on, what the driver logs is this device's history too.
+        using var journal = DeviceJournal.Shared.Scope(info.Id);
+        DeviceJournal.Shared.Record(info.Id, LogLevel.Info, $"Identified: {resolution.Description}");
 
         // For a driver-resolved device one deadline covers all BLE work: the standard battery probe,
         // the by-address connection and the whole driver session.
@@ -245,7 +251,19 @@ public sealed class WindowsDeviceSource : IDeviceSource
             }
 
             // A driver supersedes the generic battery sources.
-            var opened = await driver.OpenAsync(new DriverContext(signals, entry, new WinRtDeviceTransports(bluetooth, gatt), _time), budget.Token);
+            var started = _time.GetTimestamp();
+            IReadOnlyList<IFeature> opened;
+            try
+            {
+                opened = await driver.OpenAsync(new DriverContext(signals, entry, new WinRtDeviceTransports(bluetooth, gatt), _time), budget.Token);
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                DeviceJournal.Shared.Record(info.Id, LogLevel.Warning, $"The {driver.DisplayName} driver ran out of time");
+                throw;
+            }
+
+            DeviceJournal.Shared.Record(info.Id, opened.Count > 0 ? LogLevel.Info : LogLevel.Warning, DriverOutcome.Describe(driver.DisplayName, opened, _time.GetElapsedTime(started)));
             features.AddRange(opened);
             owned.AddRange(opened);
             if (opened.Count > 0)

@@ -23,6 +23,14 @@ public sealed record LedgerRow(string Feature, string Name, string State, string
 
 public sealed record EventRow(string Time, string Text);
 
+/// <summary>One line of what Samaat tried for the device; a problem is a warning or an error.</summary>
+public sealed record HistoryRow(string Time, string Text, bool IsProblem, string? Detail = null)
+{
+    public string Display => IsProblem ? $"Problem: {Text}" : Text;
+
+    public string AccessibleName => $"{Time}: {Display}";
+}
+
 public sealed record CapabilityRow(string Name, string Meta)
 {
     public string AccessibleName => $"{Name}, {Meta}";
@@ -41,7 +49,7 @@ public sealed record UnavailableGroup(string Module, int Count, string Reason, I
 /// </summary>
 public sealed partial class DeviceInfoViewModel : ObservableObject, IDisposable
 {
-    public const int MaxEvents = 50;
+    public const int MaxEvents = DeviceJournal.MaxReadings;
 
     private readonly IEarbudDevice _device;
     private readonly IDeviceDiagnostics? _diagnostics;
@@ -51,6 +59,9 @@ public sealed partial class DeviceInfoViewModel : ObservableObject, IDisposable
     private readonly DeviceProfile? _profile;
     private readonly Action<Action> _post;
     private readonly TimeProvider _time;
+    private readonly DeviceJournal _journal;
+    private readonly string _id;
+    private long _shownVersion = -1;
     private string? _lastBattery;
 
     /// <summary>How many log lines "Copy report" includes.</summary>
@@ -60,8 +71,10 @@ public sealed partial class DeviceInfoViewModel : ObservableObject, IDisposable
 
     /// <param name="recentLog">The newest log lines for the report; defaults to the installed log sink's, if it keeps any.</param>
     public DeviceInfoViewModel(IEarbudDevice device, Action<Action>? post = null, TimeProvider? time = null, DeviceProfile? profile = null,
-        Func<int, IReadOnlyList<string>>? recentLog = null)
+        Func<int, IReadOnlyList<string>>? recentLog = null, DeviceJournal? journal = null)
     {
+        _journal = journal ?? DeviceJournal.Shared;
+        _id = device.Identity.Id;
         _recentLog = recentLog ?? (SamaatLog.Sink is IRecentLog log ? log.Tail : null);
         _device = device;
         _diagnostics = device.GetFeature<IDeviceDiagnostics>();
@@ -146,6 +159,8 @@ public sealed partial class DeviceInfoViewModel : ObservableObject, IDisposable
         {
             _lastBattery = Describe(_battery.Current);
         }
+
+        RefreshHistory();
     }
 
     /// <summary>"Recognised as X" when the driver catalog or the device profile database matched.</summary>
@@ -194,14 +209,55 @@ public sealed partial class DeviceInfoViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<LedgerRow> Ledger { get; } = [];
 
-    /// <summary>Newest first.</summary>
+    /// <summary>What the device reported, newest first. Kept in the journal, so it survives the device being rebuilt.</summary>
     public ObservableCollection<EventRow> Events { get; } = [];
+
+    /// <summary>What Samaat tried for this device and what went wrong, newest first.</summary>
+    public ObservableCollection<HistoryRow> History { get; } = [];
+
+    /// <summary>The newest warning or error, as "09:15:42 · text"; null when there is none.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasProblem))]
+    public partial string? LastProblemText { get; set; }
+
+    public bool HasProblem => LastProblemText is not null;
+
+    /// <summary>Re-reads the journal if anything was recorded since the last look. Cheap when nothing changed; call it from the UI thread.</summary>
+    public void RefreshHistory()
+    {
+        var version = _journal.Version(_id);
+        if (version == _shownVersion)
+        {
+            return;
+        }
+
+        _shownVersion = version;
+        var diagnostics = _journal.For(_id);
+        History.Clear();
+        foreach (var e in diagnostics.Reverse())
+        {
+            History.Add(new HistoryRow(Clock(e.Time), e.Text, e.Level >= LogLevel.Warning, e.Detail));
+        }
+
+        Events.Clear();
+        foreach (var e in _journal.For(_id, DeviceEventKind.Reading).Reverse())
+        {
+            Events.Add(new EventRow(Clock(e.Time), e.Text));
+        }
+
+        LastProblemText = History.FirstOrDefault(h => h.IsProblem) is { } problem ? $"{problem.Time} · {problem.Text}" : null;
+    }
+
+    private string Clock(DateTimeOffset time) =>
+        TimeZoneInfo.ConvertTime(time, _time.LocalTimeZone).ToString("HH:mm:ss", CultureInfo.InvariantCulture);
 
     public string BuildReport()
     {
         var version = typeof(DeviceInfoViewModel).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "dev";
         var sb = new StringBuilder();
+        RefreshHistory();
         sb.AppendLine(CultureInfo.InvariantCulture, $"Samaat {version} · {Environment.OSVersion} · {_time.GetUtcNow():u}");
+        sb.AppendLine(ReportNotice);
         sb.AppendLine();
         foreach (var row in Identity)
         {
@@ -228,14 +284,33 @@ public sealed partial class DeviceInfoViewModel : ObservableObject, IDisposable
         }
 
         sb.AppendLine();
+        sb.AppendLine(History.Count == 0 ? "History: nothing recorded" : "History:");
+        foreach (var h in History.Reverse())
+        {
+            sb.AppendLine(CultureInfo.InvariantCulture, $"{h.Time} {(h.IsProblem ? "! " : "")}{h.Text}{(h.Detail is null ? "" : $" ({h.Detail})")}");
+        }
+
+        sb.AppendLine();
+        sb.AppendLine(Events.Count == 0 ? "Reported by the device: nothing yet" : "Reported by the device:");
         foreach (var e in Events.Reverse())
         {
             sb.AppendLine(CultureInfo.InvariantCulture, $"{e.Time} {e.Text}");
         }
 
         AppendRecentLog(sb);
-        return sb.ToString();
+        // Last, over the whole text, so a section added later is covered too.
+        return DiagnosticRedactor.Redact(sb.ToString());
     }
+
+    /// <summary>The report's second line: what a reader will and won't find in it.</summary>
+    public const string ReportNotice =
+        "Contains your earbuds' name, model and what they support. Removed: the unit half of Bluetooth addresses, this computer's and user's names, and local network addresses.";
+
+    // Lines about one device or a phone can name other devices and people, so only app-wide sources are quoted.
+    private static readonly string[] ReportLogSources = ["App", "Settings", "Catalog", "Audio share", "Commands"];
+
+    private static bool IsAppWide(string line) =>
+        ReportLogSources.Any(source => line.IndexOf($" {source}: ", StringComparison.Ordinal) is >= 0 and < 40);
 
     private void AppendRecentLog(StringBuilder sb)
     {
@@ -244,15 +319,15 @@ public sealed partial class DeviceInfoViewModel : ObservableObject, IDisposable
             return;
         }
 
-        var lines = _recentLog(ReportLogLines);
+        var lines = _recentLog(ReportLogLines).Where(IsAppWide).ToList();
         sb.AppendLine();
         if (lines.Count == 0)
         {
-            sb.AppendLine("Recent log: nothing logged");
+            sb.AppendLine("App log: nothing logged");
             return;
         }
 
-        sb.AppendLine("Recent log:");
+        sb.AppendLine("App log:");
         foreach (var line in lines)
         {
             sb.AppendLine(line);
@@ -342,7 +417,8 @@ public sealed partial class DeviceInfoViewModel : ObservableObject, IDisposable
 
     private void OnConnectionChanged(object? sender, EventArgs e) => _post(() =>
     {
-        Log(_device.Connection == ConnectionState.Connected ? "Connected" : "Disconnected");
+        _journal.Record(_id, LogLevel.Info, _device.Connection == ConnectionState.Connected ? "Connected" : "Disconnected");
+        RefreshHistory();
         RefreshLedger();
     });
 
@@ -360,15 +436,13 @@ public sealed partial class DeviceInfoViewModel : ObservableObject, IDisposable
         _post(() => Log($"Noise control: {NoiseControlPresentation.Label(state.Mode)}"));
 
     private void OnMultipointChanged(object? sender, MultipointState state) =>
-        _post(() => Log($"Audio source: {state.ActiveHost?.Name ?? "none"}"));
+        // Not the host's name: it is often its owner's, and this line goes into the report.
+        _post(() => Log($"Audio source: {(state.ActiveHost is not { } host ? "none" : host.IsThisHost ? "this computer" : "another device")}"));
 
     private void Log(string text)
     {
-        Events.Insert(0, new EventRow(_time.GetLocalNow().ToString("HH:mm:ss", CultureInfo.InvariantCulture), text));
-        while (Events.Count > MaxEvents)
-        {
-            Events.RemoveAt(Events.Count - 1);
-        }
+        _journal.Record(_id, LogLevel.Info, text, DeviceEventKind.Reading);
+        RefreshHistory();
     }
 
     private static string Describe(BatteryState state) => string.Join(" · ", state.Readings

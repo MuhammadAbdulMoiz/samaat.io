@@ -536,7 +536,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
         Connections.ErrorText = null;
         try
         {
-            var result = await CommandRunner.RunAsync(command, LinkTimeout, _time);
+            var result = await CommandRunner.RunAsync(_device.Identity.Id, "Connecting or disconnecting this computer", command, LinkTimeout, _time);
             if (!result.Succeeded)
             {
                 var text = result.UserMessage!;
