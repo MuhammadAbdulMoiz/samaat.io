@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Samaat.Core.Connections;
 using Samaat.Core.Devices;
 using Samaat.Handoff;
+using Samaat.Handoff.Bluetooth;
 using Samaat.Handoff.Moving;
 using Samaat.Handoff.Protocol;
 
@@ -228,13 +229,21 @@ public sealed class PhoneTargetViewModel
         Name = phone.Name;
         IsOnline = phone.Online;
         var connectedThere = onPhone?.Connected == true;
-        StateText = !phone.Online ? $"Not connected. Open Samaat on {phone.Name}, on the same Wi-Fi."
+        StateText = !phone.Online && !phone.BluetoothReady ? $"Not connected. Open Samaat on {phone.Name}, on the same Wi-Fi."
             : !canLink ? "Samaat can't connect or disconnect these earbuds on this computer."
+            : !phone.Online ? $"Ready over Bluetooth. Keep {phone.Name} near this computer."
             : onPhone is null ? $"These earbuds aren't paired with {phone.Name}. Pair them in the phone's Bluetooth settings."
             : connectedThere ? $"Playing on {phone.Name}"
             : connectedHere ? $"{phone.Name} can take these earbuds"
             : $"Not connected to {phone.Name} or this computer";
-        var ready = phone.Online && canLink && onPhone is not null && !busy;
+        LinkText = phone.Link switch
+        {
+            LinkKind.WiFi => "Linked over Wi-Fi",
+            LinkKind.Bluetooth => "Linked over Bluetooth",
+            _ => null,
+        };
+        // Without an open link nothing is known about the phone's side yet; the move opens one and asks before it changes anything.
+        var ready = canLink && !busy && (phone.Online ? onPhone is not null : phone.BluetoothReady);
         CanMoveThere = ready && !connectedThere;
         CanBringHere = ready && !connectedHere;
         MoveText = $"Move to {phone.Name}";
@@ -247,6 +256,9 @@ public sealed class PhoneTargetViewModel
     public bool IsOnline { get; }
 
     public string StateText { get; }
+
+    /// <summary>What the open link runs over, or null without one.</summary>
+    public string? LinkText { get; }
 
     public bool CanMoveThere { get; }
 

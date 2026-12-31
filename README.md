@@ -64,7 +64,7 @@ Every earbud brand ships its own app, and most only run on a phone. Samaat works
     </td>
     <td width="50%" valign="top">
       <b>Paired by a code</b><br />
-      <sub>Pair the phone and the computer once by comparing a 6-digit code. They talk over your Wi-Fi with an encrypted link: no account, no server.</sub>
+      <sub>Pair the phone and the computer once by comparing a 6-digit code. They talk over your Wi-Fi, or straight over Bluetooth when they share no network, with an encrypted link: no account, no server.</sub>
     </td>
   </tr>
   <tr>
@@ -225,7 +225,7 @@ Bug reports with the Diagnostics tab's **Copy report** are the most useful thing
 
 ## Privacy
 
-Samaat needs no account and no server. The phone link stays on your local network over an encrypted connection, and paired phones are stored encrypted on your computer (DPAPI on Windows).
+Samaat needs no account and no server. The phone link stays between your two devices, on your local network or over Bluetooth, and is encrypted; and paired phones are stored encrypted on your computer (DPAPI on Windows).
 
 ## Licence
 

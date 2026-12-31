@@ -156,6 +156,11 @@ public sealed class HandoffCoordinator(TimeProvider? time = null, HandoffTimeout
             : Task.FromResult(CommandResult.Confirmed);
         var back = await Step(buds, "reconnect here", pcLink.ConnectAsync, _timeouts.ComputerLink, CancellationToken.None);
         await stopThere;
+        if (!back.Succeeded)
+        {
+            back = await LastTryHere(buds, pcLink);
+        }
+
         return back.Succeeded
             ? Finish(progress, HandoffOutcome.RolledBack, $"Couldn't move {buds} to {phone.Name}; kept them on this computer. ({Reason(connected)})")
             : Finish(progress, HandoffOutcome.Stranded,
@@ -171,7 +176,9 @@ public sealed class HandoffCoordinator(TimeProvider? time = null, HandoffTimeout
             // Not cancellable, for the same reason as the computer's disconnect.
             var released = await Step(buds, $"disconnect on {phone.Name}", c => phone.ReleaseAudioAsync(address, _timeouts.PhoneLink, c), _timeouts.PhoneLink,
                 CancellationToken.None);
-            if (!released.Succeeded)
+            // No answer isn't a no: the phone may have let go before the link dropped, and then nobody has the earbuds.
+            // Going on connects them here, or gives them back to the phone.
+            if (!released.Succeeded && released.Status is not (CommandStatus.Failed or CommandStatus.TimedOut))
             {
                 return Finish(progress, HandoffOutcome.NotStarted, $"{phone.Name} couldn't disconnect {buds}: {Reason(released)}");
             }
@@ -193,11 +200,23 @@ public sealed class HandoffCoordinator(TimeProvider? time = null, HandoffTimeout
         progress.Report(new HandoffProgress(HandoffStage.RollingBack, $"Reconnecting on {phone.Name}…"));
         var back = await Step(buds, $"reconnect on {phone.Name}", c => phone.ConnectAudioAsync(address, _timeouts.PhoneLink, c), _timeouts.PhoneLink,
             CancellationToken.None);
+        if (!back.Succeeded && (await LastTryHere(buds, pcLink)).Succeeded)
+        {
+            return Done(progress, $"{buds} moved to this computer.");
+        }
+
         return back.Succeeded
             ? Finish(progress, HandoffOutcome.RolledBack, $"Couldn't connect {buds} to this computer ({Reason(connected)}). They're back on {phone.Name}.")
             : Finish(progress, HandoffOutcome.Stranded,
                 $"Couldn't connect {buds} to this computer ({Reason(connected)}), and {phone.Name} couldn't take them back. Connect them from Bluetooth settings on either device.");
     }
+
+    /// <summary>
+    /// Both sides failed, so the earbuds may be connected to nothing. Earbuds that were just let go often refuse the first
+    /// connect and take the second, and this computer is the one side sure to be reachable.
+    /// </summary>
+    private Task<CommandResult> LastTryHere(string buds, IPcLinkFeature pcLink) =>
+        Step(buds, "last try here", pcLink.ConnectAsync, _timeouts.ComputerLink, CancellationToken.None);
 
     /// <summary>Every step gets a little longer than its own timeout so the step's own message wins over a generic one.</summary>
     private async Task<CommandResult> Step(string buds, string what, Func<CancellationToken, Task<CommandResult>> step, TimeSpan timeout, CancellationToken ct)

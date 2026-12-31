@@ -26,9 +26,10 @@ public sealed class PlainSecretProtector : ISecretProtector
 
 /// <summary>A device this one is paired with.</summary>
 /// <param name="Endpoint">Where the peer was last reached ("192.168.1.20:47821"); only the phone uses it.</param>
-public sealed record PairedPeer(string Id, string Name, byte[] Secret, DateTimeOffset PairedAt, string? Endpoint = null);
+/// <param name="Bluetooth">The peer's own Bluetooth address, once it's known; the two can then link without a shared network.</param>
+public sealed record PairedPeer(string Id, string Name, byte[] Secret, DateTimeOffset PairedAt, string? Endpoint = null, string? Bluetooth = null);
 
-public sealed record PeerStoreEntry(string Id, string Name, byte[] Secret, DateTimeOffset PairedAt, string? Endpoint = null);
+public sealed record PeerStoreEntry(string Id, string Name, byte[] Secret, DateTimeOffset PairedAt, string? Endpoint = null, string? Bluetooth = null);
 
 public sealed record PeerStoreFile(string SelfId, IReadOnlyList<PeerStoreEntry> Peers);
 
@@ -94,18 +95,30 @@ public sealed class PeerStore
     }
 
     /// <summary>Remembers where a peer was reached, without raising <see cref="Changed"/>.</summary>
-    public void UpdateEndpoint(string id, string endpoint)
+    public void UpdateEndpoint(string id, string endpoint) => Update(id, p => p with { Endpoint = endpoint });
+
+    /// <summary>Remembers a peer's own Bluetooth address, without raising <see cref="Changed"/>. False when it was known already.</summary>
+    public bool UpdateBluetooth(string id, string address) => Update(id, p => p with { Bluetooth = address });
+
+    private bool Update(string id, Func<PairedPeer, PairedPeer> change)
     {
         lock (_gate)
         {
             var index = _peers.FindIndex(p => p.Id == id);
-            if (index < 0 || _peers[index].Endpoint == endpoint)
+            if (index < 0)
             {
-                return;
+                return false;
             }
 
-            _peers[index] = _peers[index] with { Endpoint = endpoint };
+            var changed = change(_peers[index]);
+            if (changed == _peers[index])
+            {
+                return false;
+            }
+
+            _peers[index] = changed;
             Save();
+            return true;
         }
     }
 
@@ -152,7 +165,7 @@ public sealed class PeerStore
                         throw new InvalidDataException("incomplete entry");
                     }
 
-                    peers.Add(new PairedPeer(entry.Id, entry.Name ?? "", _protector.Unprotect(entry.Secret), entry.PairedAt, entry.Endpoint));
+                    peers.Add(new PairedPeer(entry.Id, entry.Name ?? "", _protector.Unprotect(entry.Secret), entry.PairedAt, entry.Endpoint, entry.Bluetooth));
                 }
                 catch (Exception e)
                 {
@@ -200,7 +213,7 @@ public sealed class PeerStore
                 Directory.CreateDirectory(directory);
             }
 
-            var file = new PeerStoreFile(SelfId, [.. _peers.Select(p => new PeerStoreEntry(p.Id, p.Name, _protector.Protect(p.Secret), p.PairedAt, p.Endpoint))]);
+            var file = new PeerStoreFile(SelfId, [.. _peers.Select(p => new PeerStoreEntry(p.Id, p.Name, _protector.Protect(p.Secret), p.PairedAt, p.Endpoint, p.Bluetooth))]);
             WriteOwnerOnly(temp, JsonSerializer.Serialize(file, HandoffJson.Default.PeerStoreFile));
             File.Move(temp, _path, overwrite: true);
             LastError = null;

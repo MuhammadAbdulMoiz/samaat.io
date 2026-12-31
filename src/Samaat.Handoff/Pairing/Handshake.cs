@@ -63,7 +63,7 @@ public sealed record HandshakeFrame(string Kind)
 public sealed record PairConfirmFrame(bool Accepted);
 
 /// <summary>A handshake or pairing step failed. <see cref="Exception.Message"/> is fit for the screen.</summary>
-public sealed class HandshakeException(string message) : Exception(message)
+public sealed class HandshakeException(string message, Exception? inner = null) : Exception(message, inner)
 {
     /// <summary>The other side said no on purpose (as opposed to a broken connection).</summary>
     public bool Refused { get; init; }

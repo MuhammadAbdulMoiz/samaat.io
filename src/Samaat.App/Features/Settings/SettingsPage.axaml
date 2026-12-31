@@ -392,7 +392,7 @@
           </StackPanel.IsVisible>
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
             <Border Classes="stepNumber"><TextBlock Text="1" /></Border>
-            <TextBlock Grid.Column="1" Text="Install Samaat on your Android phone, on the same Wi-Fi as this computer" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="Install Samaat on your Android phone. Put both on the same Wi-Fi, or pair the two in Bluetooth settings" TextWrapping="Wrap" VerticalAlignment="Center" />
           </Grid>
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
             <Border Classes="stepNumber"><TextBlock Text="2" /></Border>

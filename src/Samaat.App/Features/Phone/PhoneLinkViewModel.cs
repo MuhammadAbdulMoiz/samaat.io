@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Samaat.Core.Devices;
 using Samaat.Handoff;
+using Samaat.Handoff.Bluetooth;
 
 namespace Samaat.App.Features.Phone;
 
@@ -57,7 +58,7 @@ public sealed partial class PhoneLinkViewModel : ObservableObject, IAsyncDisposa
 
     public bool ShowWaiting => IsPairingOpen && Request is null;
 
-    public string WaitingText => $"On your phone, open Samaat, tap Pair with a computer, and choose {ComputerName}. Keep both on the same Wi-Fi.";
+    public string WaitingText => $"On your phone, open Samaat, tap Pair with a computer, and choose {ComputerName}. They need the same Wi-Fi, or to be paired in Bluetooth settings.";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasError))]
@@ -208,7 +209,13 @@ public sealed partial class PairedPhoneViewModel : ObservableObject
         Id = phone.Id;
         Name = phone.Name;
         IsOnline = phone.Online;
-        StatusText = phone.Online ? "Connected" : "Not connected · open Samaat on the phone";
+        StatusText = phone switch
+        {
+            { Link: LinkKind.WiFi } => "Connected over Wi-Fi",
+            { Link: LinkKind.Bluetooth } => "Connected over Bluetooth",
+            { BluetoothReady: true } => "Ready over Bluetooth · connects when you move earbuds",
+            _ => "Not connected · open Samaat on the phone",
+        };
         IsConfirming = confirming;
         AskForgetCommand = new RelayCommand(() => confirm(Id));
         KeepCommand = new RelayCommand(() => confirm(null));

@@ -49,7 +49,7 @@ Rules the table encodes:
 
 - **Core knows no vendor, platform or UI.** It stays testable on any OS without Avalonia; only `Samaat.UI` and `Samaat.App` may use Avalonia.
 - **A protocol never references another protocol or a platform.** Codecs are tested on bytes alone.
-- **Platforms implement contracts.** Windows implements `IGattClient`, `IRfcommChannel`, `IDeviceSource`, `INotifier`, Handoff's `ISecretProtector` and more. Android does the same in samaat-mobile's `Samaat.Platform.Android`.
+- **Platforms implement contracts.** Windows implements `IGattClient`, `IRfcommChannel`, `IDeviceSource`, `INotifier`, Handoff's `ISecretProtector` and `IBluetoothLink` and more. Android does the same in samaat-mobile's `Samaat.Platform.Android`.
 - **Apps choose drivers only through `Samaat.Drivers`**, so registering a new vendor is one line in one place.
 
 ## How a device becomes a dashboard
@@ -77,12 +77,12 @@ Rules the table encodes:
 
 ## The phone link
 
-`Samaat.Handoff` sits beside Core and depends only on it. The computer runs a `PhoneLinkHost` and the phone a `PhoneLinkClient`. They pair by comparing a 6-digit code and then talk over an encrypted TCP session (AES-GCM). Paired phones are stored by `PeerStore`, encrypted through `ISecretProtector` (DPAPI on Windows). The computer's `HandoffCoordinator` runs every move using `IPcLinkFeature` on its side and an `IPhoneEndpoint` (the phone over the link) on the other.
+`Samaat.Handoff` sits beside Core and depends only on it. The computer runs a `PhoneLinkHost` and the phone a `PhoneLinkClient`. They pair by comparing a 6-digit code and then talk over an encrypted session (AES-GCM), on Wi-Fi (TCP) or straight over Bluetooth (`IBluetoothLink`). Paired phones are stored by `PeerStore`, encrypted through `ISecretProtector` (DPAPI on Windows). The computer's `HandoffCoordinator` runs every move using `IPcLinkFeature` on its side and an `IPhoneEndpoint` (the phone over the link) on the other.
 
 The phone app lives in its own repo, [samaat-mobile](https://github.com/MuhammadAbdulMoiz/samaat-mobile). It builds `Samaat.Core`, `Samaat.Handoff`, `Samaat.UI` and the drivers from this repo through a submodule, so both apps share one copy. See [modules/phone-handoff.md](modules/phone-handoff.md).
 
 ```
- Samaat.App ── PhoneLinkViewModel ── PhoneLinkHost ──TCP/AES-GCM── PhoneLinkClient ── Samaat.Mobile ── Samaat.Android
+ Samaat.App ── PhoneLinkViewModel ── PhoneLinkHost ──TCP or RFCOMM, AES-GCM── PhoneLinkClient ── Samaat.Mobile ── Samaat.Android
                                        │ HandoffCoordinator                │ PhoneAgent
                                        ▼                                   ▼
                                  IPcLinkFeature (Windows)          IPhoneAudioLink (Android)
@@ -135,4 +135,4 @@ with its last 40 lines. Expected events (a phone dropping, a cancelled command) 
 
 - `DeviceCatalog` (driver matching) and `DeviceProfileDb` (artwork and identity) both parse `devices/**/*.json`, each with its own DTO. Merging them into one parsed model would remove the duplicated parsing rules.
 - `AppOptions` chooses platform services with `#if SAMAAT_WINDOWS` in each factory method. A single platform-services object per OS would keep that choice in one place once a second desktop platform arrives.
-- The largest classes, `DeviceViewModel` (634 lines), `PhoneLinkHost` (707) and `PhoneLinkClient` (410), are the first candidates to split.
+- The largest classes, `DeviceViewModel` (634 lines), `PhoneLinkHost` (995) and `PhoneLinkClient` (884), are the first candidates to split.
