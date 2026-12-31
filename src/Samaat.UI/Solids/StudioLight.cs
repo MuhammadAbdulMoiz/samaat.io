@@ -40,7 +40,7 @@ public sealed class StudioLight
         _rooms = Mirrors();
     }
 
-    public IReadOnlyList<Lamp> Lamps { get; }
+    public Lamp[] Lamps { get; }
 
     /// <summary>The studio for a model that is this light, from 0 (black) to 1 (white).</summary>
     public static StudioLight For(float light)
@@ -52,8 +52,8 @@ public sealed class StudioLight
     /// <summary>What the room itself throws on a surface that faces <paramref name="up"/> (its z).</summary>
     public Vector3 Room(float up) => new Vector3(0.80f, 0.88f, 1) * _room * (0.869f + (0.69f * up));
 
-    /// <summary>What a surface this rough mirrors from a direction.</summary>
-    public Vector3 Mirror(Vector3 from, float rough)
+    /// <summary>Between which two of the mirrored rooms a surface this rough is, and how far.</summary>
+    public static (int Level, float Share) LevelFor(float rough)
     {
         var level = 0;
         while (level < Levels.Length - 2 && rough > Levels[level + 1].Rough)
@@ -61,23 +61,27 @@ public sealed class StudioLight
             level++;
         }
 
-        var share = Math.Clamp((rough - Levels[level].Rough) / (Levels[level + 1].Rough - Levels[level].Rough), 0, 1);
-        var across = (FastAtan2(from.X, -from.Y) * (0.5f / MathF.PI)) + 0.5f;
-        var down = 0.5f - (from.Z * (0.25f + (0.25f * Math.Abs(from.Z)))); // finer towards the poles than the sine, and cheap
-        return Vector3.Lerp(Look(level, across, down), Look(level + 1, across, down), share);
+        return (level, Math.Clamp((rough - Levels[level].Rough) / (Levels[level + 1].Rough - Levels[level].Rough), 0, 1));
     }
 
-    private Vector3 Look(int level, float across, float down)
+    /// <summary>What a surface mirrors from a direction.</summary>
+    public Vector3 Mirror(Vector3 from, (int Level, float Share) rough)
     {
-        var high = Levels[level].High;
+        var across = (FastAtan2(from.X, -from.Y) * (0.5f / MathF.PI)) + 0.5f;
+        var down = 0.5f - (from.Z * (0.25f + (0.25f * Math.Abs(from.Z)))); // finer towards the poles than the sine, and cheap
+        var sharp = Look(_rooms[rough.Level], Levels[rough.Level].High, across, down);
+        return Vector3.Lerp(sharp, Look(_rooms[rough.Level + 1], Levels[rough.Level + 1].High, across, down), rough.Share);
+    }
+
+    private static Vector3 Look(Vector3[] room, int high, float across, float down)
+    {
         var wide = high * 2;
         var (x, y) = ((across * wide) - 0.5f, Math.Clamp((down * high) - 0.5f, 0, high - 1.001f));
         x = x < 0 ? x + wide : x;
         var (ix, iy) = ((int)x, (int)y);
         var (fx, fy) = (x - ix, y - iy);
-        ix %= wide;
+        ix = ix >= wide ? ix - wide : ix;
         var next = ix + 1 == wide ? 0 : ix + 1;
-        var room = _rooms[level];
         var row = iy * wide;
         return Vector3.Lerp(Vector3.Lerp(room[row + ix], room[row + next], fx), Vector3.Lerp(room[row + wide + ix], room[row + wide + next], fx), fy);
     }

@@ -174,10 +174,21 @@ public class MotionTests
         List<StandingImage> Pieces() => All<ItemsControl>(window).First(i => i.Name == "HeroPieces" && i.IsEffectivelyVisible).GetVisualDescendants().OfType<StandingImage>().ToList();
         Assert.Equal(3, Pieces().Count);
 
+        // Every place they pass, not where they are after a moment: animations run on the real clock, and a busy computer may be late to look
+        var (faint, slides) = (1.0, new double[3]);
+        foreach (var (piece, i) in Pieces().Select((p, i) => (p, i)))
+        {
+            piece.PropertyChanged += (_, e) =>
+            {
+                faint = Math.Min(faint, piece.Opacity);
+                slides[i] = Math.Abs(Motion.GetSlide(piece)) > Math.Abs(slides[i]) ? Motion.GetSlide(piece) : slides[i];
+            };
+        }
+
         simulated.SetConnected(true);
         Pump();
-        Assert.Equal(!reduceMotion, Pieces()[0].Opacity < 1 && Motion.GetSlide(Pieces()[0]) > 100 && Motion.GetSlide(Pieces()[2]) < -100);
-        Assert.Equal(0, Motion.GetSlide(Pieces()[1])); // the case stays where it is
+        Assert.Equal(!reduceMotion, faint < 0.5 && slides[0] > 100 && slides[2] < -100);
+        Assert.Equal(0, slides[1]); // the case stays where it is
 
         await FinishAsync(1100);
         Assert.All(Pieces(), p =>

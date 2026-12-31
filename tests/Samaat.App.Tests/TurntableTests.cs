@@ -15,7 +15,7 @@ using Samaat.UI.Controls;
 namespace Samaat.App.Tests;
 
 /// <summary>The model on Overview can be turned: with the mouse, the keyboard and the button, and calmly.</summary>
-public sealed class TurntableTests : IAsyncDisposable
+public sealed class TurntableTests : IAsyncLifetime
 {
     private const string Paradox = "audionic.paradox-e";
 
@@ -27,10 +27,16 @@ public sealed class TurntableTests : IAsyncDisposable
 
     private IEnumerable<StandingImage> Pieces => Table.GetVisualDescendants().OfType<StandingImage>().Where(p => p.IsEffectivelyVisible);
 
-    public async ValueTask DisposeAsync()
+    public Task InitializeAsync() => Task.CompletedTask;
+
+    public async Task DisposeAsync()
     {
-        _window.Close();
-        await _vm.DisposeAsync();
+        _window?.Close();
+        if (_vm is not null)
+        {
+            await _vm.DisposeAsync();
+        }
+
         if (Directory.Exists(_dir))
         {
             Directory.Delete(_dir, recursive: true);

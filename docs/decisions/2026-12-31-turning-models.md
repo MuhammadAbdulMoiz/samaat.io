@@ -1,6 +1,6 @@
 # Models you can turn, 2026-12-31
 
-**Status:** in version 1.3.0. · **Date:** 2026-12-31
+**Status:** in version 1.3.0; the faster drawing came after it. · **Date:** 2026-12-31
 
 ## Why this work happened
 
@@ -37,6 +37,26 @@ At rest nothing is drawn and nothing is running.
 ## When it can't
 
 The picture is always there first. The model is built behind the page (well under a second to about two) and fades in over it. A missing or damaged file, an unknown pair, or your own photo leaves the picture and hides the button. On a slow computer the model is drawn with fewer pixels while it moves, and in full when it stops.
+
+## Faster, for phones
+
+On the owner's Android phone a moving piece took 75 ms, more than the phone app allows, so it kept the still picture. Where the time went, on one core of a 2.3 GHz server, one case at 180 pixels:
+
+- **Triangles smaller than a pixel.** A case has about 165,000 of them for 23,000 pixels. While it moves it's now drawn from about a quarter: corners closer than a 72nd of the piece that face the same way are one (`ShapeMesh.Simpler`).
+- **Light on corners nobody sees.** What is in front is found first, and only those corners are lit.
+- **Paint under paint.** Where a painted place covers all of a spot, what is under it isn't worked out any more, and what is the same all over a material is worked out once.
+- **Empty rows and columns** of the canvas are skipped.
+
+| Median of a moving frame, one core | Before | After |
+|---|---|---|
+| ParadoX-E, case | 22 to 24 ms | 10 to 11 ms |
+| ParadoX-E, bud | 8 to 9 ms | 6 ms |
+| Quantum Zbuds, case | 16 to 17 ms | 9 ms |
+| Quantum Zbuds, bud | 7 ms | 4 to 5 ms |
+
+The still picture is the same, bit for bit. Moving ones were compared on twelve pieces, see-through ones and headsets among them: 0.2 to 3 of 255 apart on average, along edges.
+
+Two more ways were looked at. Drawing on the graphics card stays out for the reasons above. Fewer pixels would have been faster still, and visible.
 
 ## A bud that isn't in use is in the case
 

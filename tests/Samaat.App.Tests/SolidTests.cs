@@ -22,11 +22,11 @@ public class SolidTests
 
     private static SolidPiece Piece(string id, string look, string piece) => new(Db.Profiles.Single(p => p.Id == id).Shape!, look, piece);
 
-    private static (uint[] Pixels, int Width, int Height, int Left, int Top) Draw(ModelPainter painter, float degrees)
+    private static (uint[] Pixels, int Width, int Height, int Left, int Top) Draw(ModelPainter painter, float degrees, int fine = 2)
     {
         var (width, height, left, top) = painter.Canvas(Size);
         var pixels = new uint[width * height];
-        painter.Paint(pixels, Size, degrees, 2);
+        painter.Paint(pixels, Size, degrees, fine);
         return (pixels, width, height, left, top);
     }
 
@@ -120,6 +120,41 @@ public class SolidTests
         Assert.True(same < (id == "nothing.ear-3" ? 22 : 16), $"{same:0.0} off its picture");
         Assert.True(Difference(front, Frame(Draw(painter, 90))) > 1.5 * same);
         Assert.True(Difference(front, Frame(Draw(painter, 360))) < 1); // all the way round is the front again
+    }
+
+    /// <summary>While it moves it's drawn from fewer triangles. Nobody should see that when it stops. (Of the 5, up to 2 are fewer samples, most of it in a grille.)</summary>
+    [Theory]
+    [InlineData("audionic.paradox-e", "", ShapeRecipe.Left)]
+    [InlineData("audionic.paradox-e", "", ShapeRecipe.Case)]
+    [InlineData("zero-lifestyle.quantum-zbuds", "", ShapeRecipe.Left)]
+    [InlineData("zero-lifestyle.quantum-zbuds", "", ShapeRecipe.Case)]
+    [InlineData("bose.qc-headphones", "white-smoke", ShapeRecipe.Whole)]
+    [InlineData("nothing.ear-3", "", ShapeRecipe.Left)] // see-through
+    public void Moving_ItLooksLikeTheStillOne(string id, string look, string piece)
+    {
+        var painter = Piece(id, look, piece).Build()!;
+        foreach (var angle in new[] { 0, 40, 130, 250 })
+        {
+            var off = Difference(Frame(Draw(painter, angle)), Frame(Draw(painter, angle, 3)));
+            Assert.True(off < 5, $"{off:0.0} off at {angle} degrees");
+        }
+    }
+
+    /// <summary>What a slow phone has to work out for every drawing: a third of the corners or less, and nothing of the shape gone.</summary>
+    [Fact]
+    public void Simpler_ItHasFarFewerCorners_InTheSamePlace()
+    {
+        var recipe = Read(Db.Profiles.Single(p => p.Id == "nothing.ear-3").Shape!);
+        var mesh = ShapeMesh.Build(recipe, recipe.Looks[""].Pieces[ShapeRecipe.Left], 72)!;
+        var cell = mesh.Size / 72;
+
+        var simpler = mesh.Simpler(cell);
+
+        Assert.True(simpler.Points.Length * 3 < mesh.Points.Length, $"{simpler.Points.Length} of {mesh.Points.Length}");
+        Assert.InRange(simpler.Size, mesh.Size - cell, mesh.Size);
+        Assert.Equal(mesh.PartOf.Distinct(), simpler.PartOf.Distinct());
+        Assert.Equal(mesh.PartOf[mesh.ClearFrom..].Distinct(), simpler.PartOf[simpler.ClearFrom..].Distinct()); // clear parts still come last
+        Assert.All(simpler.Normals, n => Assert.InRange(n.Length(), 0.999f, 1.001f));
     }
 
     /// <summary>However it's turned, nothing of it is cut off at the edge of its canvas.</summary>
