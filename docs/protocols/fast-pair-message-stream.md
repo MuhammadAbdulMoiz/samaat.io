@@ -53,7 +53,7 @@ The resulting multipoint feature (`FastPairMultipointFeature`) is read-only and 
 
 ```
 13:50:18.578 connected
-13:50:18.777 rx 0301000367B85103020006F3A2C67986C603030003503CFF   model, BLE address, battery 80/60/unknown
+13:50:18.777 rx 0301000367B85103020006XXXXXXXXXXXX03030003503CFF   model, BLE address, battery 80/60/unknown
 13:50:18.778 rx 03090005312E302E30030A00080102030405060708         firmware "1.0.0", session nonce
 13:50:20.593 tx 07100000   SASS get capability
 13:50:22.601 tx 07330000   SASS get connection status
@@ -66,7 +66,7 @@ An earlier run (13:42, PC only) also got no reply, but its channel turned out to
 
 **Result: the T200 Lite doesn't implement SASS** (no `0x11` within 1 s means unsupported, per the spec). Its dual connection is plain Bluetooth multipoint that the buds don't expose over the Message Stream, so Samaat can't show the phone or switch audio for it. The Links page correctly shows only "This computer".
 
-The BLE address in the greeting rotates (`F7:A0:…` earlier, `F3:A2:…` now), as Fast Pair's resolvable private addresses do; don't key anything on it.
+The BLE address in the greeting rotates (it differed between two runs), as Fast Pair's resolvable private addresses do; don't key anything on it.
 
 [ms]: https://developers.google.com/nearby/fast-pair/specifications/extensions/messagestream
 [sass]: https://developers.google.com/nearby/fast-pair/specifications/extensions/sass

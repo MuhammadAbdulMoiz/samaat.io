@@ -38,7 +38,7 @@ The driver itself hasn't run against the headset yet (`verified: false`). Raw ca
 
 ## Headset
 
-`Bose QC Headphones`, PnP VID `0x009E` / PID `0x4075`, Classic address `68:F2:1F:1D:13:D6`.
+`Bose QC Headphones`, PnP VID `0x009E` / PID `0x4075`, Classic address `XX:XX:XX:XX:XX:XX`.
 
 SDP records Windows lists (WinRT `GetRfcommServicesAsync`, uncached), with the RFCOMM channel from attribute `0x0004`:
 

@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Name | `Bose QC Headphones` (BLE side: `LE-Bose QC Headphones`) |
-| Classic address | `68:F2:1F:1D:13:D6` |
+| Classic address | `XX:XX:XX:XX:XX:XX` |
 | PnP VID/PID | `0x009E` (Bose) / `0x4075` |
 | Firmware | `1.0.6-80+f5f219b` (BMAP `[0.5]`) |
 | SDP (RFCOMM) | `1108` ch 11, `111E` ch 12, `deca-fade…` ch 14, `9b26d8c0…` (`SRfcomm`) ch 26 |

@@ -35,13 +35,13 @@ public class BluetoothDetailsViewModelTests
     {
         var details = new DeviceDetails
         {
-            Address = "F2:28:99:5A:7E:79", VendorId = 0x05D6, ProductId = 0x000A, Services = ["A2DP", "HFP"],
+            Address = "AA:BB:CC:DD:EE:01", VendorId = 0x05D6, ProductId = 0x000A, Services = ["A2DP", "HFP"],
         };
 
         var info = Create(new DeviceIdentity("id", "Quantum", Details: details));
 
         Assert.Equal("Quantum", Row(info, "Name"));
-        Assert.Equal("F2:28:99:5A:7E:79", Row(info, "Address"));
+        Assert.Equal("AA:BB:CC:DD:EE:01", Row(info, "Address"));
         Assert.Equal("0x05D6 / 0x000A", Row(info, "Vendor / product ID"));
         Assert.Contains("Jieli", Row(info, "Vendor"));
         Assert.Equal("A2DP, HFP", Row(info, "Services"));
@@ -195,7 +195,7 @@ public class BluetoothDetailsViewModelTests
     [AvaloniaFact]
     public void GroupsRows_AndOffersCopyForIdentifiers()
     {
-        var details = new DeviceDetails { Address = "F2:28:99:5A:7E:79", VendorId = 0x05D6, ProductId = 0x000A };
+        var details = new DeviceDetails { Address = "AA:BB:CC:DD:EE:01", VendorId = 0x05D6, ProductId = 0x000A };
 
         var info = Create(new DeviceIdentity("id", "Quantum", Details: details));
 

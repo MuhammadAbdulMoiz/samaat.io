@@ -149,9 +149,9 @@ public sealed class FastPairMessagesTests
     [Fact]
     public void BleAddress_IsSixBytesColonSeparated()
     {
-        Assert.True(FastPairMessages.TryBleAddress(Msg(2, "F7A0C67986C6"), out var address));
-        Assert.Equal("F7:A0:C6:79:86:C6", address);
-        Assert.False(FastPairMessages.TryBleAddress(Msg(2, "F7A0"), out _));
+        Assert.True(FastPairMessages.TryBleAddress(Msg(2, "AABBCCDDEE01"), out var address));
+        Assert.Equal("AA:BB:CC:DD:EE:01", address);
+        Assert.False(FastPairMessages.TryBleAddress(Msg(2, "AABB"), out _));
     }
 
     [Fact]
