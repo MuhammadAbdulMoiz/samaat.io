@@ -7,7 +7,7 @@ Second test device. The owner reports the earbuds have a companion app ("softwar
 | | |
 |---|---|
 | Name | `ParadoX-E` |
-| Address | `30:5F:27:7C:71:7E` (classic and BLE, public) |
+| Address | `XX:XX:XX:XX:XX:XX` (classic and BLE, public) |
 | Class of Device | `0x240404` (Audio/Video) |
 | PnP VID/PID | `0x05D6` / `0x000A` (Jieli; same IDs as the Quantum Zbuds, so the name is what tells them apart) |
 | SDP | `JL_A2DP` (A2DP 1.4), AVRCP 1.6 controller and target, `JL_HFP` (HFP 1.8, ch 4), `JL_SPP` (SPP, ch 1). No vendor RFCOMM UUID. |
@@ -32,7 +32,7 @@ GetTargetInfo
        tx FEDCBA C0 02 0005 00 FFFFFFFF EF
        rx FEDCBA 00 02 0002 02 00 EF                  status 0x02, no attributes
                                                       (later found: op 0x02 is GetTargetFeatureMap; see below)
-push   rx FEDCBA 80 C2 0013 01 05D6 01D2 004A 22 305F277C717E 02 64 64 00 62 EF
+push   rx FEDCBA 80 C2 0013 01 05D6 01D2 004A 22 XXXXXXXXXXXX 02 64 64 00 62 EF
 push   rx FEDCBA 80 09 0005 02 00 02 07 01 EF         (6 s later; not decoded)
 ```
 
@@ -57,7 +57,7 @@ Protocol from Jieli's Apache-2.0 SDK; details and sources in [docs/protocols/jie
 
 ```
 GetTargetInfo (op 0x03)  tx FEDCBA C0 03 0006 01 FFFFFFFF 00 EF
-                         rx status 00: protocol 0x20, EDR 305F277C717E, attr 10 (vid/pid) = 01D2 004A,
+                         rx status 00: protocol 0x20, EDR XXXXXXXXXXXX, attr 10 (vid/pid) = 01D2 004A,
                             project "jl_sdk_ac697_publish", attr 13 = 0110021C
 GetSysInfo 0x6000        tx FEDCBA C0 07 0006 02 FF 00006000 EF
                          rx FEDCBA 00 07 002C 00 02 FF 0A0D 000000000000000000

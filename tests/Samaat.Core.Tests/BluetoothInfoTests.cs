@@ -93,7 +93,7 @@ public class BluetoothInfoTests
     }
 
     [Theory]
-    [InlineData("BTHENUM\\DEV_F228995A7E79", null, null)]
+    [InlineData("BTHENUM\\DEV_AABBCCDDEE01", null, null)]
     [InlineData("BTHENUM\\{0000111e-0000-1000-8000-00805f9b34fb}_VID&000105d6_PID&000a", 0x05D6, 0x000A)]
     [InlineData("USB\\VID_046D&PID_C52B", 0x046D, 0xC52B)]
     public void HardwareIds_ParsesVidPid(string id, int? vid, int? pid)
@@ -114,5 +114,5 @@ public class BluetoothInfoTests
 
     [Fact]
     public void Address_FormatsAsColonHex() =>
-        Assert.Equal("F2:28:99:5A:7E:79", DeviceDetails.FormatAddress(0xF228995A7E79));
+        Assert.Equal("AA:BB:CC:DD:EE:01", DeviceDetails.FormatAddress(0xAABBCCDDEE01));
 }

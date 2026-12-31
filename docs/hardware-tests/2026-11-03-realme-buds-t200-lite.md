@@ -5,10 +5,10 @@
 | | |
 |---|---|
 | Name | `realme Buds T200 Lite` |
-| Classic address | `28:04:C6:79:86:C6`, CoD `0x240404` (Audio/Video) |
+| Classic address | `XX:XX:XX:XX:XX:XX`, CoD `0x240404` (Audio/Video) |
 | PnP VID/PID | `0x05D6` / `0x000A` (Jieli chip, same IDs as the Quantum and the ParadoX-E) |
 | SDP | `JL_A2DP`, AVRCP 1.6, `JL_HFP` (ch 4), `JL_SPP` records for SPP `1101` (ch 1), **`df21fe2c-2515-4fdb-8886-f12c4d67927c` (ch 10)** and `0000079a-d102-11e1-9b23-00025b00a5a5` (ch 11) |
-| BLE | Separate address `F7:A0:C6:79:86:C6`, name `realme Buds T200 Lite(BLE)`, GATT `1800` and **`FE2C`** (Google Fast Pair: `fe2c1233` model ID, `fe2c1234` key-based pairing, `fe2c1235` passkey, `fe2c1236` account key, `fe2c1237` additional data, `2A26` firmware). No `AE00`. |
+| BLE | Separate address `XX:XX:XX:XX:XX:XX`, name `realme Buds T200 Lite(BLE)`, GATT `1800` and **`FE2C`** (Google Fast Pair: `fe2c1233` model ID, `fe2c1234` key-based pairing, `fe2c1235` passkey, `fe2c1236` account key, `fe2c1237` additional data, `2A26` firmware). No `AE00`. |
 
 ## Samaat before any change
 
@@ -20,7 +20,7 @@ Listed as `realme Buds T200 Lite [Connected, Basic support]` with **no battery**
 
 ```
 03 01 0003 67B851                     Device information: model ID 0x67B851
-03 02 0006 F7A0C67986C6               BLE address F7:A0:C6:79:86:C6
+03 02 0006 XXXXXXXXXXXX               BLE address XX:XX:XX:XX:XX:XX
 03 03 0003 5A 46 FF                   Battery: left 90 %, right 70 %, case unknown
 03 09 0005 312E302E30                 Firmware revision "1.0.0"
 03 0A 0008 0102030405060708           Session nonce

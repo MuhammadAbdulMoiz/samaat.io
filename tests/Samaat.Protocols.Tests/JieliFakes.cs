@@ -3,12 +3,12 @@ using Samaat.Transport;
 
 namespace Samaat.Protocols.Tests;
 
-/// <summary>Bytes captured from the real ParadoX-E (docs/hardware-tests/2026-11-03-audionic-paradox-e.md).</summary>
+/// <summary>Bytes captured from the real ParadoX-E, its address replaced by a made-up one (docs/hardware-tests/2026-11-03-audionic-paradox-e.md).</summary>
 internal static class Captured
 {
-    public static readonly byte[] AdvInfoFrame = Convert.FromHexString("FEDCBA80C20013" + "01" + "05D601D2004A22305F277C717E02646400" + "62" + "EF");
+    public static readonly byte[] AdvInfoFrame = Convert.FromHexString("FEDCBA80C20013" + "01" + "05D601D2004A22AABBCCDDEE0102646400" + "62" + "EF");
 
-    public static readonly byte[] AdvInfoParams = Convert.FromHexString("05D601D2004A22305F277C717E02646400" + "62");
+    public static readonly byte[] AdvInfoParams = Convert.FromHexString("05D601D2004A22AABBCCDDEE0102646400" + "62");
 
     public static readonly byte[] OtherFrame = Convert.FromHexString("FEDCBA800900050200020701EF");
 

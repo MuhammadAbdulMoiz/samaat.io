@@ -43,7 +43,7 @@ public static class WorstCaseDevices
         var full = new SimulatedEarbudDevice(
             new DeviceIdentity("worst-long", longName, "Samsung Electronics Co., Ltd.", "Galaxy Buds2 Pro (SM-R510)", "R510XXUAAWH1",
                 SupportTier.Full,
-                new DeviceDetails { Address = "F2:28:99:5A:7E:79", VendorId = 0x0075, ProductId = 0xA013,
+                new DeviceDetails { Address = "02:00:5E:10:00:04", VendorId = 0x0075, ProductId = 0xA013,
                     Services = ["A2DP", "AVRCP", "HFP", "HSP", "Vendor (Samsung)", "Fast Pair", "LE Audio", "Battery Service"] }),
             SimulatedBatteryLayout.BudsAndCase, time,
             [noise, eq, multipoint, SimulatorDeviceSource.Diagnostics(longName)], latency,

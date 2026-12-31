@@ -3,10 +3,10 @@ using Samaat.Transport;
 
 namespace Samaat.Protocols.Tests;
 
-/// <summary>Bytes captured from the real realme Buds T200 Lite (docs/hardware-tests/2026-11-03-realme-buds-t200-lite.md).</summary>
+/// <summary>Bytes captured from the real realme Buds T200 Lite, its address replaced by a made-up one (docs/hardware-tests/2026-11-03-realme-buds-t200-lite.md).</summary>
 internal static class FastPairCaptured
 {
-    public static readonly byte[] Chunk1 = Convert.FromHexString("0301000367B85103020006F7A0C67986C6030300035A46FF");
+    public static readonly byte[] Chunk1 = Convert.FromHexString("0301000367B85103020006AABBCCDDEE01030300035A46FF");
 
     public static readonly byte[] Chunk2 = Convert.FromHexString("03090005312E302E30030A00080102030405060708");
 

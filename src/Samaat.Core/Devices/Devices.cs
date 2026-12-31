@@ -32,7 +32,7 @@ public sealed record DeviceIdentity(
 /// <summary>Technical facts for the Info page. Any of them may be unknown.</summary>
 public sealed record DeviceDetails
 {
-    /// <summary>Colon-separated hex, e.g. F2:28:99:5A:7E:79.</summary>
+    /// <summary>Colon-separated hex, e.g. AA:BB:CC:DD:EE:01.</summary>
     public string? Address { get; init; }
 
     public int? VendorId { get; init; }

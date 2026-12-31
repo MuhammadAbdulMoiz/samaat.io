@@ -21,7 +21,7 @@ App:
 
 ## 2. Info
 
-- `DeviceIdentity` gains optional `DeviceDetails? Details = null` (positional, last → source-compatible). `DeviceDetails` record: `Address` (string, "F2:28:99:5A:7E:79"), `VendorId`/`ProductId` (int?), `Services` (IReadOnlyList<string>, e.g. "A2DP", "AVRCP", "HFP", "SPP", "Vendor (fe010000-…)").
+- `DeviceIdentity` gains optional `DeviceDetails? Details = null` (positional, last → source-compatible). `DeviceDetails` record: `Address` (string, "XX:XX:XX:XX:XX:XX"), `VendorId`/`ProductId` (int?), `Services` (IReadOnlyList<string>, e.g. "A2DP", "AVRCP", "HFP", "SPP", "Vendor (fe010000-…)").
 - Core `BluetoothVendors.Name(int vid)`: small table of Bluetooth SIG company IDs seen on earbuds (Apple, Samsung, Sony, Jieli, Qualcomm, Bestechnic, Actions, Realtek, Airoha…). shortcut comment: partial list.
 - Windows: fill `Details` in `WindowsDeviceSource.CreateDeviceAsync` — address from `BluetoothDevice.BluetoothAddress`; services from `BluetoothDevice.SdpRecords` (minimal SDP data-element parser in Core, `SdpRecord.Parse(byte[])` → service class UUIDs + name; pure and unit-tested with the Quantum records captured on 2026-11-02); VID/PID from `System.Devices.HardwareIds` of the container's PnP nodes (`VID&0001xxxx_PID&xxxx`), pure regex helper unit-tested.
 - Simulator devices get plausible `Details`.
