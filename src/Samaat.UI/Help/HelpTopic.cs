@@ -14,7 +14,8 @@ public enum HelpFor
 
 /// <summary>One question people ask, and its answer in a few plain sentences.</summary>
 /// <param name="Words">Other words someone might search with.</param>
-public sealed record HelpTopic(string Question, string Answer, string Words, HelpFor For = HelpFor.All)
+/// <param name="Soon">The answer in a build without the phone link, where it is still coming.</param>
+public sealed record HelpTopic(string Question, string Answer, string Words, HelpFor For = HelpFor.All, string? Soon = null)
 {
     public bool Matches(string word) => Has(Question, word) || Has(Answer, word) || Has(Words, word);
 
@@ -51,7 +52,8 @@ public static class HelpTopics
         new("Can my earbuds play from two devices?", "Yes, if they have multipoint: this phone and a computer stay connected at once, and the one that plays is heard. You find it under Devices on their page when your earbuds let Samaat change it.",
             "multipoint two dual connect switch links", HelpFor.Phones),
         new("How do I move earbuds to my phone?", "Pair the phone once: Settings, Phone, Pair a phone, then the Computer tab in Samaat on the phone. After that, Links has a button that moves them there and back.",
-            "handoff switch android transfer", HelpFor.Computer),
+            "handoff switch android transfer", HelpFor.Computer,
+            Soon: "That's coming soon. Until then, disconnect them here and connect them in the phone's Bluetooth settings."),
         new("How do I move earbuds to my computer?", "Pair the computer once in the Computer tab. After that, the page of your earbuds has a button that moves them there and back.",
             "handoff switch pc laptop windows transfer", HelpFor.Phone),
         new("How do I move earbuds to my computer?", "Pair the computer once in the Computer tab. After that, the page of your earbuds has a button that moves them there and back. Keep Samaat open meanwhile: only you can connect or disconnect earbuds on an iPhone, so Samaat asks for a tap.",
@@ -70,7 +72,9 @@ public static class HelpTopics
             "bug problem error report broken contact support feedback"),
     ];
 
-    public static IReadOnlyList<HelpTopic> For(HelpFor app) => [.. All.Where(t => t.For.HasFlag(app))];
+    /// <param name="phoneLink">False in a build without the phone link, so no answer describes what isn't there.</param>
+    public static IReadOnlyList<HelpTopic> For(HelpFor app, bool phoneLink = true) =>
+        [.. All.Where(t => t.For.HasFlag(app)).Select(t => !phoneLink && t.Soon is { } soon ? t with { Answer = soon } : t)];
 
     /// <summary>Topics that have every word of the search; the ones with it in the question first.</summary>
     public static IReadOnlyList<HelpTopic> Search(IEnumerable<HelpTopic> topics, string? text)

@@ -60,6 +60,9 @@ public sealed record AppSettings
     /// <summary>True once the "still running in the tray" hint has been shown.</summary>
     public bool TrayHintShown { get; init; }
 
+    /// <summary>The newest version whose "What's new" was shown, or that was installed first; null in files from before 1.2.0.</summary>
+    public string? SeenVersion { get; init; }
+
     /// <summary>Share delay in milliseconds per output id, so each device remembers its own.</summary>
     public IReadOnlyDictionary<string, int> ShareDelays { get; init; } = FrozenDictionary<string, int>.Empty;
 

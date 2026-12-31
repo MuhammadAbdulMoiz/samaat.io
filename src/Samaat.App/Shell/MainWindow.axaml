@@ -331,8 +331,10 @@
 
           <ContentControl x:Name="HelpHost" Content="{Binding Help}" IsVisible="{Binding IsHelp}" />
 
+          <Panel IsVisible="{Binding IsWhatsNew}"><help:WhatsNewPage /></Panel>
+
           <!-- Looking for earbuds the first time: the shape of the page that is about to be here -->
-          <StackPanel x:Name="LookingState" IsVisible="{Binding IsLooking}" Spacing="20" AutomationProperties.Name="Looking for your earbuds">
+          <StackPanel x:Name="LookingState" IsVisible="{Binding ShowLooking}" Spacing="20" AutomationProperties.Name="Looking for your earbuds">
             <Panel Classes="stage" Margin="-24,-24,-24,0" Height="420">
               <ui:LitStage Classes="away" ShieldTilt="0.46" Anchor="{Binding #LookingPair}" />
               <StackPanel x:Name="LookingPair" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,96">

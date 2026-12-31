@@ -8,6 +8,7 @@
              xmlns:legal="using:Samaat.UI.Legal"
              xmlns:ui="using:Samaat.UI.Controls"
              xmlns:uilogo="using:Samaat.UI"
+             xmlns:shell="using:Samaat.App.Shell"
              x:Class="Samaat.App.Features.Settings.SettingsPage"
              x:DataType="vm:SettingsViewModel">
   <!-- Settings: the groups at the side (above, in a narrow window) and one group at a time beside them,
@@ -488,6 +489,8 @@
     <TextBlock Text="{Binding VersionText}" Classes="meta" />
     <TextBlock Text="A companion for Bluetooth earbuds from any brand" Classes="meta" TextWrapping="Wrap" />
     <TextBlock Text="{Binding LicenceNotice}" Classes="meta" TextWrapping="Wrap" Margin="0,8,0,0" />
+    <Button Classes="subtle" Content="What's new" HorizontalAlignment="Left" Margin="0,12,0,0"
+            Command="{Binding $parent[Window].((shell:MainWindowViewModel)DataContext).NavigateCommand}" CommandParameter="{x:Static shell:AppSection.WhatsNew}" />
     <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
       <HyperlinkButton Classes="quiet" NavigateUri="{Binding LicenceUri}" AutomationProperties.Name="Read the GNU GPL v3 licence">
         <TextBlock Text="Licence" TextDecorations="{x:Null}" Foreground="{DynamicResource Samaat.Text}" />

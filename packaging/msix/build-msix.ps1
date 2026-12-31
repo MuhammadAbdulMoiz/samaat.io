@@ -1,5 +1,6 @@
 # Builds an unsigned x64 .msix for the Microsoft Store (the Store signs it).
 # The Store build compiles with SamaatStoreBuild=true, which turns the phone handoff off by default (AppOptions.PhoneHandoff).
+# The Store's "What's new in this version" text is the top entry of src/Samaat.App/Features/Help/ReleaseNotes.cs.
 # -Version defaults to <Version> in Directory.Build.props, plus the ".0" the Store requires.
 param([string]$Version = "")
 $ErrorActionPreference = 'Stop'

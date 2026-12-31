@@ -13,6 +13,7 @@ using Samaat.Core.Devices;
 using Samaat.Core.Platform;
 using Samaat.Core.Profiles;
 using Samaat.Core.Settings;
+using Samaat.UI.Help;
 
 namespace Samaat.App.Shell;
 
@@ -25,6 +26,7 @@ public enum AppSection
     Details,
     Settings,
     Help,
+    WhatsNew,
 }
 
 /// <summary>What the content area shows. Switching pages cross-fades.</summary>
@@ -48,6 +50,8 @@ public sealed record SettingsPageModel(SettingsViewModel Settings) : PageModel;
 
 public sealed record HelpPageModel : PageModel;
 
+public sealed record WhatsNewPageModel : PageModel;
+
 public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisposable
 {
     private const int MaxAlerts = 3;
@@ -66,7 +70,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     private readonly BatteryHistory _history;
     private readonly INotifier _notifier;
 
-    /// <param name="settings">Defaults to %APPDATA%/Samaat/settings.json; tests pass a temp-directory store.</param>
+    /// <param name="settings">Defaults to %APPDATA%/Samaat/settings.json, or its simulation folder with --simulate; tests pass a temp-directory store.</param>
     /// <param name="profiles">Defaults to the devices/ folder next to the executable.</param>
     public MainWindowViewModel(
         AppOptions options,
@@ -83,7 +87,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     {
         _time = time ?? TimeProvider.System;
         _notifier = notifier ?? options.CreateNotifier();
-        settings ??= new SettingsStore(SettingsStore.DefaultPath);
+        // Simulated earbuds and their history stay out of the real settings.
+        settings ??= new SettingsStore(options.Simulate ? Path.Combine(AppDataFolder.Path, "simulation", "settings.json") : SettingsStore.DefaultPath);
         _profiles = profiles ?? DeviceProfileDb.Load(Path.Combine(AppContext.BaseDirectory, "devices"));
         _history = new BatteryHistory(Path.Combine(Path.GetDirectoryName(settings.Path) ?? ".", "battery-history.json"), _time);
         Settings = new SettingsViewModel(
@@ -94,6 +99,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         // Paired phones live next to the settings, so tests with a temp settings file never see real pairings.
         // With the phone handoff switched off the link is never created: nothing pairs, listens or broadcasts.
         PhoneHandoff = options.PhoneHandoff;
+        Help = new HelpViewModel(HelpFor.Computer, PhoneHandoff);
         if (PhoneHandoff)
         {
             var phoneStore = Path.Combine(Path.GetDirectoryName(settings.Path) ?? ".", "phones.json");
@@ -218,6 +224,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
 
     partial void OnSectionChanged(AppSection value)
     {
+        SeeWhatsNew();
         UpdatePage();
         UpdateCurrent();
     }
@@ -233,6 +240,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
 
     private void UpdatePage() => CurrentPage = Section == AppSection.Settings ? new SettingsPageModel(Settings)
         : Section == AppSection.Help ? new HelpPageModel()
+        : Section == AppSection.WhatsNew ? new WhatsNewPageModel()
         : SelectedDevice is not { } device ? null
         : Section switch
         {
@@ -325,7 +333,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     public partial bool IsEmpty { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsOverview), nameof(IsSound), nameof(IsConnections), nameof(IsInfo), nameof(IsDetails), nameof(IsSettings), nameof(IsHelp), nameof(IsAppPage), nameof(IsAnswerDue), nameof(ShowEmptyState),
+    [NotifyPropertyChangedFor(nameof(IsOverview), nameof(IsSound), nameof(IsConnections), nameof(IsInfo), nameof(IsDetails), nameof(IsSettings), nameof(IsHelp), nameof(IsWhatsNew), nameof(ShowLooking), nameof(IsAppPage), nameof(IsAnswerDue), nameof(ShowEmptyState),
         nameof(ShowFocusHero), nameof(ShowFocusPage), nameof(ShowGlance), nameof(ShowFilterEmpty))]
     public partial AppSection Section { get; set; }
 

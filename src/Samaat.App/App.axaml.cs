@@ -89,6 +89,8 @@ public partial class App : Application
             var viewModel = new MainWindowViewModel(Options, notifier: notifier);
             var window = new MainWindow { DataContext = viewModel };
             viewModel.IsWindowHidden = () => !window.IsVisible;
+            viewModel.NoteVersion();
+            window.Opened += (_, _) => viewModel.OnWindowOpened();
             var icon = LoadIcon();
             window.Icon = icon;
 
