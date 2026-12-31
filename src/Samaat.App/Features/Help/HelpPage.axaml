@@ -2,11 +2,16 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:help="using:Samaat.UI.Help"
              xmlns:page="using:Samaat.App.Features.Help"
+             xmlns:shell="using:Samaat.App.Shell"
              x:Class="Samaat.App.Features.Help.HelpPage"
              x:DataType="help:HelpViewModel">
   <!-- Help: a search box, short answers one click away, and the keys beside them -->
   <StackPanel Spacing="16" MaxWidth="1000">
-    <TextBlock Text="Help" Classes="title" />
+    <Grid ColumnDefinitions="*,Auto">
+      <TextBlock Text="Help" Classes="title" VerticalAlignment="Center" />
+      <Button Grid.Column="1" Classes="subtle" Content="What's new" VerticalAlignment="Center"
+              Command="{Binding $parent[Window].((shell:MainWindowViewModel)DataContext).NavigateCommand}" CommandParameter="{x:Static shell:AppSection.WhatsNew}" />
+    </Grid>
     <TextBox x:Name="SearchBox" Classes="search" Text="{Binding Search}" Watermark="Search, for example battery or phone" MaxLength="80"
              AutomationProperties.Name="Search help">
       <TextBox.InnerLeftContent>

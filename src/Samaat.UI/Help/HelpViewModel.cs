@@ -3,9 +3,9 @@ using System.ComponentModel;
 namespace Samaat.UI.Help;
 
 /// <summary>The help page: a search box over a list of short answers.</summary>
-public sealed class HelpViewModel(HelpFor app) : INotifyPropertyChanged
+public sealed class HelpViewModel(HelpFor app, bool phoneLink = true) : INotifyPropertyChanged
 {
-    private readonly IReadOnlyList<HelpTopic> _all = HelpTopics.For(app);
+    private readonly IReadOnlyList<HelpTopic> _all = HelpTopics.For(app, phoneLink);
     private string? _search;
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -25,7 +25,7 @@ public sealed class HelpViewModel(HelpFor app) : INotifyPropertyChanged
         }
     }
 
-    public IReadOnlyList<HelpTopic> Topics { get; private set; } = HelpTopics.For(app);
+    public IReadOnlyList<HelpTopic> Topics { get; private set; } = HelpTopics.For(app, phoneLink);
 
     public bool HasNone => Topics.Count == 0;
 

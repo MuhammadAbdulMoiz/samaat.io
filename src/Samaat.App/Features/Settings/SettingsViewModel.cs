@@ -33,6 +33,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     private Dictionary<string, DateTimeOffset> _lastConnected = new();
     private int _version = AppSettings.CurrentVersion;
     private bool _trayHintShown;
+    private string? _seenVersion;
 
     public SettingsViewModel(SettingsStore store, LowBatteryDetector detector, IStartupRegistration startup, IMotionPreference? motion = null)
     {
@@ -45,8 +46,10 @@ public sealed partial class SettingsViewModel : ObservableObject
         StartupSupported = startup.IsSupported;
         StartupNote = startup.IsSupported ? "" : "Not available on this system.";
         // The system's Run entry is the truth: the user can remove it outside the app.
+        IsFirstStart = !File.Exists(store.Path);
         Show(store.Load() with { StartWithWindows = startup.IsSupported && startup.IsEnabled });
         ErrorText = store.LastError;
+        LoadFailed = store.LastError is not null;
         Apply();
     }
 
@@ -153,10 +156,13 @@ public sealed partial class SettingsViewModel : ObservableObject
     public string StartupNote { get; }
 
     /// <summary>"Version 1.0.0" for the About section, without the build hash.</summary>
-    public string VersionText { get; } = "Version " + (typeof(SettingsViewModel).Assembly
+    public string VersionText { get; } = "Version " + AppVersion;
+
+    /// <summary>"1.2.0", without the build hash.</summary>
+    public static string AppVersion { get; } = typeof(SettingsViewModel).Assembly
         .GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
         .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().FirstOrDefault()?.InformationalVersion.Split('+')[0]
-        ?? typeof(SettingsViewModel).Assembly.GetName().Version?.ToString(3) ?? "unknown");
+        ?? typeof(SettingsViewModel).Assembly.GetName().Version?.ToString(3) ?? "unknown";
 
     /// <summary>The GPL-3.0 "Appropriate Legal Notices" (§0, §5(d)) shown in the About section.</summary>
     public string LicenceNotice => "Free software under the GNU GPL v3 or later. No warranty.";
@@ -191,6 +197,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         TrayBattery = TrayBattery,
         StartWithWindows = StartWithWindows,
         TrayHintShown = _trayHintShown,
+        SeenVersion = _seenVersion,
         ShareDelays = new Dictionary<string, int>(_shareDelays),
         ArtworkChoices = new Dictionary<string, string>(_artworkChoices),
     }.Normalize().Upgraded();
@@ -267,6 +274,22 @@ public sealed partial class SettingsViewModel : ObservableObject
     public void MarkTrayHintShown()
     {
         _trayHintShown = true;
+        Changed();
+    }
+
+    /// <summary>No settings were saved before this start: a new install, not an update.</summary>
+    public bool IsFirstStart { get; }
+
+    /// <summary>The saved settings couldn't be read, so what's here are defaults that mustn't replace them unasked.</summary>
+    public bool LoadFailed { get; }
+
+    /// <summary>The version whose "What's new" was seen; null when an older Samaat saved the settings.</summary>
+    public string? SeenVersion => _seenVersion;
+
+    /// <summary>Remembers this version as seen, so its "What's new" doesn't open by itself again.</summary>
+    public void MarkVersionSeen()
+    {
+        _seenVersion = AppVersion;
         Changed();
     }
 
@@ -351,6 +374,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             _lastConnected = new Dictionary<string, DateTimeOffset>(settings.LastConnected);
             _version = settings.Version;
             _trayHintShown = settings.TrayHintShown;
+            _seenVersion = settings.SeenVersion;
             Dashboard = settings.Dashboard;
             DeviceFilter = settings.DeviceFilter;
         }

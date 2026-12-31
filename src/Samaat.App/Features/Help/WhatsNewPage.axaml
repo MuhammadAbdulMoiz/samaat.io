@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:page="using:Samaat.App.Features.Help"
+             xmlns:shell="using:Samaat.App.Shell"
+             xmlns:ui="using:Samaat.UI.Controls"
+             x:Class="Samaat.App.Features.Help.WhatsNewPage"
+             x:DataType="shell:MainWindowViewModel">
+  <!-- What's new: opens by itself once after an update, and from Help and About. Done is on top, so taking focus never scrolls. -->
+  <StackPanel Spacing="16" MaxWidth="1000">
+    <Grid ColumnDefinitions="*,Auto">
+      <TextBlock Text="What's new" Classes="title" TextWrapping="Wrap" VerticalAlignment="Center" />
+      <Button x:Name="DoneButton" Grid.Column="1" Classes="primary" Content="Done" Command="{Binding GoBackCommand}" IsVisible="{Binding IsWhatsNew}"
+              ui:FocusOn.Shown="True" AutomationProperties.Name="Close what's new" VerticalAlignment="Center" Margin="12,0,0,0" />
+    </Grid>
+    <ItemsControl ItemsSource="{x:Static page:ReleaseNotes.All}">
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Classes="stagger" Spacing="16" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="page:Release">
+          <Border Classes="panel">
+            <StackPanel Spacing="12">
+              <TextBlock Text="{Binding Title}" Classes="panelTitle" />
+              <ItemsControl ItemsSource="{Binding Notes}" AutomationProperties.Name="{Binding Title}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="12" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <Grid ColumnDefinitions="Auto,*">
+                      <PathIcon Data="{StaticResource Icon.Check}" Width="12" Height="12" Margin="0,4,12,0" VerticalAlignment="Top" Foreground="{DynamicResource Samaat.Muted}" />
+                      <TextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap" MaxWidth="680" HorizontalAlignment="Left" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

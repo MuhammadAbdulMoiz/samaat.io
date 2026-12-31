@@ -19,7 +19,8 @@ public class ShellBehaviourTests
     private static async Task<(MainWindow Window, MainWindowViewModel Vm, FakeTimeProvider Time)> ShowAsync()
     {
         var time = new FakeTimeProvider(DateTimeOffset.UtcNow);
-        var vm = new MainWindowViewModel(new AppOptions(Simulate: true, IncludeNonAudio: false), time);
+        var vm = new MainWindowViewModel(new AppOptions(Simulate: true, IncludeNonAudio: false), time,
+            new SettingsStore(Path.Combine(Path.GetTempPath(), "samaat-tests-" + Guid.NewGuid().ToString("N"), "settings.json")));
         var window = new MainWindow { DataContext = vm };
         window.Show();
         await vm.RefreshDevicesAsync();

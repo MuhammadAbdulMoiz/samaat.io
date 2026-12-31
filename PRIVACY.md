@@ -13,7 +13,7 @@ Nothing. Samaat has no accounts, ads, analytics or telemetry, and it does not se
 - **Bluetooth**: Samaat talks to your earbuds over Bluetooth to read their battery and change their settings. That information is only shown in the app.
 - **Settings**: your preferences (theme, notifications, start with Windows and so on) are saved in a file on your computer and never leave it.
 - **Battery history**: the battery levels of the last 24 hours are saved in a file next to your settings, so Samaat can draw them and guess the time left. Older levels are deleted, and the file never leaves your computer.
-- **Diagnostics log**: Samaat writes errors it handles (for example a device that didn't answer) to a small log file next to your settings, capped at about half a megabyte. It may contain device names and Bluetooth addresses. It never leaves your computer unless you choose Diagnostics → Copy report and paste the report somewhere yourself.
+- **Diagnostics log**: Samaat writes errors it handles (for example a device that didn't answer) to a small log file next to your settings, capped at about half a megabyte. It may contain device names and Bluetooth addresses. It never leaves your computer on its own. Diagnostics → Copy report or Save report makes a text for you to share: it keeps the name and model of your earbuds and a few app-wide log lines, and leaves out the unit half of Bluetooth addresses, the names of this computer and its user, and local network addresses.
 
 ## Local network (phone handoff)
 
