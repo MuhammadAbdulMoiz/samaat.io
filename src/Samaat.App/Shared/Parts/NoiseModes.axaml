@@ -5,39 +5,55 @@
              xmlns:ui="using:Samaat.UI.Controls"
              x:Class="Samaat.App.Shared.Parts.NoiseModes"
              x:DataType="sound:NoiseControlViewModel">
-  <!-- Noise control: a row of keys, each with its mode's picture (ModeGlyph). Overview, Sound and Focus all use it.
-       A model that can only switch cancelling on and off gets the same row with two keys, so there's one way to learn. -->
-  <Panel>
+  <!-- Noise control, the same on Overview, Sound and Focus: what the mode does to the sound around you (SoundField),
+       over one slim row of keys. A model that only switches cancelling on and off gets the same row with two keys. -->
+  <StackPanel Spacing="12">
+    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+      <TextBlock Text="Noise control" Classes="panelTitle" />
+      <TextBlock Grid.Column="1" Text="{Binding CaptionText}" Classes="meta" IsVisible="{Binding !IsUnavailable}" VerticalAlignment="Center"
+                 HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding CaptionText}" AutomationProperties.LiveSetting="Polite" />
+    </Grid>
+
     <StackPanel Spacing="2" IsVisible="{Binding IsUnavailable}">
       <TextBlock Text="{Binding UnavailableTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
       <TextBlock Text="{Binding UnavailableText}" Classes="meta" TextWrapping="Wrap" />
     </StackPanel>
 
-    <DockPanel IsVisible="{Binding !IsUnavailable}">
-    <Border DockPanel.Dock="Bottom" Classes="alert critical" Margin="0,12,0,0" IsVisible="{Binding HasError}" HorizontalAlignment="Left">
-      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-        <PathIcon Data="{StaticResource Icon.Warning}" Width="14" Height="14" VerticalAlignment="Top" />
-        <TextBlock Grid.Column="1" Text="{Binding ErrorText}" TextWrapping="Wrap" />
-      </Grid>
-    </Border>
-    <Border Classes="keyWell" Classes.off="{Binding !CanControl}">
-      <ui:SlidingKeys Chosen="{Binding SelectedMode}">
-      <ItemsControl ItemsSource="{Binding Modes}" IsEnabled="{Binding CanControl}" AutomationProperties.Name="{Binding StatusText}">
-        <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:AdaptiveColumns MinColumnWidth="88" MaxColumns="4" Spacing="4" FillHeight="True" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="sound:NoiseModeOptionViewModel">
-            <Button Classes="key tall" Classes.selected="{Binding IsSelected}" Command="{Binding SelectCommand}" ToolTip.Tip="{Binding Tip}" c:KeyHints.Keys="{Binding Keys}"
-                    AutomationProperties.Name="{Binding Label}" AutomationProperties.HelpText="{Binding Description}">
-              <StackPanel Spacing="8">
-                <ui:ModeGlyph Kind="{Binding Glyph}" Width="36" Height="36" />
-                <TextBlock Text="{Binding ShortLabel}" HorizontalAlignment="Center" />
-              </StackPanel>
-            </Button>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-      </ui:SlidingKeys>
-    </Border>
-    </DockPanel>
-  </Panel>
+    <StackPanel Spacing="12" IsVisible="{Binding !IsUnavailable}">
+      <StackPanel Classes="soundPicture" Classes.off="{Binding !IsSure}" Spacing="4" ToolTip.Tip="A picture of the mode, not a measurement">
+        <ui:SoundField Classes.follows="{Binding FollowsNoise}" Reach="{Binding ModeReach}" Height="52" />
+        <Grid ColumnDefinitions="54*,46*">
+          <TextBlock Classes="label" Text="Around you" />
+          <TextBlock Classes="label" Grid.Column="1" Text="What you hear" Margin="8,0,0,0" />
+        </Grid>
+      </StackPanel>
+
+      <Border Classes="keyWell" Classes.off="{Binding !CanControl}">
+        <ui:SlidingKeys Chosen="{Binding SelectedMode}" Classes.waiting="{Binding !IsSure}">
+          <ItemsControl x:Name="Keys" ItemsSource="{Binding Modes}" IsEnabled="{Binding CanControl}" AutomationProperties.Name="{Binding StatusText}" XYFocus.NavigationModes="Enabled">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><ui:KeyRow /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="sound:NoiseModeOptionViewModel">
+                <c:ChoiceKey Classes="key mode" IsChosen="{Binding IsSelected}" Command="{Binding SelectCommand}" ToolTip.Tip="{Binding Tip}" c:KeyHints.Keys="{Binding Keys}"
+                             AutomationProperties.Name="{Binding Label}" AutomationProperties.HelpText="{Binding Description}">
+                  <StackPanel>
+                    <ui:ModeGlyph Kind="{Binding Glyph}" />
+                    <TextBlock Text="{Binding ShortLabel}" />
+                  </StackPanel>
+                </c:ChoiceKey>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ui:SlidingKeys>
+      </Border>
+
+      <Border Classes="alert critical" IsVisible="{Binding HasError}">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+          <PathIcon Data="{StaticResource Icon.Warning}" Width="14" Height="14" />
+          <TextBlock Grid.Column="1" Text="{Binding ErrorText}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Assertive" />
+          <Button Grid.Column="2" Classes="subtle raised" Content="Try again" Command="{Binding TryAgainCommand}" Click="OnTryAgain" IsVisible="{Binding CanTryAgain}" VerticalAlignment="Center" />
+        </Grid>
+      </Border>
+    </StackPanel>
+  </StackPanel>
 </UserControl>

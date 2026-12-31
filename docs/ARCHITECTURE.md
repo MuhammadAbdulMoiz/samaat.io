@@ -35,7 +35,7 @@ Dependencies point inwards. `tests/Samaat.Core.Tests/ArchitectureTests.cs` reads
 | Project | Role | May reference |
 |---|---|---|
 | `Samaat.Transport` | Byte transports: GATT, RFCOMM, a receive buffer | nothing |
-| `Samaat.UI` | Design system shared with the phone: tokens, metrics, icons, fonts, artwork, battery ring | nothing (Avalonia only) |
+| `Samaat.UI` | Design system shared with the phone: tokens, metrics, icons, fonts, artwork, battery ring, and the models in 3D (`Solids`) | nothing (Avalonia only) |
 | `Samaat.Core` | The domain: feature interfaces and models, capability model, commands, driver contracts, device catalog and registry, settings, platform interfaces (`INotifier`, `IStartupRegistration`, …), and the `SamaatLog` logging facade | Transport |
 | `Samaat.Protocols.*` | One vendor or standard each: framing codec (bytes ↔ messages) and an `IEarbudDriver` | Core, Transport |
 | `Samaat.Handoff` | Phone link: discovery, pairing, encrypted sessions, moving earbuds with rollback | Core |

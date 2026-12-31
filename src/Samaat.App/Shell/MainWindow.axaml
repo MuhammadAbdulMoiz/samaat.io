@@ -268,10 +268,7 @@
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
                       <!-- Wraps in full: with MaxLines, Avalonia drops the overflow without an ellipsis, so a cut name would look complete -->
                       <TextBlock Text="{Binding Name}" Classes="title" TextWrapping="Wrap" />
-                      <StackPanel Orientation="Horizontal" Spacing="8" ToolTip.Tip="{Binding TierDescription}">
-                        <Ellipse Classes="dot" Classes.on="{Binding IsConnected}" VerticalAlignment="Center" />
-                        <TextBlock Classes="soft" Text="{Binding ConnectionText}" VerticalAlignment="Center" />
-                      </StackPanel>
+                      <parts:LinkMenu HorizontalAlignment="Left" />
                     </StackPanel>
                   </Grid>
                   <StackPanel x:Name="PageTabs" Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Left">
@@ -288,14 +285,15 @@
                   </StackPanel>
                 </c:SplitPanel>
 
-                <!-- Not connected here: say so once, with the way to change it, on every tab -->
-                <Border x:Name="ConnectStrip" Classes="stageStrip" DataContext="{Binding SelectedDevice}" x:DataType="overview:DeviceViewModel" IsVisible="{Binding ShowConnect}">
-                  <Grid ColumnDefinitions="*,Auto">
-                    <TextBlock Text="{Binding LinkDetailText}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="4,0,12,0" />
-                    <Button Grid.Column="1" Classes="primary" Content="Connect" Command="{Binding ConnectCommand}" VerticalAlignment="Center"
-                            AutomationProperties.Name="{Binding LinkAccessibleName}" />
-                  </Grid>
-                </Border>
+                <!-- Not connected here, or a try that failed: say so once, with the way to change it. The Links page has its own row for it. -->
+                <parts:LinkNote x:Name="ConnectStrip" DataContext="{Binding SelectedDevice}" >
+                  <parts:LinkNote.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}" FallbackValue="{x:False}">
+                      <Binding Path="ShowLinkNote" FallbackValue="{x:False}" />
+                      <Binding Path="!$parent[Window].((shell:MainWindowViewModel)DataContext).IsConnections" FallbackValue="{x:False}" />
+                    </MultiBinding>
+                  </parts:LinkNote.IsVisible>
+                </parts:LinkNote>
 
                 <parts:DeviceHero DataContext="{Binding SelectedDevice}" IsVisible="{Binding $parent[Window].((shell:MainWindowViewModel)DataContext).IsOverview}" />
               </StackPanel>

@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:overview="using:Samaat.App.Features.Overview"
+             xmlns:c="using:Samaat.App.Shared.Controls"
+             x:Class="Samaat.App.Shared.Parts.LinkNote"
+             x:DataType="overview:DeviceViewModel">
+  <!-- The strip under a device's name: not connected here, with the way to change it, or why the last try didn't work -->
+  <Border Classes="stageStrip" Classes.failed="{Binding HasLinkError}">
+    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+      <PathIcon Data="{StaticResource Icon.Warning}" Width="14" Height="14" VerticalAlignment="Center" Margin="4,0" IsVisible="{Binding HasLinkError}" />
+      <TextBlock Grid.Column="1" Text="{Binding LinkNoteText}" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" VerticalAlignment="Center" Margin="4,0,12,0" />
+      <Button Grid.Column="2" Classes="subtle stageKey" Content="Bluetooth settings" Command="{Binding OpenBluetoothSettingsCommand}" IsVisible="{Binding HasLinkError}"
+              VerticalAlignment="Center" AutomationProperties.Name="Open Bluetooth settings" />
+      <Button Grid.Column="3" Classes="primary linkAction" Classes.working="{Binding IsLinkBusy}" Command="{Binding ConnectCommand}" Click="OnPressed" IsVisible="{Binding ShowConnect}"
+              VerticalAlignment="Center" Margin="8,0,0,0" c:KeyHints.Keys="Ctrl+K" AutomationProperties.Name="{Binding LinkAccessibleName}" AutomationProperties.HelpText="{Binding LinkDisabledReason}">
+        <TextBlock Text="{Binding ConnectText}" />
+      </Button>
+    </Grid>
+  </Border>
+</UserControl>

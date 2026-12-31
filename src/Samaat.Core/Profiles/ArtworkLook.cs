@@ -101,7 +101,7 @@ public static class ArtworkLook
         }
 
         return parts.Length == 2 && profile.Colours?.Skip(1).FirstOrDefault(c => c.Key == parts[1]) is { } colour
-            ? (choice!, profile with { Image = colour.Image, PartImages = colour.PartImages })
+            ? (choice!, profile with { Image = colour.Image, PartImages = colour.PartImages, ShapeLook = colour.Key })
             : (profile.Id, profile);
     }
 }

@@ -95,17 +95,34 @@ public sealed class BatteryState
         return new(copy);
     }
 
+    /// <summary>The bud isn't connected any more: its last level stays, with the time it was read.</summary>
+    public BatteryState WithAbsent(BatteryComponent bud, bool isAbsent, DateTimeOffset now) =>
+        !isAbsent ? this
+            : With(new BatteryReading(bud, Get(bud)?.Percent, Get(bud)?.UpdatedAt ?? now, ChargingState.Unknown, BudStatus.Disconnected));
+
+    /// <summary>
+    /// The earbuds say that this bud isn't in use: it's in the case, or not connected to the other one. Charging says so too,
+    /// since a bud charges only in the case. False also when they say nothing about it.
+    /// </summary>
+    public static bool IsPutAway(BatteryReading? bud) => bud?.Status switch
+    {
+        BudStatus.InCase or BudStatus.Disconnected => true,
+        BudStatus.Connected or null => false,
+        _ => bud.IsCharging,
+    };
+
     /// <summary>The level to show in compact places (tray, device list): lowest bud, else combined.</summary>
     public int? SummaryPercent => Summary?.Percent;
 
     /// <summary>
     /// The reading behind <see cref="SummaryPercent"/>; null when no level is known. Of two buds at the same level it is the one
-    /// that isn't charging, so a bud in use is never reported as charging because the other one is.
+    /// that isn't charging, so a bud in use is never reported as charging because the other one is. A bud that isn't connected
+    /// counts only when no other has a level: it's an old one.
     /// </summary>
     public BatteryReading? Summary =>
         new[] { Get(BatteryComponent.Left), Get(BatteryComponent.Right) }
             .Where(r => r?.Percent is not null)
-            .OrderBy(r => r!.Percent).ThenBy(r => r!.IsCharging)
+            .OrderBy(r => r!.Status == BudStatus.Disconnected).ThenBy(r => r!.Percent).ThenBy(r => r!.IsCharging)
             .FirstOrDefault()
         ?? (Get(BatteryComponent.Combined) is { Percent: not null } whole ? whole : null);
 }

@@ -196,6 +196,9 @@ public sealed class HuaweiTests
         Assert.Equal(60, battery.Get(BatteryComponent.Left)!.Percent);
         Assert.Null(battery.Get(BatteryComponent.Right)!.Percent);
         Assert.Null(battery.Get(BatteryComponent.Case)!.Percent);
+        // A bud that is silent while the other one reports isn't connected
+        Assert.Equal((BudStatus.Unknown, BudStatus.Disconnected, BudStatus.Unknown),
+            (battery.Get(BatteryComponent.Left)!.Status, battery.Get(BatteryComponent.Right)!.Status, battery.Get(BatteryComponent.Case)!.Status));
     }
 
     [Fact]

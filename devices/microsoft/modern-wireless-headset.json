@@ -13,7 +13,7 @@
   "verified": false,
   "features": [],
   "verifiedFirmware": [],
-  // Product photo (user-supplied), background removed; shown in the device rail.
-  "image": "modern-wireless-headset.png",
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "modern-wireless-headset.webp",
   "notes": "Basic tier: one combined battery level from Windows."
 }

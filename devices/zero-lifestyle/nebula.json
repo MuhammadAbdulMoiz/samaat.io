@@ -17,9 +17,13 @@
   "verified": false,
   "features": [],
   "verifiedFirmware": [],
-  // Product photo (user-supplied), background removed; shown in the device rail.
-  "image": "nebula.png",
-  // Shown instead of "image", each with its own level, once the buds report left and right.
-  "images": { "left": "nebula-left.png", "right": "nebula-right.png", "case": "nebula-case.png" },
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "nebula.webp",
+  "images": { "left": "nebula-left.webp", "right": "nebula-right.webp", "case": "nebula-case.webp" },
+  "colours": [
+    { "name": "Royal Blue", "swatch": "#1f3350" },
+    { "name": "Charcoal Black", "swatch": "#25272b", "image": "nebula.charcoal-black.webp", "images": { "left": "nebula.charcoal-black-left.webp", "right": "nebula.charcoal-black-right.webp", "case": "nebula.charcoal-black-case.webp" } },
+    { "name": "Creamy Beige", "swatch": "#dccdb4", "image": "nebula.creamy-beige.webp", "images": { "left": "nebula.creamy-beige-left.webp", "right": "nebula.creamy-beige-right.webp", "case": "nebula.creamy-beige-case.webp" } }
+  ],
   "notes": "Basic tier only: one combined battery level from Windows, no charging state. Probed read-only on 2026-11-06: the Jieli channel fe010000 echoes what it is sent, SPP is silent, and there is no BLE AE00 advertiser (same as the Quantum, docs/hardware-tests/2026-11-02-quantum.md)."
 }

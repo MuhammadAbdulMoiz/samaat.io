@@ -44,7 +44,7 @@ def names(id, stem):
 
 
 def can_open(case):
-    return case.get("opening") != "none"
+    return case.get("opening") not in ("none", "book")
 
 
 BUD_VIEW, CASE_VIEW = dict(yaw=-20, pitch=9), dict(yaw=-24, pitch=20)
@@ -120,16 +120,33 @@ def together(m, pair, case, samples, light, clear):
     from mathutils import Matrix
     studio.new_studio(samples, light, clear)
     pts = [studio.put(case)]
-    w, h, _ = shapes.case_size(m["case"])
-    rim = h * m["case"].get("split", 0.32)
-    apart, up = STANDS.get(m["kind"], (14, 14))
-    if m["kind"] == "stem":
-        up = m.get("length", 24) - 7  # the end of the stem is still in the case
+    x, up = standing_place(m)
     for side, s in (("left", -1), ("right", 1)):
-        x = max(apart, w * 0.42)
-        place = Matrix.Translation((s * x, -1, rim + up)) @ Matrix.Rotation(np.radians(s * 7), 4, "Y") @ Matrix.Rotation(np.radians(s * -9), 4, "Z")
+        place = Matrix.Translation((s * x, -1, up)) @ Matrix.Rotation(np.radians(s * 7), 4, "Y") @ Matrix.Rotation(np.radians(s * -9), 4, "Z")
         pts.append(studio.put(pair[side], place))
     return np.vstack(pts)
+
+
+def standing_place(m):
+    """Where a bud stands out of its case: how far to the side, and how high."""
+    w, h, _ = shapes.case_size(m["case"])
+    apart, up = STANDS.get(m["kind"], (14, 14))
+    if m["case"].get("opening") == "book":  # nothing to stand in: just above it
+        return w * 0.52, h + m.get("length", 24) + 6
+    if m["kind"] == "stem":
+        up = m.get("length", 24) - 7  # the end of the stem is still in the case
+    return max(apart, w * 0.42), h * m["case"].get("split", 0.32) + up
+
+
+def seat(m):
+    """How high a bud sits in its open case; None in one that hides it."""
+    if m["case"].get("opening") == "book":
+        return None
+    return case_rim(m) + {"stem": 2.0, "pebble": 3.5, "clip": 5.5, "hook": 5.0, "live": 4.5, "loop": 5.0}.get(m["kind"], 4.0)
+
+
+def case_rim(m):
+    return shapes.case_size(m["case"])[1] * m["case"].get("split", 0.32)
 
 
 # How far from the middle a bud stands, and how far above the rim, by kind

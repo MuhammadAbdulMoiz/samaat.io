@@ -153,7 +153,7 @@ public sealed partial class ConnectionsViewModel : ObservableObject, IDisposable
 
             var allowed = state.MultipointEnabled ? _feature.Options.MaxConnections : 1;
             ShowNoHosts = Hosts.Count == 0;
-            ConnectedSummary = $"{state.Hosts.Count(h => h.IsConnected)} of {allowed}";
+            ConnectedSummary = $"{Hosts.Count(h => h.IsConnected)} of {allowed}";
         }
         finally
         {
@@ -178,15 +178,24 @@ public sealed class HostViewModel
         Id = host.Id;
         Name = host.Name;
         IsThisHost = host.IsThisHost;
-        IsActive = host.State == HostLinkState.Active;
-        IsConnected = host.IsConnected;
-        CanSwitch = earbudsReachable && options.CanSwitch && host.State is HostLinkState.Connected or HostLinkState.Paired;
-        CanDisconnect = earbudsReachable && options.CanDisconnect && host.IsConnected && !host.IsThisHost;
-        SwitchText = host.State == HostLinkState.Paired ? "Connect" : "Switch here";
-        SwitchIconKey = host.State == HostLinkState.Paired ? "Icon.Link" : "Icon.Switch";
-        SwitchLabel = host.State == HostLinkState.Paired ? $"Connect {Name}" : $"Switch audio to {Name}";
+        // The list is what the earbuds last said. Once they're away from this computer, that much is known to be old.
+        var state = host is { IsThisHost: true, IsConnected: true } && !earbudsReachable ? HostLinkState.Paired : host.State;
+        IsActive = state == HostLinkState.Active;
+        IsConnected = state is HostLinkState.Active or HostLinkState.Connected;
+        CanSwitch = earbudsReachable && options.CanSwitch && state is HostLinkState.Connected or HostLinkState.Paired;
+        CanDisconnect = earbudsReachable && options.CanDisconnect && IsConnected && !host.IsThisHost;
+        SwitchText = state == HostLinkState.Paired ? "Connect" : "Switch here";
+        SwitchIconKey = state == HostLinkState.Paired ? "Icon.Link" : "Icon.Switch";
+        SwitchLabel = state == HostLinkState.Paired ? $"Connect {Name}" : $"Switch audio to {Name}";
         DisconnectLabel = $"Disconnect {Name}";
-        StateText = host.State switch
+        DisconnectText = host.Kind switch // never the bare word: that one, at the top of the page, is this computer's
+        {
+            HostKind.Phone => "Disconnect phone",
+            HostKind.Tablet => "Disconnect tablet",
+            HostKind.Computer => "Disconnect computer",
+            _ => "Disconnect device",
+        };
+        StateText = state switch
         {
             HostLinkState.Active => "Playing audio",
             HostLinkState.Connected => "Connected · standby",
@@ -205,6 +214,8 @@ public sealed class HostViewModel
     }
 
     public string Id { get; }
+
+    public string DisconnectText { get; }
 
     public string Name { get; }
 

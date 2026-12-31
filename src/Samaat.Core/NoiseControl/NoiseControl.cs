@@ -179,6 +179,6 @@ public static class NoiseControlPresentation
         NoiseMode.NoiseCancelling => "Quiets the room",
         NoiseMode.Adaptive => "Follows the noise around you",
         NoiseMode.Transparency => "Lets the room in",
-        _ => "Leaves the room as it is",
+        _ => "Only their fit keeps noise out",
     };
 }

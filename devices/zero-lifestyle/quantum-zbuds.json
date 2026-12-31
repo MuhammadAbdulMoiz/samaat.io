@@ -16,7 +16,15 @@
   "verified": false,
   "features": [],
   "verifiedFirmware": [],
-  // Product photo (user-supplied), background removed; shown in the device rail.
-  "image": "quantum-zbuds.png",
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "quantum-zbuds.webp",
+  "images": { "left": "quantum-zbuds-left.webp", "right": "quantum-zbuds-right.webp", "case": "quantum-zbuds-case.webp" },
+  "colours": [
+    { "name": "Jet Black", "swatch": "#17181b" },
+    { "name": "Aurora Green", "swatch": "#2f6b57", "image": "quantum-zbuds.aurora-green.webp", "images": { "left": "quantum-zbuds.aurora-green-left.webp", "right": "quantum-zbuds.aurora-green-right.webp", "case": "quantum-zbuds.aurora-green-case.webp" } },
+    { "name": "Blazing Red", "swatch": "#b0272d", "image": "quantum-zbuds.blazing-red.webp", "images": { "left": "quantum-zbuds.blazing-red-left.webp", "right": "quantum-zbuds.blazing-red-right.webp", "case": "quantum-zbuds.blazing-red-case.webp" } },
+    { "name": "Glacier Blue", "swatch": "#8fb3cd", "image": "quantum-zbuds.glacier-blue.webp", "images": { "left": "quantum-zbuds.glacier-blue-left.webp", "right": "quantum-zbuds.glacier-blue-right.webp", "case": "quantum-zbuds.glacier-blue-case.webp" } },
+    { "name": "Calm Beige", "swatch": "#d8c6aa", "image": "quantum-zbuds.calm-beige.webp", "images": { "left": "quantum-zbuds.calm-beige-left.webp", "right": "quantum-zbuds.calm-beige-right.webp", "case": "quantum-zbuds.calm-beige-case.webp" } }
+  ],
   "notes": "Basic tier only: one combined battery level from Windows. No vendor protocol identified; see docs/hardware-tests/2026-11-02-quantum.md."
 }

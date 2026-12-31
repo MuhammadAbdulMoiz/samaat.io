@@ -13,7 +13,14 @@
     <c:SplitPanel x:Name="Split" SecondaryFirst="True" MinPrimaryWidth="540" Spacing="12">
 
       <Viewbox x:Name="Standing" Margin="8,0,20,0" ClipToBounds="False" Stretch="Uniform" MaxHeight="372" HorizontalAlignment="Center" VerticalAlignment="Bottom">
-        <Panel x:Name="FloorPlan">
+        <ui:Turntable x:Name="FloorPlan" Arrives="{Binding HasJustConnected}" AutomationProperties.Name="{Binding ArtworkLabel, StringFormat='Turn {0}'}"
+                      AutomationProperties.HelpText="Drag, or press Left and Right, to turn. Home shows the front again.">
+          <ui:Turntable.FocusAdorner>
+            <FocusAdornerTemplate>
+              <!-- Around the pieces, so it mustn't be cut off at their size -->
+              <Border Margin="-10" AdornerLayer.IsClipEnabled="False" BorderThickness="2" BorderBrush="{DynamicResource Samaat.Text}" CornerRadius="{DynamicResource Samaat.Radius.Panel}" />
+            </FocusAdornerTemplate>
+          </ui:Turntable.FocusAdorner>
           <!-- Left bud, case, right bud: the model's own pictures, or Samaat's drawing -->
           <ItemsControl x:Name="HeroPieces" ClipToBounds="False" ItemsSource="{Binding HeroPieces}" IsVisible="{Binding ArtworkShowsLevels}"
                         Classes.liftOut="{Binding HasJustConnected}">
@@ -26,12 +33,13 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="overview:BatteryFigureViewModel">
                 <StackPanel Classes="heroPiece" Classes.missing="{Binding !HasLevel}" Classes.case="{Binding IsCase}" Classes.right="{Binding IsRightBud}"
+                            Classes.away="{Binding IsAway}" Classes.leaving="{Binding IsLeaving}" Classes.entering="{Binding IsEntering}"
                             AutomationProperties.Name="{Binding AccessibleText}" ToolTip.Tip="{Binding AccessibleText}">
                   <Panel Classes="standing">
                     <ui:BatteryRing Classes="floor" Value="{Binding Percent}" HasValue="{Binding HasLevel}" Thickness="5"
                                     Classes.low="{Binding IsLow}" Classes.critical="{Binding IsCritical}" Classes.charging="{Binding IsCharging}" />
                     <ui:FloorMirror Of="{Binding #Piece1}" />
-                    <ui:StandingImage x:Name="Piece1" Classes="heroPhoto" Source="{Binding Photo}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                    <ui:StandingImage x:Name="Piece1" Classes="heroPhoto" Source="{Binding Photo}" Solid="{Binding Solid}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
                     <ui:FloorMirror Of="{Binding #Piece2}" />
                     <ui:BudArt x:Name="Piece2" Classes.case="{Binding IsCase}" Piece="{Binding Piece}" IsVisible="{Binding IsDrawn}" />
                   </Panel>
@@ -40,7 +48,7 @@
                     <ui:RollingDigits Classes="pieceLevel" Classes.low="{Binding IsLow}" Classes.critical="{Binding IsCritical}" Text="{Binding Value}" />
                     <TextBlock Classes="pieceUnit" Text="{Binding Unit}" />
                   </StackPanel>
-                  <TextBlock Classes="soft" Text="{Binding Label}" HorizontalAlignment="Center" />
+                  <TextBlock Classes="soft" Text="{Binding Caption}" HorizontalAlignment="Center" />
                 </StackPanel>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
@@ -52,7 +60,7 @@
               <ui:BatteryRing Classes="floor" Value="{Binding SummaryPercent}" HasValue="{Binding HasSummary}" Thickness="6"
                               Classes.low="{Binding SummaryIsLow}" Classes.critical="{Binding Figures[0].IsCritical}" />
               <ui:FloorMirror Of="{Binding #Piece3}" />
-              <ui:StandingImage x:Name="Piece3" Classes="heroPhoto" IsVisible="{Binding HasArtworkImage}" Source="{Binding ArtworkImage}"
+              <ui:StandingImage x:Name="Piece3" Classes="heroPhoto" IsVisible="{Binding HasArtworkImage}" Source="{Binding ArtworkImage}" Solid="{Binding WholeSolid}"
                      Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
               <!-- Unknown look, single: the mystery earbuds, or a headset with a "?" badge -->
               <ui:FloorMirror Of="{Binding #Piece4}" />
@@ -92,7 +100,7 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </StackPanel>
-        </Panel>
+        </ui:Turntable>
       </Viewbox>
 
       <!-- The level that decides how long you can listen, and how long that is -->
@@ -118,6 +126,10 @@
         <TextBlock Classes="soft" Text="{Binding LastUpdatedText, StringFormat='Updated {0}'}" IsVisible="{Binding HasLastUpdate}" />
       </StackPanel>
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+        <Button x:Name="TurnButton" Classes="icon stageKey" ToolTip.Tip="Turn it around once. You can also drag it." AutomationProperties.Name="Turn around"
+                IsVisible="{Binding #FloorPlan.CanTurn}" Click="OnTurnAround">
+          <PathIcon Data="{StaticResource Icon.Turn}" />
+        </Button>
         <Button Classes="icon stageKey" ToolTip.Tip="Change the picture of this device" AutomationProperties.Name="Change look">
           <PathIcon Data="{StaticResource Icon.Palette}" />
           <Button.Flyout>

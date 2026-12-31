@@ -246,6 +246,8 @@ Added from the app rule book on the same day ([app-rules.md](app-rules.md)). The
 | A card on the phone | Opens into its page, 360 ms (`Reveal`) | Where am I now? |
 | A swiped card on the phone | Follows the finger and springs back, 320 ms (`SwipeRow`) | What will letting go do? |
 | The end of a list on the phone | Gives up to 56 px and springs back, 320 ms (`EdgeStretch`) | Is there more? |
+| The earbuds on Overview (2026-12-31) | Turn with a drag, glide on and settle; one turn in 4.2 s from the button; from the side to the front on connect (`Turntable`) | What does it look like from there? |
+| One earbud on Overview (2026-12-31) | Rises out of the open case and goes to its ring when it connects, 900 ms; back in 800 ms, 3 s after the earbuds say so (`BudPlacement`) | Which of them am I using? |
 
 This replaces "switches never animate, the disclosure chevron rotates instantly" above. Unchanged: layout switches don't animate, levels glide only for the same device, presses shrink to 0.97.
 
@@ -275,3 +277,21 @@ The owner still didn't like it much. One idea now runs through every screen; the
 | Menus in the theme's grey boxes | Samaat's own surfaces and corners |
 
 Movement added: the light turns to the next device's colour and its levels count up (420 to 700 ms), the ring closes for Cancelling (700 ms), the key's light slides to the choice, and the lights go down when the earbuds disconnect (600 ms). Reduce motion shows each of these at once.
+
+## Noise control and Disconnect (2026-12-31)
+
+The owner didn't like the noise buttons and couldn't find Disconnect. The reasons are in the [decision record](../decisions/2026-12-31-noise-and-disconnect.md).
+
+| Before | After |
+|---|---|
+| Noise modes as four tall blocks, each a picture that says little | One picture of the sound, the room on one side and what you hear on the other, over one slim row of keys |
+| A mode looked chosen before the earbuds had confirmed it | Its key is an outline until they do |
+| Disconnect only on the Links page, small | "Connected" under the name opens a small panel with it, on every tab |
+| After disconnecting, a page that looked much the same | A strip under the name with Connect; the page has no colour |
+
+Movement added:
+
+| What moves | How | What it answers |
+|---|---|---|
+| The sound on your side of the picture (`SoundField`) | Grows or shrinks with the mode, 420 ms | What does this mode do? |
+| The key's light (`SlidingKeys`) | Slides to the choice, and fills when the earbuds confirm | Did they take it? |

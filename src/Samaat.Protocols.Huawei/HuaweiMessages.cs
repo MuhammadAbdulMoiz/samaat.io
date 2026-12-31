@@ -56,8 +56,8 @@ internal static class HuaweiMessages
         return message[Levels] is [var left, var right, var box]
             ?
             [
-                Reading(BatteryComponent.Left, left, charging, 0, now),
-                Reading(BatteryComponent.Right, right, charging, 1, now),
+                Reading(BatteryComponent.Left, left, charging, 0, now, isAlone: IsLevel(right)),
+                Reading(BatteryComponent.Right, right, charging, 1, now, isAlone: IsLevel(left)),
                 Reading(BatteryComponent.Case, box, charging, 2, now),
             ]
             : null;
@@ -84,11 +84,14 @@ internal static class HuaweiMessages
     public static bool SaysNoiseChanged(HuaweiMessage message) =>
         message.Command == HuaweiCommands.NoiseChanged && message[1] is [<= 2];
 
-    private static BatteryReading Reading(BatteryComponent component, byte level, ReadOnlySpan<byte> charging, int index, DateTimeOffset now)
+    private static bool IsLevel(byte level) => level is > 0 and <= 100;
+
+    /// <summary>0 is a part that isn't reporting: a bud, when <paramref name="isAlone"/> says that the other one does, isn't connected.</summary>
+    private static BatteryReading Reading(BatteryComponent component, byte level, ReadOnlySpan<byte> charging, int index, DateTimeOffset now, bool isAlone = false)
     {
-        if (level is 0 or > 100)
+        if (!IsLevel(level))
         {
-            return new BatteryReading(component, null, now);
+            return new BatteryReading(component, null, now, ChargingState.Unknown, isAlone && level == 0 ? BudStatus.Disconnected : BudStatus.Unknown);
         }
 
         var state = index >= charging.Length ? ChargingState.Unknown : charging[index] switch

@@ -8,6 +8,7 @@ Status: **implemented (v0.1)**. The simulator path is tested in CI. The Windows 
 
 - Shows left bud, right bud and case levels, or one combined level, depending on what the device reports.
 - Shows charging state, where each bud is (in use / in case / not connected), and "updated X ago". Readings older than 5 minutes are flagged as stale.
+- On Overview, a bud that isn't in use stands in the case, and comes out when it connects. Only what the earbuds say counts (`BatteryState.IsPutAway`): in the case, not connected, or charging. It goes back in after 3 s, so a reading that drops out for a moment moves nothing (`BudPlacement`). Earbuds with one level, or without this, always stand beside their case. [Which makers say so](../decisions/2026-12-31-turning-models.md#a-bud-that-isnt-in-use-is-in-the-case).
 - Raises low (≤ 20 %) and critical (≤ 10 %) warnings once per crossing. A warning re-arms when the bud charges or rises 5 % above the threshold. Case warnings are opt-in.
 - Greys out components the device doesn't report, with a reason:
   - *Not supported by this model*: the source knows the device's full component list (vendor adapter, simulator).

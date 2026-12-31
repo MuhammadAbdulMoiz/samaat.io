@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:conn="using:Samaat.App.Features.Connections"
              xmlns:overview="using:Samaat.App.Features.Overview"
+             xmlns:parts="using:Samaat.App.Shared.Parts"
              xmlns:phone="using:Samaat.App.Features.Phone"
              xmlns:shared="using:Samaat.App.Shared"
              xmlns:ui="using:Samaat.UI.Controls"
@@ -26,34 +27,18 @@
                 <TextBlock Text="{Binding LinkStateText}" FontWeight="SemiBold" />
                 <TextBlock Text="{Binding LinkDetailText}" Classes="meta" TextWrapping="Wrap" />
               </StackPanel>
-              <Panel Grid.Column="2" VerticalAlignment="Center">
-                <Button Classes="primary" Command="{Binding ConnectCommand}" IsVisible="{Binding ShowConnect}"
-                        AutomationProperties.Name="{Binding LinkAccessibleName}" AutomationProperties.HelpText="{Binding LinkDisabledReason}"
-                        ToolTip.Tip="{Binding LinkDisabledReason}" ToolTip.ShowOnDisabled="True">
-                  <StackPanel Orientation="Horizontal" Spacing="8">
-                    <PathIcon Data="{StaticResource Icon.Link}" Width="14" Height="14" Foreground="{DynamicResource Samaat.OnAccent}" />
-                    <TextBlock Text="Connect" />
-                  </StackPanel>
-                </Button>
-                <Button Classes="subtle" Command="{Binding DisconnectCommand}" IsVisible="{Binding ShowDisconnect}"
-                        AutomationProperties.Name="{Binding LinkAccessibleName}" AutomationProperties.HelpText="{Binding LinkDisabledReason}"
-                        ToolTip.Tip="{Binding LinkDisabledReason}" ToolTip.ShowOnDisabled="True">
-                  <StackPanel Orientation="Horizontal" Spacing="8">
-                    <PathIcon Data="{StaticResource Icon.Disconnect}" Width="14" Height="14" Foreground="{DynamicResource Samaat.Text}" />
-                    <TextBlock Text="Disconnect" />
-                  </StackPanel>
-                </Button>
-                <Button Classes="subtle" Command="{Binding OpenBluetoothSettingsCommand}" IsVisible="{Binding ShowSettingsFallback}"
-                        AutomationProperties.Name="Open Bluetooth settings">
-                  <StackPanel Orientation="Horizontal" Spacing="8">
-                    <PathIcon Data="{StaticResource Icon.Settings}" Width="14" Height="14" Foreground="{DynamicResource Samaat.Text}" />
-                    <TextBlock Text="Bluetooth settings" />
-                  </StackPanel>
-                </Button>
-              </Panel>
+              <parts:LinkButton Grid.Column="2" ShowsConnect="True" VerticalAlignment="Center" />
             </Grid>
           </Border>
 
+          <Border Classes="alert critical" IsVisible="{Binding HasLinkError}">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+              <PathIcon Data="{StaticResource Icon.Warning}" Width="14" Height="14" />
+              <TextBlock Grid.Column="1" Text="{Binding LinkError}" TextWrapping="Wrap" VerticalAlignment="Center" />
+              <Button Grid.Column="2" Classes="subtle raised" Content="Bluetooth settings" Command="{Binding OpenBluetoothSettingsCommand}" VerticalAlignment="Center"
+                      AutomationProperties.Name="Open Bluetooth settings" />
+            </Grid>
+          </Border>
           <Border Classes="alert critical" HorizontalAlignment="Left" IsVisible="{Binding Connections.HasError}">
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
               <PathIcon Data="{StaticResource Icon.Warning}" Width="14" Height="14" VerticalAlignment="Top" Margin="0,1,0,0" />
@@ -90,7 +75,7 @@
 
         <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding ShowSetup}">
           <TextBlock Text="{Binding SetupText}" Classes="meta" TextWrapping="Wrap" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Classes="subtle" Content="Pair a phone" Command="{Binding OpenSettingsCommand}" VerticalAlignment="Center" Margin="12,0,0,0" />
+          <Button Grid.Column="1" Classes="subtle raised" Content="Pair a phone" Command="{Binding OpenSettingsCommand}" VerticalAlignment="Center" Margin="12,0,0,0" />
         </Grid>
 
         <ItemsControl ItemsSource="{Binding Targets}" IsVisible="{Binding HasPhones}">
@@ -110,7 +95,7 @@
                     <TextBlock Text="{Binding LinkText}" Classes="meta" IsVisible="{Binding IsOnline}" />
                   </StackPanel>
                   <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <Button Classes="subtle" Content="Bring back here" Command="{Binding BringHereCommand}" IsVisible="{Binding CanBringHere}" />
+                    <Button Classes="subtle raised" Content="Bring back here" Command="{Binding BringHereCommand}" IsVisible="{Binding CanBringHere}" />
                     <Button Classes="primary" Content="{Binding MoveText}" Command="{Binding MoveCommand}" IsVisible="{Binding CanMoveThere}" />
                   </StackPanel>
                 </Grid>
@@ -212,19 +197,19 @@
                         <TextBlock Text="{Binding StateText}" Classes="meta" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                       </StackPanel>
                     </StackPanel>
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                      <Button Classes="ghost" Command="{Binding DisconnectCommand}" IsVisible="{Binding CanDisconnect}"
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                      <Button Classes="subtle raised" Command="{Binding DisconnectCommand}" IsVisible="{Binding CanDisconnect}"
                               AutomationProperties.Name="{Binding DisconnectLabel}">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                          <PathIcon Data="{StaticResource Icon.Disconnect}" Width="14" Height="14" />
-                          <TextBlock Text="Disconnect" FontSize="{StaticResource Samaat.FontSize.Meta}" />
+                          <PathIcon Data="{StaticResource Icon.Disconnect}" />
+                          <TextBlock Text="{Binding DisconnectText}" />
                         </StackPanel>
                       </Button>
-                      <Button Classes="ghost" Command="{Binding SwitchCommand}" IsVisible="{Binding CanSwitch}"
+                      <Button Classes="subtle raised" Command="{Binding SwitchCommand}" IsVisible="{Binding CanSwitch}"
                               AutomationProperties.Name="{Binding SwitchLabel}">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                          <PathIcon Data="{Binding SwitchIconKey, Converter={x:Static shared:Converters.IconByKey}}" Width="14" Height="14" />
-                          <TextBlock Text="{Binding SwitchText}" FontSize="{StaticResource Samaat.FontSize.Meta}" />
+                          <PathIcon Data="{Binding SwitchIconKey, Converter={x:Static shared:Converters.IconByKey}}" />
+                          <TextBlock Text="{Binding SwitchText}" />
                         </StackPanel>
                       </Button>
                     </StackPanel>

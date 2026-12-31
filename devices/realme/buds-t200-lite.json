@@ -18,8 +18,13 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case"],
   "verifiedFirmware": [],
-  "image": "buds-t200-lite.png",
-  // Shown instead of "image", each with its own level, once the buds report left and right.
-  "images": { "left": "buds-t200-lite-left.png", "right": "buds-t200-lite-right.png", "case": "buds-t200-lite-case.png" },
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "buds-t200-lite.webp",
+  "images": { "left": "buds-t200-lite-left.webp", "right": "buds-t200-lite-right.webp", "case": "buds-t200-lite-case.webp" },
+  "colours": [
+    { "name": "Volt Black", "swatch": "#212327" },
+    { "name": "Storm Grey", "swatch": "#8f9398", "image": "buds-t200-lite.storm-grey.webp", "images": { "left": "buds-t200-lite.storm-grey-left.webp", "right": "buds-t200-lite.storm-grey-right.webp", "case": "buds-t200-lite.storm-grey-case.webp" } },
+    { "name": "Aurora Purple", "swatch": "#a698cf", "image": "buds-t200-lite.aurora-purple.webp", "images": { "left": "buds-t200-lite.aurora-purple-left.webp", "right": "buds-t200-lite.aurora-purple-right.webp", "case": "buds-t200-lite.aurora-purple-case.webp" } }
+  ],
   "notes": "Battery per bud (case when reported) and firmware over Google Fast Pair's Message Stream (RFCOMM df21fe2c-2515-4fdb-8886-f12c4d67927c), read-only; see docs/hardware-tests/2026-11-03-realme-buds-t200-lite.md."
 }

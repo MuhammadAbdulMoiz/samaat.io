@@ -162,6 +162,10 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
 
     public bool HasArtworkImage => ArtworkImage is not null;
 
+    /// <summary>How the model on show is made, when one picture shows all of it; null when it's in pieces or a drawing or photo.</summary>
+    [ObservableProperty]
+    public partial UI.Solids.SolidPiece? WholeSolid { get; set; }
+
     public bool ShowDrawnBuds => !HasArtworkImage && HasBuds;
 
     public bool ShowDrawnHeadset => !HasArtworkImage && !HasBuds;
@@ -366,6 +370,15 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
                 look = _look = new ResolvedLook(LookKind.Photo, look.Profile); // a broken part photo keeps the whole photo
             }
 
+            // The same look in 3D: only what is on the stage, since it's built on this computer
+            UI.Solids.SolidPiece? Solid(string piece) =>
+                look.Profile?.Shape is { } shape ? new UI.Solids.SolidPiece(shape, look.Profile.ShapeLook, piece) : null;
+            WholeSolid = look.Kind == LookKind.Photo ? Solid(UI.Solids.ShapeRecipe.Whole) : null;
+            Figures[1].Solid = look.Kind == LookKind.PartsPhoto ? Solid(UI.Solids.ShapeRecipe.Left) : null;
+            Figures[2].Solid = look.Kind == LookKind.PartsPhoto ? Solid(UI.Solids.ShapeRecipe.Right) : null;
+            Figures[3].Solid = look.Kind == LookKind.PartsPhoto ? Solid(UI.Solids.ShapeRecipe.Case) : null;
+            FillCase();
+
             ShowArtworkParts = look.Kind == LookKind.PartsPhoto;
             Figures[0].Photo = ArtworkImage;
             foreach (var figure in Figures.Skip(1))
@@ -474,7 +487,8 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
     public partial bool HasBatteryGap { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowConnect), nameof(ShowDisconnect), nameof(LinkAccessibleName), nameof(LinkStateText), nameof(LinkDetailText))]
+    [NotifyPropertyChangedFor(nameof(ShowConnect), nameof(ShowDisconnect), nameof(LinkAccessibleName), nameof(LinkStateText), nameof(LinkDetailText),
+        nameof(ShowLinkNote), nameof(LinkNoteText), nameof(ConnectText), nameof(DisconnectText), nameof(HasLinkMenu), nameof(LinkChipText), nameof(LinkMenuName))]
     [NotifyCanExecuteChangedFor(nameof(ConnectCommand), nameof(DisconnectCommand))]
     public partial bool IsConnected { get; set; }
 
@@ -490,6 +504,8 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
     {
         _justConnected?.Dispose();
         _justConnected = null;
+        _letGo = !newValue && (_lettingGo || HasLinkError); // a Disconnect that seemed to fail can still arrive late
+        LinkError = null;
         HasJustConnected = newValue && _seenBefore; // connected when Samaat started is not news
         if (HasJustConnected)
         {
@@ -523,13 +539,45 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
         IsLinkBusy ? "Waiting for the earbuds to respond"
         : !HasPcLink ? "Connect or disconnect in Windows Bluetooth settings"
         : IsConnected ? "Battery, sound and controls work from here"
+        : _letGo ? "They stay paired. Connect brings them back."
         : "Connect to see battery and change settings";
+
+    private bool _lettingGo; // Disconnect was pressed and is under way
+    private bool _letGo; // it was Disconnect that ended this link, not the case or the range
+
+    /// <summary>Why the last Connect or Disconnect didn't work; null once the state changes or the next try starts.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowLinkNote), nameof(LinkNoteText), nameof(HasLinkError))]
+    public partial string? LinkError { get; private set; }
+
+    public bool HasLinkError => LinkError is not null;
+
+    /// <summary>The line under the name (LinkNote): not connected, or a try that failed.</summary>
+    public bool ShowLinkNote => ShowConnect || HasLinkError;
+
+    public string LinkNoteText => LinkError ?? LinkDetailText;
+
+    /// <summary>The state under the name opens a small panel (LinkMenu): Disconnect is in there, or the way to Windows' settings.</summary>
+    public bool HasLinkMenu => IsConnected || !HasPcLink;
+
+    /// <summary>The state in one or two words, also while it is changing.</summary>
+    public string LinkChipText => IsLinkBusy ? LinkStateText : ConnectionText;
+
+    /// <summary>In the panel, before the button: what pressing it means.</summary>
+    public string LinkMenuText => HasPcLink ? "Sound and controls stop here. They stay paired, so you can connect again any time."
+        : "Windows doesn't let Samaat connect or disconnect this device. Its own Bluetooth settings can.";
+
+    public string LinkMenuName => $"{LinkChipText}. Open to {(HasPcLink ? "disconnect" : "see where to change it")}";
+
+    public string ConnectText => IsLinkBusy && !IsConnected ? "Connecting…" : "Connect";
+
+    public string DisconnectText => IsLinkBusy && IsConnected ? "Disconnecting…" : "Disconnect";
 
     /// <summary>Why Connect or Disconnect is unavailable right now; null when it isn't.</summary>
     public string? LinkDisabledReason => IsLinkBusy ? "Wait for the current request to finish" : null;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(LinkStateText), nameof(LinkDetailText), nameof(LinkDisabledReason))]
+    [NotifyPropertyChangedFor(nameof(LinkStateText), nameof(LinkDetailText), nameof(LinkDisabledReason), nameof(LinkNoteText), nameof(ConnectText), nameof(DisconnectText), nameof(LinkChipText), nameof(LinkMenuName))]
     [NotifyCanExecuteChangedFor(nameof(ConnectCommand), nameof(DisconnectCommand))]
     public partial bool IsLinkBusy { get; set; }
 
@@ -545,22 +593,29 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
 
     private async Task RunLinkAsync(Func<CancellationToken, Task<CommandResult>> command)
     {
+        var (verb, wasConnected) = (IsConnected ? "disconnect" : "connect", IsConnected);
         IsLinkBusy = true;
-        Connections.ErrorText = null;
+        _lettingGo = wasConnected;
+        LinkError = null;
+        string? failure = null;
         try
         {
             var result = await CommandRunner.RunAsync(_device.Identity.Id, "Connecting or disconnecting this computer", command, LinkTimeout, _time);
             if (!result.Succeeded)
             {
-                var text = result.UserMessage!;
-                Connections.ErrorText = text;
-                _onMessage?.Invoke(text);
+                failure = $"Couldn't {verb} {Name}. {result.UserMessage}";
             }
         }
         finally
         {
             IsLinkBusy = false;
             Update();
+            _lettingGo = false;
+            if (failure is not null && IsConnected == wasConnected)
+            {
+                LinkError = failure;
+                _onMessage?.Invoke(failure);
+            }
         }
     }
 
@@ -578,6 +633,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
     }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LinkChipText), nameof(LinkMenuName))]
     public partial string ConnectionText { get; set; } = "";
 
     /// <summary>Short battery summary for the device switcher.</summary>
@@ -705,9 +761,14 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
             figure.IsLow = tile.IsLow;
             figure.IsCritical = tile.IsCritical;
             figure.IsCharging = tile.IsCharging;
-            figure.AccessibleText = !tile.IsReported ? $"{figure.Label}, not reported"
+            figure.Reading = !tile.IsReported ? $"{figure.Label}, not reported"
                 : !tile.HasLevel ? $"{figure.Label}, no reading"
                 : $"{figure.Label}, {(int)tile.Percent} percent{(tile.IsCharging ? ", charging" : tile.StateText == "Full" ? ", fully charged" : "")}";
+            if (figure.IsBud)
+            {
+                Place(figure, Levels.Get(component));
+            }
+
             // Nobody listens through a case, so "In use" is for the buds only.
             figure.Meta = !tile.IsReported ? "Not reported"
                 : component == BatteryComponent.Case && tile.DetailText == "In use" ? (tile.IsLow || tile.IsCritical ? tile.StateText : "")
@@ -745,6 +806,39 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
                 (null, { } n) => char.ToUpperInvariant(n[0]) + n[1..],
                 _ => "Each level is reported by the earbuds",
             };
+    }
+
+    private UI.Solids.BudPlacement? _leftBud, _rightBud;
+
+    /// <summary>
+    /// Puts a bud on its ring or in the case, by what the earbuds themselves say. Earbuds that aren't connected are both in
+    /// it. A connected pair with neither bud connected is a reading that makes no sense: then nothing changes.
+    /// </summary>
+    private void Place(BatteryFigureViewModel figure, BatteryReading? reading)
+    {
+        static bool Gone(BatteryReading? r) => r?.Status == BudStatus.Disconnected;
+        var nonsense = IsConnected && Gone(Levels.Get(BatteryComponent.Left)) && Gone(Levels.Get(BatteryComponent.Right));
+        ref var bud = ref figure.IsRightBud ? ref _rightBud : ref _leftBud;
+        bud ??= new UI.Solids.BudPlacement(figure, _time, FillCase);
+        var away = BatteryState.IsPutAway(reading);
+        if (!nonsense)
+        {
+            bud.Report(away || !IsConnected);
+        }
+
+        figure.Place = !IsConnected || !away || nonsense ? "" : Gone(reading) ? "not connected" : "in the case";
+    }
+
+    /// <summary>The case on the stage holds the buds that aren't on their rings.</summary>
+    private void FillCase()
+    {
+        if (Figures[3].Solid is { } box)
+        {
+            Figures[3].Solid = box with
+            {
+                Holds = (_leftBud?.IsInCase == true ? UI.Solids.HeldBuds.Left : 0) | (_rightBud?.IsInCase == true ? UI.Solids.HeldBuds.Right : 0),
+            };
+        }
     }
 
     private void Update()
@@ -852,6 +946,8 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
     {
         _device.ConnectionChanged -= OnDeviceChanged;
         _justConnected?.Dispose();
+        _leftBud?.Dispose();
+        _rightBud?.Dispose();
         ArtworkThumb?.Dispose();
         DisposeArtwork(ArtworkImage, ArtworkParts);
         if (_battery is not null)

@@ -101,6 +101,21 @@ public sealed class JieliBatteryFeatureTests
     }
 
     [Fact]
+    public async Task ABudWithoutALevel_WhileTheOtherHasOne_IsNotConnected()
+    {
+        var buds = new FakeBuds();
+        await using var feature = (await Create(buds))!;
+        BudStatus Status(BatteryComponent bud) => feature.Current.Get(bud)!.Status;
+
+        buds.Push(Captured.AdvInfoWith(0, 40, 30));
+        Assert.Equal((100, BudStatus.Disconnected, BudStatus.Unknown),
+            (feature.Current.Get(BatteryComponent.Left)!.Percent, Status(BatteryComponent.Left), Status(BatteryComponent.Right)));
+
+        buds.Push(Captured.AdvInfoWith(90, 40, 30));
+        Assert.Equal((90, BudStatus.Unknown), (feature.Current.Get(BatteryComponent.Left)!.Percent, Status(BatteryComponent.Left)));
+    }
+
+    [Fact]
     public async Task Refresh_ResubscribesAndReauthenticates()
     {
         var buds = new FakeBuds();

@@ -15,11 +15,10 @@
     <Border Classes="panel" DataContext="{Binding NoiseControl}" x:DataType="sound:NoiseControlViewModel">
       <Panel>
         <StackPanel Spacing="12">
-          <TextBlock Text="Noise control" Classes="panelTitle" />
           <parts:NoiseModes />
 
           <!-- The fine settings of the mode above, two by two where there's room -->
-          <c:AdaptiveColumns MinColumnWidth="320" MaxColumns="2" Spacing="24">
+          <c:AdaptiveColumns MinColumnWidth="320" MaxColumns="2" Spacing="24" Margin="0,4,0,0">
             <StackPanel Spacing="4" IsVisible="{Binding ShowAncLevel}">
               <Grid ColumnDefinitions="*,Auto">
                 <TextBlock Text="Noise cancelling strength" FontWeight="SemiBold" />

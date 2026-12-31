@@ -10,7 +10,7 @@ The owner asked that each earbud be recognised by its own image, first with simp
 
 They were looked for first. The terms of Samsung, Sony, Sennheiser, JBL, Soundcore, HUAWEI, HONOR, OPPO, realme and Nothing limit their product pictures to personal use or forbid passing them on, and this repository is public. Free photo collections (CC0) show no model we could name. So Samaat draws its own: written from facts in words, no picture traced or copied, no logo.
 
-The seven photos that were already here stay. Their comments say "user-supplied"; whether they may be published is **not settled**.
+The seven photos that were already here stayed at first. Since [2026-12-31](2026-12-31-turning-models.md) those models are drawn too, and the photos are gone.
 
 ## Decisions
 

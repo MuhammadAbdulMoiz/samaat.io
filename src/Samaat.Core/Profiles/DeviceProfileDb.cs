@@ -70,6 +70,7 @@ public sealed class DeviceProfileDb
                     PartImages = ResolvePartImages(root, file, hasPicture),
                     Maker = OptionalString(root, "manufacturer"),
                     Colours = ResolveColours(root, file, hasPicture),
+                    Shape = ResolveImage(Path.GetFileNameWithoutExtension(file) + ".shape", file, hasPicture),
                 });
             }
             catch (Exception e)

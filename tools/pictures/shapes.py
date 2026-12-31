@@ -53,17 +53,7 @@ def eartip(at, axis, color, size=1.0, oval=1.0):
     """A silicone tip: a dome with a skirt, and the sound opening in its nose."""
     a = unit(axis)
     at = np.asarray(at, float)
-    r = 6.1 * size
-    # The profile, turned around the axis: t along it, rho away from it.
-    base = at
-
-    def f(p):
-        q = p - base.astype(np.float32)
-        t = q @ a.astype(np.float32)
-        side = q - t[:, None] * a.astype(np.float32)
-        rho = np.sqrt((side ** 2).sum(1)) if oval == 1 else np.sqrt(side[:, 0] ** 2 + side[:, 1] ** 2 + (side[:, 2] / oval) ** 2)
-        k = np.sqrt((np.maximum(t, 0) / (7.2 * size)) ** 2 + (rho / r) ** 2 + (np.minimum(t, 0) / (1.6 * size)) ** 2)
-        return (k - 1) * 5.0 * size
+    f = dome(at, a, size, oval)
     hole = cylinder(at + a * 4.4 * size, at + a * 9 * size, 2.3 * size, 0.3)
     mouth = cylinder(at + a * 3.4 * size, at + a * 4.9 * size, 2.25 * size, 0.2)
     return [(soft_cut(0.8, f, hole), silicone(color)), (mouth, grille_of(a))]
@@ -86,9 +76,14 @@ def joined(parts, gap=0.09, deep=0.5):
     out = []
     for i, (f, m) in enumerate(parts):
         body = getattr(f, "into", (f,))[0]
-        beds = [both(grow(r, gap), lambda p, b=b: -b(p) - F(deep)) for b, r in (g.into for g, _ in parts[i + 1:] if hasattr(g, "into")) if b is body]
+        beds = [both(grow(r, gap), outside(b, deep)) for b, r in (g.into for g, _ in parts[i + 1:] if hasattr(g, "into")) if b is body]
+        plain, seam = getattr(f, "plain", f), getattr(f, "seam", None)
+        made = f
         for bed in beds:
             f = soft_cut(0.22, f, bed)
+        # Without the beds, and as it was called when pieces were let into it: recipes.py paints them on instead
+        f.plain, f.seam, f.known = plain, seam, made
+        f.one = getattr(made, "one", None)
         out.append((f, m))
     return out
 
@@ -120,6 +115,14 @@ def stem_shape(style, sx, top, L, W):
         return plate((sx, -0.8, mid), (W + 0.6, 0, tall), W * 0.76, 2.2, 1.6)
     if style == "paddle":  # a plate with a round top and bottom
         return plate((sx, -0.8, mid), (W + 0.9, 0, tall + 0.4), W * 0.68, W + 0.9, 1.5)
+    if style == "facet":  # wide at the top, narrow at the end, with a flat outer side between bevels
+        body = capsule((sx, 0, top - W - 1.4), (sx, 0, -L + W - 1.6), W + 1.4, W - 1.6)
+        for x, y, deep in ((0, -1, 0.62), (1, -0.9, 0.80), (-1, -0.9, 0.80), (0, 1, 0.7)):
+            n = unit((x, y, -0.10))
+            body = soft_both(1.4, body, half(n, float(np.dot(n, (sx, 0, mid))) + W * deep))
+        return body
+    if style == "bar":  # a flat bar of its own, with sharp ends
+        return box((sx, -0.6, (top - L) / 2), (W, W * 0.62, (top + L) / 2), 1.1)
     if style == "prism":  # three flat sides, one edge to the front
         c = np.array((sx, -0.4, 0.0))
         sides = [half(n, float(np.dot(n, c)) + W * 0.86) for n in ((0.84, -0.54, 0), (-0.84, -0.54, 0), (0, 1, 0))]
@@ -133,18 +136,26 @@ def stem_shape(style, sx, top, L, W):
 def ellipsoid_bar(a, b, r, flat):
     """A bar whose section is an oval, thinner from front to back."""
     f = capsule(np.array(a) * (1, 1 / flat, 1), np.array(b) * (1, 1 / flat, 1), r)
-    return lambda p: f(p * np.array((1, 1 / flat, 1), np.float32)) * np.float32(flat)
+    return squash(f, flat)
 
 
 def bud_stem(m, right=False):
     """A head with a stem. Options: stem (see stem_shape), length, width, head (see HEADS), neck, tip (None: half open, no tip)."""
     c, fin = m["color"], m.get("finish", "gloss")
     L, W, style = m.get("length", 24), m.get("width", 3.5), m.get("stem", "flat")
-    radii, at = HEADS[m.get("head", "plain")]
+    radii, at = HEADS[m.get("head", "plain")] if isinstance(m.get("head", "plain"), str) else m["head"]
     neck = m.get("neck", 4)  # how much the head flows into the stem
     sx = m.get("offset", 4.2)
-    top = 3.5
+    top = m.get("top", 3.5)
+    # Many stems lie on the outside of the head (out), and lean
+    put = (lambda f: turn(move(f, (0, -m["out"], 0)), (0, 1, 0), -m.get("lean", 0), (sx, 0, 0))) if "out" in m else (lambda f: f)
     stem = stem_shape(style, sx, top, L, W)
+    if m.get("ribs"):  # slanted ribs over the outer face
+        stem = ribs(stem, unit((0.42, 0, 0.91)), 3.6, 0.32 if m["ribs"] is True else m["ribs"], (sx, -W, -L * 0.45), L * 0.74)
+    if m.get("disc_at"):  # the touch spot is a flat knob of its own
+        r, z = m["disc_at"]
+        stem = blend(2.5, stem, cylinder((sx - 0.8, -W - 1.2, z), (sx - 0.8, 3, z), r + 0.8, 1.2))
+    stem = put(stem)
     ball = ellipsoid(at, radii)
     parts = []
     axis = unit((-0.86, -0.42, 0.22))
@@ -179,17 +190,25 @@ def bud_stem(m, right=False):
             region = box((sx, -6, (top + 2.2 - L) / 2), (W - 0.55, 5.2, (L + top + 1.2) / 2 - 0.9), 1.9)
             if m.get("half"):  # the lower part of the stem, all the way round
                 region = half((0, 0, 1), -L * 0.34)
-            parts.append(decal(body, region, paint(f, ff)))
+            parts.append(decal(body, put(region), paint(f, ff)))
         if m.get("cap"):  # a metal end
-            parts.append(decal(body, half((0, 0, 1), -L - W + 3.2), paint(m["cap"], "metal")))
+            parts.append(decal(body, half((0, 0, 1), -L - W + 3.2 if style in ("round", "taper", "drop", "rod") else -L + 2.2) if "out" not in m else put(half((0, 0, 1), -L - W + 2.4)), paint(m["cap"], "metal")))
     slot = grille_of((0, -1, 0), "#34383d" if luminance(c) < 0.6 else "#5b6066")
-    if not clear:
+    if not clear and m.get("slot", True):
         up = 5.2 if m.get("disc") else 3.8
         parts.append(recess(body, box((sx, -6, up), (0.7, 6, 1.0 if m.get("disc") else 2.0), 0.65), slot))
     if m.get("disc"):  # a round touch spot at the top of the stem
-        parts.append(decal(body, cylinder((sx, -12, 0.2), (sx, 0, 0.2), W * 0.92, 0.2), paint(m["disc"], "satin")))
+        r, z = m.get("disc_at", (W * 0.92, 0.2))
+        parts.append(decal(body, put(cylinder((sx - 0.8 * ("disc_at" in m), -12, z), (sx - 0.8 * ("disc_at" in m), 0, z), r, 0.2)), paint(*(m["disc"] if isinstance(m["disc"], tuple) else (m["disc"], "satin")))))
     if m.get("dot"):
-        parts.append(decal(body, box((sx, -6, -L + 5.5), (0.75, 6, 0.75), 0.7), paint(m["dot"], "gloss")))
+        parts.append(decal(body, put(box((sx, -6, -L + 5.5), (0.75, 6, 0.75), 0.7)), paint(m["dot"], "gloss")))
+    if m.get("mark"):  # a plain ring where the touch spot is
+        r, z, x = *m.get("mark_at", (2.4, 0.0)), sx + m.get("aside", 0)
+        parts.append(decal(body, put(cut(cylinder((x, -12, z), (x, 0, z), r, 0.1), cylinder((x, -13, z), (x, 1, z), r - 0.45, 0.1))), paint(m["mark"], "satin")))
+    if m.get("light"):  # a small light at the top of the stem
+        parts.append(decal(body, put(box((sx, -6, top - 3.6), (1.5, 6, 0.62), 0.6)), mat(m["light"], rough=0.3) | {"glow": 0.8}))
+    if m.get("mic"):  # a small hole in the outer face
+        parts.append(recess(body, put(cylinder((sx + m.get("aside", 0), -12, m["mic"]), (sx + m.get("aside", 0), 0, m["mic"]), 0.62, 0.1)), mat("#050506", rough=0.8)))
     if m.get("ring"):
         parts.append(decal(body, box((sx, 0, -L + 2.4), (9, 9, 0.45), 0.2), paint(m["ring"], "metal")))
     return parts
@@ -337,6 +356,8 @@ def wells_of(w, h, d, z):
 
 def case_parts(k, opened=False):
     """A charging case, closed or with its lid up. form: pebble, box, tall, disc, tube."""
+    if k.get("opening") == "book":
+        return book_case(k)
     form, c, fin = k.get("form", "pebble"), k["color"], k.get("finish", "satin")
     w, h, d = case_size(k)
     if form == "box":
@@ -347,14 +368,29 @@ def case_parts(k, opened=False):
         s = cylinder((-w, 0, 0), (w, 0, 0), h, 3.0)
     else:
         s = superbox((0, 0, 0), (w, d, h), k.get("power", 3.0))
+    if k.get("jaw"):  # square on top, round below
+        s = soft_both(4, s, slab2((0, 0, h * k["jaw"]), (w + 0.4, 0, h * (1 + k["jaw"])), d + 1, 3.6, k.get("edge", 4.2)))
+    if k.get("ribs"):  # slanted ribs that run out over the front
+        s = ribs(s, unit((0.95, 0, -0.32)), 6.2, 0.75, (-w * 0.62, -d * 0.6, -h * 0.2), w * 0.95)
     zs = h * k.get("split", 0.32)
     lidc = k.get("lid", c)
     p = []
     gap = 0.28
     lower, upper = half((0, 0, 1), zs - gap), half((0, 0, -1), -(zs + gap))
     white = luminance(c) > 0.45
+    if k.get("hump"):  # the front rises in a wave
+        x, wide, tall = k["hump"]
+        lower = blend(5, lower, ellipsoid((x, -d * 1.1, zs), (wide, d * 0.9, tall)))
     base = soft_both(0.9, s, lower)
+    if k.get("bib"):  # a broad raised panel, open at the top, between two lower shoulders
+        bib = slab2((0, -d, h * 0.5), (w * k["bib"], 0, h * 1.36), d * 1.6, 3.4, 0.6)
+        bib = blend(9, bib, box((0, -d, zs + 3), (w, d * 1.6, 3.5), 0.5))  # it widens to the corners at the top
+        base = blend(1.2, base, soft_both(1.4, both(grow(s, 1.5), lower), bib))
+    outer = s
+    if k.get("lid_in"):  # the lid is smaller than what it closes
+        s = slab2((0, 0, 0), (w * k["lid_in"], 0, h), d * 0.94, 7, k.get("edge", 4.2))
     lid = soft_both(0.9, s, upper)
+    top_, s = s, outer
     clear = k.get("clear")
     seam = mat("#0c0d0f" if not white else "#6c7177", rough=0.6)
     core = both(grow(s, -1.1), box((0, 0, zs), (w, d, 1.2), 0.1))
@@ -387,26 +423,40 @@ def case_parts(k, opened=False):
     else:
         well = grow(s, -2.0)
         wells = wells_of(w, h, d, zs)
-        tray = both(well, half((0, 0, 1), zs - 1.0))
+        tray = soft_both(0.6, well, half((0, 0, 1), zs - 1.0))
         if clear != "all":
-            p.append((cut(base, well), shell_paint))
+            p.append((soft_cut(0.4, base, well), shell_paint))
             p.append((soft_cut(0.8, tray, wells), inner))
+            # In the app the tray is one body with the case, and painted: two that touch along a line would flicker there
+            p[-2][0].one = (soft_cut(0.8, soft_cut(0.5, base, both(well, half((0, 0, -1), -(zs - 1.0)))), wells), "~", grow(s, -2.15), p[-1][0])
         hinge = (0, d * k.get("hinge", 0.86), zs)
-        hollow = shell(lid, 1.3) if clear else cut(lid, both(grow(s, -1.9), half((0, 0, 1), h - 4)))
+        hollow = shell(lid, 1.3) if clear else cut(lid, both(grow(top_, -1.9), half((0, 0, 1), h - 4)))
         if clear:  # open at the bottom
-            hollow = cut(hollow, both(grow(s, -1.3), half((0, 0, 1), zs + 2)))
+            hollow = cut(hollow, both(grow(top_, -1.3), half((0, 0, 1), zs + 2)))
         ang = -k.get("angle", 78)
         p.append((turn(hollow, (1, 0, 0), ang, hinge), lid_paint))
         if not clear:
-            p.append((turn(both(grow(s, -1.85), cut(both(upper), both(grow(s, -2.9), half((0, 0, 1), h - 5)))), (1, 0, 0), ang, hinge), inner))
+            p.append((turn(cut(soft_both(0.6, grow(top_, -1.85), upper), both(grow(top_, -2.9), half((0, 0, 1), h - 5))), (1, 0, 0), ang, hinge), inner))
+            p[-2][0].one = (turn(soft_cut(0.5, lid, soft_both(3, grow(top_, -2.9), half((0, 0, 1), h - 5))), (1, 0, 0), ang, hinge), "~", turn(grow(top_, -1.85), (1, 0, 0), ang, hinge), p[-1][0])
         for x in (-w * 0.42, w * 0.42):
             p.append((cylinder((x - 1.6, 0, zs - h * 0.40), (x - 1.6, 0, zs - h * 0.34), 0.7, 0.1), paint("#c9a869", "metal")))
             p.append((cylinder((x + 1.6, 0, zs - h * 0.40), (x + 1.6, 0, zs - h * 0.34), 0.7, 0.1), paint("#c9a869", "metal")))
+    if k.get("lip"):  # the lining comes over the rim, and dips at the front
+        rim = blend(5, half((0, 0, -1), -(zs - h * 0.10)), ellipsoid((-w * 0.16, -d, zs - h * 0.06), (w * 0.46, d * 1.5, h * 0.40)))
+        over = cut(soft_both(0.35, grow(base, 0.15), rim), grow(s, -1.9))
+        over.into = (base, rim)
+        p.append((over, paint(k["lip"], "satin")))
+    if k.get("rise") and opened:  # the lining stands a little above the rim
+        rim = soft_both(0.5, grow(s, -1.0), both(half((0, 0, 1), zs + k["rise"]), half((0, 0, -1), -(zs - 2))))
+        p.append((soft_cut(0.4, rim, grow(s, -2.4)), inner))
     led = k.get("led", "#dfe8d8")
     if led:
-        p.append(decal(base, box((k.get("led_x", 0), -d, zs - h * 0.30), (1.3, d, 0.42), 0.4), mat(led, rough=0.3) | {"glow": 1.0}, 0.12 if opened else 0.0))
+        p.append(decal(base, box((k.get("led_x", 0), -d, zs - h * k.get("led_z", 0.30)), (1.3, d, 0.42), 0.4), mat(led, rough=0.3) | {"glow": 1.0}, 0.12 if opened else 0.0))
     if k.get("band"):  # a strip in another colour along the opening
-        p.append((both(grow(s, 0.14), box((0, 0, zs - 1.7), (w + 2, d + 2, 0.9), 0.2)), paint(k["band"], "metal")))
+        strip = box((0, 0, zs - 1.7), (w + 2, d + 2, 0.9), 0.2)
+        over = cut(both(grow(base, 0.14), strip), grow(s, -1.9))
+        over.into = (base, strip)
+        p.append((over, paint(k["band"], "metal")))
     if k.get("panel"):  # the front face in its own colour
         f, ff = k["panel"] if isinstance(k["panel"], tuple) else (k["panel"], "gloss")
         p.append((both(grow(s, 0.12), slab2((0, -d, (zs - h) / 2 + 0.6), (w * 0.8, 0, (zs + h) / 2 - 3.2), d * 0.9, 3.6, 0.6)), paint(f, ff)))
@@ -418,6 +468,24 @@ def case_parts(k, opened=False):
     return joined(p)
 
 
+def book_case(k):
+    """A flat square case whose lid is its whole front, with a round metal dial let into one corner. Drawn closed."""
+    c, fin = k["color"], k.get("finish", "matte")
+    w, h, d = case_size(k)
+    dial, at = w * 0.40, np.array((-w * 0.60, 0, h * 0.60))
+    s = slab2((0, 0, 0), (w, 0, h), d, k.get("power", 7), k.get("edge", 3.0))
+    s = soft_cut(0.4, s, cylinder(at - (0, d * 0.45, 0), at - (0, d + 9, 0), dial + 0.35, 0.1))  # where the dial sits
+    front, back = soft_both(0.7, s, half((0, 1, 0), d * 0.30)), soft_both(0.7, s, half((0, -1, 0), -d * 0.30 - 0.5))
+    ring = lambda r0, r1, x: cut(cylinder((x, -d - 4, -h * 0.66), (x, 0, -h * 0.66), r1, 0.1), cylinder((x, -d - 5, -h * 0.66), (x, 1, -h * 0.66), r0, 0.1))
+    shade = "#0c0d0f" if luminance(c) < 0.45 else "#6c7177"
+    p = [(front, paint(c, fin)), (back, paint(c, fin)), (grow(s, -1.0), mat(shade, rough=0.6))]
+    p.append((soft_cut(0.5, cylinder(at - (0, d + 0.5, 0), at - (0, d * 0.46, 0), dial, 0.7), ellipsoid(at - (0, d + 4.4, 0), (dial * 0.86, 4.6, dial * 0.86))), paint(k["dial"], "metal")))
+    p.append(recess(front, ring(2.5, 2.9, w * 0.24), mat(shade, rough=0.5)))
+    p.append(recess(front, box((w * 0.50, -d, -h * 0.66), (2.6, d * 0.5, 2.6), 0.4), grille_of((0, -1, 0))))
+    p.append(decal(front, cylinder((w * 0.76, -d - 4, -h * 0.66), (w * 0.76, 0, -h * 0.66), 2.9, 0.2), paint(k.get("mark", k["dial"]), "satin")))
+    return joined(p)
+
+
 # ---- headsets and neckbands ----------------------------------------------------------------------------------------
 
 def headset(m):
@@ -426,7 +494,7 @@ def headset(m):
     cup = m.get("cup", "oval")
     ry, rz, n = {"oval": (32, 39, 2.3), "round": (36, 36, 2.0), "tall": (29, 42, 2.8), "square": (32, 38, 3.8), "small": (27, 27, 2.0), "smalloval": (26, 31, 2.4)}[cup]
     pad = m.get("pad", "#1b1c1e" if luminance(c) < 0.6 else c)
-    X, Z = 66, -52  # where the cups sit
+    X, Z = 66, m.get("cups", -52)  # where the cups sit
     top = 78
     bw = {"slim": (7.5, 2.6), "wide": (14, 5.0), "frame": (9.5, 3.4)}[m.get("band", "slim")]
     ang = np.linspace(-np.pi * 0.5, np.pi * 0.5, 41)
@@ -435,54 +503,33 @@ def headset(m):
         return np.stack([np.sin(a) * rx, np.zeros_like(a), z0 + np.cos(a) * rz_], 1)
     parts = []
     outer = arc(70, top + 10, -12, lim=0.89)
-    def ribbon(pts, half_w, half_t):
-        # a flat strap: wide along y, thin across
-        pp = pts.astype(np.float32)
-        def f(p):
-            best = np.full(len(p), 1e9, np.float32)
-            yy = np.maximum(np.abs(p[:, 1]) - (half_w - half_t), 0)
-            for i in range(len(pp) - 1):
-                a, ab = pp[i], pp[i + 1] - pp[i]
-                pa = p - a
-                pa = pa * np.array([1, 0, 1], np.float32)
-                t = np.clip(pa @ ab / float(ab @ ab), 0, 1)
-                d = pa - t[:, None] * ab
-                best = np.minimum(best, (d ** 2).sum(1))
-            return np.sqrt(best + yy ** 2) - half_t
-        return f
-    band = ribbon(outer, bw[0], bw[1])
+    band = strap(outer, bw[0], bw[1])
     parts.append((band, paint(m.get("bandc", c), m.get("band_finish", fin))))
     for s in (-1, 1):  # the sleeve at each end, that the arm slides into
         a = np.linspace(0.76, 0.905, 6) * np.pi / 2
-        sleeve = ribbon(np.stack([np.sin(a) * 70 * s, np.zeros_like(a), -12 + np.cos(a) * (top + 10)], 1), bw[0] + 0.7, bw[1] + 0.9)
+        sleeve = strap(np.stack([np.sin(a) * 70 * s, np.zeros_like(a), -12 + np.cos(a) * (top + 10)], 1), bw[0] + 0.7, bw[1] + 0.9)
         parts.append((sleeve, paint(m.get("bandc", c), "satin")))
     cushion = arc(70 - bw[1] - 2.6, top + 10 - bw[1] - 2.6, -12, lim=m.get("cushion", 0.46))
-    parts.append((ribbon(cushion, bw[0] * 0.92, 4.2 if m.get("band") != "slim" else 3.4), mat(pad, rough=0.55, soft=0.05, grain=0.12, skin="leather")))
+    parts.append((strap(cushion, bw[0] * 0.92, 4.2 if m.get("band") != "slim" else 3.4), mat(pad, rough=0.55, soft=0.05, grain=0.12, skin="leather")))
     for s in (-1, 1):
         x = s * X
         tilt = lambda f: turn(f, (0, 1, 0), s * 7, (x, 0, Z + 20))
         def outline(depth0, depth1, gy, gz, edge, power=n):
-            cx, hx = (depth0 + depth1) / 2, abs(depth1 - depth0) / 2
-            c0, h2 = np.array((x + s * cx, 0, Z), np.float32), np.array((gy - edge, gz - edge), np.float32)
-            def f(p):
-                q = np.abs((p[:, [1, 2]] - c0[[1, 2]]) / h2) + 1e-6
-                k = (q ** power).sum(1)
-                g = (q ** (power - 1)) / h2 * (k ** (1 / power - 1))[:, None]
-                dd = (k ** (1 / power) - 1) / np.maximum(np.sqrt((g ** 2).sum(1)), 1e-4)
-                w = np.stack([dd, np.abs(p[:, 0] - c0[0]) - (hx - edge)], 1)
-                return np.sqrt((np.maximum(w, 0) ** 2).sum(1)) + np.minimum(w.max(1), 0) - edge
-            return f
+            return earcup((x + s * (depth0 + depth1) / 2, 0, Z), abs(depth1 - depth0) / 2, gy, gz, edge, power)
         deep = m.get("deep", 17)  # the outer face is a little domed, so the light runs over it
         shell_ = soft_both(5, outline(2, deep + 2.5, ry, rz, m.get("round", 8)), sphere((x + s * (deep + 1.5 - 105), 0, Z), 105))
         shell_f = tilt(shell_)
         # where its two halves meet
-        line = tilt(both(outline(4.4, 5.1, ry + 4, rz + 4, 0.2), lambda p, f=shell_: -f(p) - F(0.8)))
+        line = tilt(both(outline(4.4, 5.1, ry + 4, rz + 4, 0.2), outside(shell_, 0.8)))
         def at_edge(deg, size, cx=x + s * 9.5, gy=ry, gz=rz, t=tilt):
             a = np.radians(deg)
             at = (cx, -np.sin(a) * gy, Z + np.cos(a) * gz)
             return t(turn(box(at, size, 0.8), (1, 0, 0), deg, at))
         parts.append((shell_f if m.get("ring") else soft_cut(0.5, shell_f, line), paint(c, fin)))
         body = parts[-1][0]
+        body.plain = shell_f
+        if not m.get("ring"):
+            body.seam = tilt(outline(4.4, 5.1, ry + 4, rz + 4, 0.2)), mat("#08090a", rough=0.7)
         hole = grille_of((s, -0.3, 0), "#34383d" if luminance(c) < 0.6 else "#5b6066")
         parts.append(recess(body, at_edge(58, (0.9, 3.2, 5)), hole, 0.6))
         parts.append(recess(body, at_edge(128, (0.9, 1.6, 5)), hole, 0.6))
@@ -515,6 +562,11 @@ def headset(m):
             parts.append((tilt(capsule((x + s * 8.6, -3.4, Z + rz + 0.5), (x + s * 8.6, 3.4, Z + rz + 0.5), 3.9)), ac))
         else:  # a broad arm that runs into the cup
             parts.append((blend(8, box((s * 69.5, 0, -16), (4.6, 10.5, 20), 4), tilt(outline(3, depth - 3, ry * 0.5, rz * 0.9, 5))), ac))
+        if m.get("boom") and s == 1:  # a microphone on an arm, turned down in front of the mouth
+            pivot = np.array((x + s * (depth + 0.6), 0, Z))
+            tip = pivot + (-9, -86, -30)
+            parts.append((tilt(cylinder(pivot - (s * 3, 0, 0), pivot + (s * 2.6, 0, 0), 9.5, 1.0)), paint(m["boom"], "satin")))
+            parts.append((tilt(capsule(pivot + (s * 2.5, 0, 0), tip, 5.0, 4.2)), paint(m["boom"], fin)))
         if m.get("dot") and s == 1:
             parts.append((tilt(cylinder((x + s * (depth - 2), 0, Z), (x + s * (depth + 0.9), 0, Z), 3.2, 0.3)), paint(m["dot"], "gloss")))
     return joined(parts, 0.3, 1.2)
