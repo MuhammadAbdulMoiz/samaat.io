@@ -144,6 +144,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             {
                 device.UpdateAges();
             }
+
+            // The journal never calls back (it must not slow a Bluetooth path), so the open page looks for news here.
+            SelectedDevice?.Info.RefreshHistory();
         });
         _ageTimer.Start();
     }

@@ -93,7 +93,7 @@ public sealed partial class EqualizerViewModel : ObservableObject, IDisposable
         ErrorText = null;
         UpdateStatus();
 
-        var result = await CommandRunner.RunAsync(ct => _feature!.SetPresetAsync(presetId, ct), CommandRunner.DefaultTimeout, _time);
+        var result = await CommandRunner.RunAsync(_device.Identity.Id, "Equalizer change", ct => _feature!.SetPresetAsync(presetId, ct), CommandRunner.DefaultTimeout, _time);
 
         _busy--;
         IsBusy = _busy > 0;

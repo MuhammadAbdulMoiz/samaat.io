@@ -113,7 +113,7 @@ public sealed partial class ConnectionsViewModel : ObservableObject, IDisposable
     {
         IsBusy = true;
         ErrorText = null;
-        var result = await CommandRunner.RunAsync(command, CommandRunner.DefaultTimeout, _time);
+        var result = await CommandRunner.RunAsync(_device.Identity.Id, "Connection change", command, CommandRunner.DefaultTimeout, _time);
         IsBusy = false;
         if (!result.Succeeded)
         {

@@ -208,7 +208,7 @@ public sealed partial class NoiseControlViewModel : ObservableObject, IDisposabl
         ErrorText = null;
         UpdateStatus();
 
-        var result = await CommandRunner.RunAsync(command, _feature?.CommandTimeout ?? CommandRunner.DefaultTimeout, _time);
+        var result = await CommandRunner.RunAsync(_device.Identity.Id, "Noise control change", command, _feature?.CommandTimeout ?? CommandRunner.DefaultTimeout, _time);
 
         _busy--;
         IsBusy = _busy > 0;
