@@ -69,10 +69,14 @@ public sealed partial class NoiseControlViewModel : ObservableObject, IDisposabl
 
     public string UnavailableTitle => DriverRetry.WaitsForConnection(_device)
         ? "Connect to use noise control"
+        : DriverRetry.IsRetrying(_device) ? "Noise control isn't ready yet"
+        : DriverRetry.GaveUp(_device) ? "Couldn't read noise control"
         : "Not available for this model yet";
 
     public string UnavailableText => DriverRetry.WaitsForConnection(_device)
         ? "Connect your earbuds and Samaat will read noise control from them."
+        : DriverRetry.IsRetrying(_device) ? "Your earbuds haven't answered Samaat yet. It tries again by itself."
+        : DriverRetry.GaveUp(_device) ? "Your earbuds didn't answer Samaat. Press F5 or reconnect them to try again."
         : _feature is null
         ? "Samaat can't control noise cancelling on this device yet. That needs support for this model's own protocol."
         : "This model doesn't have noise control.";

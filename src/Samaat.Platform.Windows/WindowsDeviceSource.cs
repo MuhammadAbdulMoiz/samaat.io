@@ -37,6 +37,7 @@ public sealed class WindowsDeviceSource : IDeviceSource
     private readonly DeviceWatcher _pairedWatcher;
     private readonly Dictionary<string, WindowsEarbudDevice> _devices = [];
     private readonly Dictionary<string, IDisposable> _reconnectWatches = [];
+    private readonly DriverRetrySchedule _retries;
     private readonly SemaphoreSlim _discoverLock = new(1, 1);
     private bool _enumerationCompleted;
 
@@ -47,6 +48,7 @@ public sealed class WindowsDeviceSource : IDeviceSource
         _time = time ?? TimeProvider.System;
         _includeNonAudio = includeNonAudio;
         _registry = registry ?? new DriverRegistry(DeviceCatalog.Empty);
+        _retries = new DriverRetrySchedule(_time, () => DevicesChanged?.Invoke(this, EventArgs.Empty));
 
         _pairedWatcher = DeviceInformation.CreateWatcher(
             BluetoothDevice.GetDeviceSelectorFromPairingState(true), AepProperties, DeviceInformationKind.AssociationEndpoint);
@@ -71,12 +73,13 @@ public sealed class WindowsDeviceSource : IDeviceSource
                 BluetoothDevice.GetDeviceSelectorFromPairingState(true), AepProperties, DeviceInformationKind.AssociationEndpoint)
                 .AsTask(cancellationToken);
 
+            var round = _retries.TakeRound();
             var seen = new HashSet<string>();
             foreach (var info in classic)
             {
                 try
                 {
-                    await RefreshDeviceAsync(info, bleByContainer, seen, cancellationToken);
+                    await RefreshDeviceAsync(info, bleByContainer, seen, round, cancellationToken);
                 }
                 catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
                 {
@@ -84,12 +87,14 @@ public sealed class WindowsDeviceSource : IDeviceSource
                     SamaatLog.Error("Windows Bluetooth", $"Couldn't read {info.Name}", ex);
                     DeviceJournal.Shared.Record(info.Id, LogLevel.Error, "Setup failed", error: ex);
                     await RemoveAsync(info.Id);
+                    _retries.Track(info.Id, null);
                 }
             }
 
             foreach (var gone in _devices.Keys.Except(seen).ToList())
             {
                 await RemoveAsync(gone);
+                _retries.Forget(gone);
             }
 
             return _devices.Values.ToList<IEarbudDevice>();
@@ -104,11 +109,12 @@ public sealed class WindowsDeviceSource : IDeviceSource
         DeviceInformation info,
         IReadOnlyDictionary<Guid, string> bleByContainer,
         HashSet<string> seen,
+        IReadOnlySet<string>? round,
         CancellationToken cancellationToken)
     {
         if (_devices.TryGetValue(info.Id, out var existing))
         {
-            if (DriverRetry.CanReuse(existing) && !existing.SessionStale)
+            if (DriverRetry.CanReuse(existing, round) && !existing.SessionStale)
             {
                 seen.Add(info.Id);
                 return;
@@ -126,6 +132,7 @@ public sealed class WindowsDeviceSource : IDeviceSource
         {
             _devices[info.Id] = device;
             seen.Add(info.Id);
+            _retries.Track(info.Id, device);
             if (DriverRetry.NeedsDriverRetry(device))
             {
                 _reconnectWatches[info.Id] = DriverRetry.WatchForReconnect(device, RaiseIfEnumerated);
@@ -251,19 +258,8 @@ public sealed class WindowsDeviceSource : IDeviceSource
             }
 
             // A driver supersedes the generic battery sources.
-            var started = _time.GetTimestamp();
-            IReadOnlyList<IFeature> opened;
-            try
-            {
-                opened = await driver.OpenAsync(new DriverContext(signals, entry, new WinRtDeviceTransports(bluetooth, gatt), _time), budget.Token);
-            }
-            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
-            {
-                DeviceJournal.Shared.Record(info.Id, LogLevel.Warning, $"The {driver.DisplayName} driver ran out of time");
-                throw;
-            }
-
-            DeviceJournal.Shared.Record(info.Id, opened.Count > 0 ? LogLevel.Info : LogLevel.Warning, DriverOutcome.Describe(driver.DisplayName, opened, _time.GetElapsedTime(started)));
+            var opened = await DriverOpening.OpenAsync(
+                driver, new DriverContext(signals, entry, new WinRtDeviceTransports(bluetooth, gatt), _time), info.Id, budget.Token, cancellationToken);
             features.AddRange(opened);
             owned.AddRange(opened);
             if (opened.Count > 0)
@@ -452,6 +448,7 @@ public sealed class WindowsDeviceSource : IDeviceSource
     public async ValueTask DisposeAsync()
     {
         await _disposeCts.CancelAsync();
+        _retries.Dispose();
         if (_pairedWatcher.Status is DeviceWatcherStatus.Started or DeviceWatcherStatus.EnumerationCompleted)
         {
             _pairedWatcher.Stop();

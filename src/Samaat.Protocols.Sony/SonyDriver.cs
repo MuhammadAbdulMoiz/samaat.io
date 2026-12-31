@@ -54,6 +54,7 @@ public sealed class SonyDriver(bool allowWrites = false, TimeSpan? commandTimeou
             var features = await QueryFeaturesAsync(session, model, cancellationToken);
             if (features.Count == 0)
             {
+                SamaatLog.Info("Sony", "The headset gave nothing Samaat can show");
                 await DisposeQuietlyAsync(session, channel);
             }
 

@@ -1,5 +1,6 @@
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using Microsoft.Extensions.Time.Testing;
 using Samaat.App.Features.Overview;
 using Samaat.App.Features.Sound;
 using Samaat.Core.Capabilities;
@@ -58,7 +59,7 @@ public class WaitingForDriverTests
 
         device.SetConnected(true);
 
-        Assert.Equal("Not available for this model yet", vm.UnavailableTitle);
+        Assert.Equal("Couldn't read noise control", vm.UnavailableTitle);
         Assert.Contains(nameof(NoiseControlViewModel.UnavailableTitle), changed);
         Assert.Contains(nameof(NoiseControlViewModel.UnavailableText), changed);
     }
@@ -75,7 +76,7 @@ public class WaitingForDriverTests
 
         device.SetConnected(true);
 
-        Assert.Contains("own protocol", vm.UnavailableText);
+        Assert.Equal("Your earbuds didn't answer Samaat. Press F5 or reconnect them to try again.", vm.UnavailableText);
         Assert.Contains(nameof(EqualizerViewModel.UnavailableText), changed);
     }
 
@@ -111,5 +112,56 @@ public class WaitingForDriverTests
 
         Assert.Equal("Basic support", vm.Details.TierText);
         Assert.Contains(nameof(vm.Details.TierText), changed);
+    }
+
+    // The driver didn't open and the earbuds stayed connected. Tracked, another try is on its way; untracked, there is none.
+    private static SimulatedEarbudDevice Failed(DriverRetrySchedule? schedule)
+    {
+        var device = Device(connected: true);
+        schedule?.Track(device.Identity.Id, device);
+        return device;
+    }
+
+    private static DriverRetrySchedule Schedule() => new(new FakeTimeProvider(), () => { }, new());
+
+    [AvaloniaFact]
+    public void WhileATryIsComing_NothingIsCalledMissing()
+    {
+        using var schedule = Schedule();
+        var device = Failed(schedule);
+
+        var overview = new DeviceViewModel(device, new(), TimeProvider.System, (_, _) => { });
+        Assert.Equal("No levels for left, right and case yet. Samaat tries again by itself", overview.BatteryReasonText);
+        Assert.Equal("Connected · Trying again for full support", overview.StatusLineText);
+
+        var noise = new NoiseControlViewModel(device, post: a => a());
+        Assert.Equal("Noise control isn't ready yet", noise.UnavailableTitle);
+        Assert.Equal("Your earbuds haven't answered Samaat yet. It tries again by itself.", noise.UnavailableText);
+        Assert.Equal(noise.UnavailableText, new EqualizerViewModel(device, post: a => a()).UnavailableText);
+    }
+
+    [AvaloniaFact]
+    public void WhenTheTriesAreUsedUp_ItSaysHowToTryAgain()
+    {
+        var device = Failed(null);
+
+        var overview = new DeviceViewModel(device, new(), TimeProvider.System, (_, _) => { });
+        Assert.Equal("Couldn't read left, right and case. Press F5 to try again", overview.BatteryReasonText);
+        Assert.Equal("Connected · Basic support", overview.StatusLineText);
+        Assert.Equal("Couldn't read noise control", new NoiseControlViewModel(device, post: a => a()).UnavailableTitle);
+    }
+
+    [AvaloniaFact]
+    public void DisconnectingDuringTheTries_AsksToConnect()
+    {
+        using var schedule = Schedule();
+        var device = Failed(schedule);
+        var vm = new DeviceViewModel(device, new(), TimeProvider.System, (_, _) => { });
+
+        device.SetConnected(false);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal("Connect the earbuds to read each bud and the case", vm.BatteryReasonText);
+        Assert.Equal("Disconnected · Connect for full support", vm.StatusLineText);
     }
 }

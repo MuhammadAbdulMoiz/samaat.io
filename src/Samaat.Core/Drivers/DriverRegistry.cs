@@ -102,6 +102,18 @@ public interface IDeviceDiagnostics : IFeature
     DeviceSignals Signals { get; }
 
     DriverResolution Resolution { get; }
+
+    /// <summary>The driver didn't open and gets another try by itself (<see cref="DriverRetrySchedule"/>).</summary>
+    bool RetryComing => false;
 }
 
-public sealed record DeviceDiagnostics(DeviceSignals Signals, DriverResolution Resolution) : IDeviceDiagnostics;
+public sealed record DeviceDiagnostics(DeviceSignals Signals, DriverResolution Resolution) : IDeviceDiagnostics
+{
+    private volatile bool _retryComing;
+
+    public bool RetryComing
+    {
+        get => _retryComing;
+        internal set => _retryComing = value;
+    }
+}
