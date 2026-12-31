@@ -21,7 +21,7 @@ public sealed class LookTests : IDisposable
         }
     }
 
-    private static readonly string Photo = Path.Combine(AppContext.BaseDirectory, "devices", "audionic", "paradox-e.png");
+    private static readonly string Photo = Path.Combine(AppContext.BaseDirectory, "devices", "audionic", "paradox-e.webp");
 
     private static DeviceProfile Profile(string id, string name, string? image = null, bool parts = false) =>
         new(id, name, new ProfileMatch(null, null, [], null), null, null, [], null,

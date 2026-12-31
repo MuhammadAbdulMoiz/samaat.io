@@ -39,6 +39,8 @@ public static class HelpTopics
             "battery percent unknown case blank – -"),
         new("Why is only one battery level shown?", "Some earbuds and every headset report one level for the whole device. Each bud and the case show up when Samaat knows the model's own language.",
             "battery left right case single lowest"),
+        new("Can I see my earbuds from the other side?", "Yes. On Overview, drag them to the left or right, or press the turn button beside them. With the keyboard, Left and Right turn them and Home shows the front again. Earbuds Samaat doesn't know, and your own photo, don't turn.",
+            "rotate turn spin 3d model picture drag angle", HelpFor.Computer),
         new("How does Samaat know the time left?", "It watches how fast the level falls while you listen and works out the rest. It needs about 20 minutes first, and it's a guess: louder sound and noise cancelling use more.",
             "battery hours minutes remaining estimate", HelpFor.Computer),
         new("What do the noise modes do?", "Cancelling quiets the world around you. Transparency lets it in, so you can hear a voice or a car. Adaptive changes by itself with the noise. Off uses the least battery.",

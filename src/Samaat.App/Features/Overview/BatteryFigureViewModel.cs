@@ -27,6 +27,10 @@ public sealed partial class BatteryFigureViewModel(string label) : ObservableObj
     [NotifyPropertyChangedFor(nameof(ShowsBudGlyph), nameof(ShowsCaseGlyph), nameof(IsDrawn), nameof(IsDrawnPiece), nameof(IsDrawnWhole))]
     public partial Avalonia.Media.Imaging.Bitmap? Photo { get; set; }
 
+    /// <summary>How the model makes this part, for turning it; null while the picture is all there is.</summary>
+    [ObservableProperty]
+    public partial Samaat.UI.Solids.SolidPiece? Solid { get; set; }
+
     public bool ShowsBudGlyph => IsBud && Photo is null;
 
     public bool ShowsCaseGlyph => IsCase && Photo is null;

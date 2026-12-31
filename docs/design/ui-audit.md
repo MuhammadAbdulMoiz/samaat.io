@@ -246,6 +246,7 @@ Added from the app rule book on the same day ([app-rules.md](app-rules.md)). The
 | A card on the phone | Opens into its page, 360 ms (`Reveal`) | Where am I now? |
 | A swiped card on the phone | Follows the finger and springs back, 320 ms (`SwipeRow`) | What will letting go do? |
 | The end of a list on the phone | Gives up to 56 px and springs back, 320 ms (`EdgeStretch`) | Is there more? |
+| The earbuds on Overview (2026-12-31) | Turn with a drag, glide on and settle; one turn in 4.2 s from the button; from the side to the front on connect (`Turntable`) | What does it look like from there? |
 
 This replaces "switches never animate, the disclosure chevron rotates instantly" above. Unchanged: layout switches don't animate, levels glide only for the same device, presses shrink to 0.97.
 

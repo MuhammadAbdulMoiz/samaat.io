@@ -162,6 +162,10 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
 
     public bool HasArtworkImage => ArtworkImage is not null;
 
+    /// <summary>How the model on show is made, when one picture shows all of it; null when it's in pieces or a drawing or photo.</summary>
+    [ObservableProperty]
+    public partial UI.Solids.SolidPiece? WholeSolid { get; set; }
+
     public bool ShowDrawnBuds => !HasArtworkImage && HasBuds;
 
     public bool ShowDrawnHeadset => !HasArtworkImage && !HasBuds;
@@ -365,6 +369,14 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
             {
                 look = _look = new ResolvedLook(LookKind.Photo, look.Profile); // a broken part photo keeps the whole photo
             }
+
+            // The same look in 3D: only what is on the stage, since it's built on this computer
+            UI.Solids.SolidPiece? Solid(string piece) =>
+                look.Profile?.Shape is { } shape ? new UI.Solids.SolidPiece(shape, look.Profile.ShapeLook, piece) : null;
+            WholeSolid = look.Kind == LookKind.Photo ? Solid(UI.Solids.ShapeRecipe.Whole) : null;
+            Figures[1].Solid = look.Kind == LookKind.PartsPhoto ? Solid(UI.Solids.ShapeRecipe.Left) : null;
+            Figures[2].Solid = look.Kind == LookKind.PartsPhoto ? Solid(UI.Solids.ShapeRecipe.Right) : null;
+            Figures[3].Solid = look.Kind == LookKind.PartsPhoto ? Solid(UI.Solids.ShapeRecipe.Case) : null;
 
             ShowArtworkParts = look.Kind == LookKind.PartsPhoto;
             Figures[0].Photo = ArtworkImage;

@@ -64,8 +64,8 @@ public class ArtworkTests
         public event EventHandler? ConnectionChanged { add { } remove { } }
     }
 
-    // Any real PNG will do; the shipped photo is always there.
-    private static readonly string Photo = Path.Combine(RepoRoot(), "devices", "audionic", "paradox-e.png");
+    // Any real picture will do; the shipped ones are always there.
+    private static readonly string Photo = Path.Combine(RepoRoot(), "devices", "audionic", "paradox-e.webp");
 
     private static string RepoRoot()
     {

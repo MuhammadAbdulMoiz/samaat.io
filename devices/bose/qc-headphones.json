@@ -17,7 +17,17 @@
   "verified": false,
   "features": ["battery.combined", "noise.anc", "noise.transparency"],
   "verifiedFirmware": [],
-  // Product photo (user-supplied), background removed; shown in the device rail.
-  "image": "qc-headphones.png",
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "qc-headphones.webp",
+  "colours": [
+    { "name": "Black", "swatch": "#222327" },
+    { "name": "White Smoke", "swatch": "#e9e7e1", "image": "qc-headphones.white-smoke.webp" },
+    { "name": "Cypress Green", "swatch": "#56665a", "image": "qc-headphones.cypress-green.webp" },
+    { "name": "Blue Dusk", "swatch": "#5b7391", "image": "qc-headphones.blue-dusk.webp" },
+    { "name": "Chilled Lilac", "swatch": "#c5b9d8", "image": "qc-headphones.chilled-lilac.webp" },
+    { "name": "Sandstone", "swatch": "#cdbba3", "image": "qc-headphones.sandstone.webp" },
+    { "name": "Petal Pink", "swatch": "#e2b9bd", "image": "qc-headphones.petal-pink.webp" },
+    { "name": "Moonlit Grey", "swatch": "#8c9096", "image": "qc-headphones.moonlit-grey.webp" }
+  ],
   "notes": "Battery and noise mode (Quiet, Aware) over BMAP on raw RFCOMM channel 8/9. The noise mode can be changed. If BMAP doesn't answer, the battery is the one Windows shows (Hands-Free). See docs/protocols/bose-bmap.md and docs/decisions/2026-12-30-noise-switching.md."
 }

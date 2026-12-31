@@ -20,6 +20,8 @@ public partial class DeviceHero : UserControl
         }
     }
 
+    private void OnTurnAround(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => FloorPlan.TurnAround();
+
     private void OnLooksOpened(object? sender, EventArgs e) => SetLooksOpen(true);
 
     private void OnLooksClosed(object? sender, EventArgs e) => SetLooksOpen(false);

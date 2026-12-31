@@ -50,7 +50,7 @@ Host list with states, switch / connect / disconnect, a multipoint switch, and a
 Redrawn earbud artwork and charging badges, a compact stat strip, toasts that hide themselves plus an alert counter, animated rings and page cross-fades, layouts that work down to 640 px, and automated WCAG contrast tests.
 
 ### Pictures of the earbuds ([details](decisions/2026-12-30-earbud-pictures.md))
-Every known model has its own picture: 7 photos and 298 drawings made by `tools/pictures`, 125 of the models in the colours they are sold in. "Change look" picks a colour, another model or your own photo, which stays on the device. When earbuds connect, each one comes out of its case and goes to its ring.
+Every known model has its own picture, drawn by `tools/pictures`, 130 of the models in the colours they are sold in. On Overview it is a model in 3D that turns with a drag, the arrow keys or a button ([details](decisions/2026-12-31-turning-models.md)). "Change look" picks a colour, another model or your own photo, which stays on the device. When earbuds connect, each one comes out of its case and goes to its ring.
 
 ### Settings ([details](modules/settings.md))
 Theme, accent preset, reduce motion, battery alert thresholds, case alerts, system notifications, keep running in the tray, battery on the tray icon, start with Windows. Saved to `%APPDATA%/Samaat/settings.json`; bad files fall back to defaults.

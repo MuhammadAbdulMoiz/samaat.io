@@ -17,9 +17,13 @@
   "verified": true,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency", "eq.presets"],
   "verifiedFirmware": ["1.0.5.050"],
-  // Product photo (user-supplied), background removed; shown in the device rail.
-  "image": "cmf-buds.png",
-  // Shown instead of "image", each with its own level, once the buds report left and right.
-  "images": { "left": "cmf-buds-left.png", "right": "cmf-buds-right.png", "case": "cmf-buds-case.png" },
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "cmf-buds.webp",
+  "images": { "left": "cmf-buds-left.webp", "right": "cmf-buds-right.webp", "case": "cmf-buds-case.webp" },
+  "colours": [
+    { "name": "Dark Grey", "swatch": "#3b3d42" },
+    { "name": "Light Grey", "swatch": "#cfd0ce", "image": "cmf-buds.light-grey.webp", "images": { "left": "cmf-buds.light-grey-left.webp", "right": "cmf-buds.light-grey-right.webp", "case": "cmf-buds.light-grey-case.webp" } },
+    { "name": "Orange", "swatch": "#e2622b", "image": "cmf-buds.orange.webp", "images": { "left": "cmf-buds.orange-left.webp", "right": "cmf-buds.orange-right.webp", "case": "cmf-buds.orange-case.webp" } }
+  ],
   "notes": "Battery (left, right, case), noise control (off, noise cancelling, transparency) and EQ presets over Nothing's RFCOMM protocol, with writes. Checked on real CMF Buds, firmware 1.0.5.050; see docs/protocols/nothing.md and docs/hardware-tests/2026-11-06-cmf-buds.md."
 }

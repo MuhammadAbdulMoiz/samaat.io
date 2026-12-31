@@ -71,6 +71,7 @@ over("bose.nc-700", BLACK, cup="tall", arm="stick", armc="#2b2d31", arm_finish="
 pebble("bose.qc-earbuds", IVORY, dict(size=(38, 21, 15), power=3.6), shape="oval", size=1.12, finish="matte", face=("#dcd6c8", "satin"), disc=0.8, wing="#e2dccd")
 stem("bose.qc-earbuds-2", BLACK, dict(TALL, size=(24, 27, 12)), stem="blade", length=13, width=4.2, finish="matte", face=("#26282c", "satin"))
 stem("bose.qc-ultra-earbuds-2", "#4a2f40", dict(TALL, size=(24, 27, 12)), stem="blade", length=13, width=4.2, finish="satin", face=("#8d6b7f", "metal"))
+over("bose.qc-headphones", BLACK, cup="oval", arm="broad", band="slim", finish="satin")
 over("bose.qc-headphones-2", "#7f9a88", cup="oval", arm="broad", pad="#8aa593", band="slim", finish="satin")
 over("bose.qc-ultra-headphones", "#d5cbbb", cup="oval", arm="broad", armc="#c9bfae", arm_finish="metal", pad="#d8cfc0")
 over("bose.qc-ultra-headphones-2", "#39314a", cup="oval", arm="broad", armc="#6b5f86", arm_finish="metal", pad="#332c43", finish="satin")
@@ -147,6 +148,7 @@ stem("baseus.bass-bp1-ultra", BLACK, dict(size=(29, 23, 13), power=2.8, finish="
 
 # Nothing, CMF
 CUBE = dict(form="box", size=(27, 27, 12), split=0.34, edge=3.4)
+stem("nothing.cmf-buds", "#3b3d42", dict(size=(27.3, 27.3, 11.4), opening="book", dial="#8b8f96", finish="matte"), stem="paddle", length=21, finish="matte", disc="#4c4f55", dot="#6b6f76")
 stem("nothing.cmf-buds-2", "#c5d8ad", dict(CUBE, finish="matte"), stem="paddle", disc="#dbe7ca", length=21, finish="gloss", face=("#b7cb9d", "matte"))
 stem("nothing.cmf-buds-2-plus", "#39405f", dict(CUBE, finish="matte"), stem="paddle", disc="#6470a0", length=21, finish="gloss", face=("#4a527a", "matte"))
 stem("nothing.cmf-buds-2a", "#e2622b", dict(CUBE, finish="matte"), stem="paddle", disc="#f0895c", length=20, finish="matte")
@@ -223,6 +225,7 @@ stem("realme.buds-t100", "#dfe5ea", dict(size=(28, 24, 13.5), power=2.4, finish=
 stem("realme.buds-t110", "#6f9fd8", dict(size=(28, 24, 13.5), power=2.5, finish="satin", lid="#a9c7ea"), stem="flat", length=20, finish="satin")
 stem("realme.buds-t200", "#a9c46a", dict(size=(29, 23, 13), power=3, finish="matte"), stem="flat", length=20, finish="satin", face=("#c5dc8d", "gloss"))
 stem("realme.buds-t200x", "#a9c8e8", dict(size=(32, 24, 14), power=3, finish="matte"), stem="flat", length=20, finish="satin")
+stem("realme.buds-t200-lite", "#212327", dict(size=(28, 24, 13.5), power=2.9, finish="matte", inside="#f6ab1e", led="#5fdc4e", led_x=9), head="round", stem="round", length=21, width=3.3, finish="matte", disc=("#7d8288", "metal"), tip=BLACK)
 stem("realme.buds-t300", "#5b7b67", dict(size=(29, 24, 13), power=2.2, finish="gloss"), stem="flat", length=21, finish="gloss", ring="#a9c2b2")
 stem("realme.buds-t310", "#ab9bd2", dict(size=(29, 24, 13), power=2.8, finish="satin"), stem="flat", length=20, finish="satin", face=("#c9bde6", "pearl"))
 stem("realme.buds-t500", WHITE, dict(form="box", size=(30, 20, 13), finish="matte"), stem="square", length=20, finish="satin", face=("#dfe1e4", "matte"))
@@ -344,6 +347,12 @@ clip("soundpeats.truefree-clip-c10", "#e9e6df", dict(size=(28, 23, 14), power=2.
 pebble("technics.eah-az100", "#b9b7b1", dict(size=(34, 19, 14), power=3.4, finish="satin"), shape="round", size=0.92, finish="satin", face=("#dcdad4", "metal"), disc=0.8, tip="#e4e3df")
 
 
+# Audionic, Zero Lifestyle, Microsoft
+stem("audionic.paradox-e", "#d9812e", dict(size=(31, 24, 14.5), power=3.0, color="#1c1b1a", finish="satin", inside="#d9812e", lip="#d9812e", ribs=True, led="#dff1ff", led_x=-5), head="round", neck=6, stem="blade", length=22, width=4.0, finish="satin", ribs=True, tip="#17181a")
+stem("zero-lifestyle.nebula", "#1f3350", dict(size=(28.5, 26, 14), power=2.7, split=0.40, finish="leather", band=SILVER), head="full", neck=6, stem="flat", length=20, finish="satin", half=True, face=("#1c2f4b", "leather"), cap=SILVER, tip="#22344e")
+stem("zero-lifestyle.quantum-zbuds", "#17181b", dict(size=(30, 23, 13.5), power=4.2, finish="gloss", panel=("#101114", "gloss")), head="long", neck=9, stem="taper", length=19, width=3.9, offset=3.4, finish="gloss", dot="#a9adb3")
+over("microsoft.modern-wireless-headset", "#2b2c2f", cup="small", arm="stick", armc="#3a3c40", band="slim", deep=13, finish="matte", boom="#2f3134")
+
 # Pictures only: popular models that Samaat has no driver for. Their files in devices/ say so, and list no features.
 half_open("apple.airpods", "#f6f6f4", dict(size=(27, 23, 11), power=3.4, finish="gloss"), stem="round", head="round", neck=3.5, length=21, width=2.7, finish="gloss", cap=STEEL)
 stem("apple.airpods-pro", "#f6f6f4", dict(size=(30, 22.5, 11), power=3.4, finish="gloss"), stem="round", head="round", neck=3.5, length=17, width=2.8, finish="gloss", tip="#ededeb", cap=STEEL)
@@ -428,6 +437,7 @@ colours("boat.nirvana-lucid", Gunmetal_Black=same, Zinc_White="#dcdedd")
 colours("boat.airdopes-141", Black=same, Cyan_Cider="#69b7bd", Thunder_Blue="#33507f", White_Purity=W, Olive_Green="#5d644a", Matte_Charcoal="#45484d", Cyber_Mint="#a7d6c1", Lavender_Bloom="#b7a8d6")
 colours("bose.qc-ultra-earbuds-2", Deep_Plum=same, Black=K, White_Smoke="#e6e4de")
 colours("bose.qc-ultra-headphones-2", Midnight_Violet=same, Black=K, White_Smoke="#e9e7e1", Driftwood_Sand="#cdbba3")
+colours("bose.qc-headphones", Black=same, White_Smoke="#e9e7e1", Cypress_Green="#56665a", Blue_Dusk="#5b7391", Chilled_Lilac="#c5b9d8", Sandstone="#cdbba3", Petal_Pink="#e2b9bd", Moonlit_Grey="#8c9096")
 colours("bose.qc-headphones-2", Eucalyptus_Green=same, Black=K, White_Smoke="#e9e7e1", Dewdrop_Mint="#bfdccd", Rosewood_Mauve="#a97c80")
 colours("bowers-wilkins.px7-s3", Anthracite_Black=same, Canvas_White="#e8e5de", Indigo_Blue="#35456a", Frost_Blue="#b4c6d4", Vintage_Maroon="#5d2a31")
 colours("bowers-wilkins.px8-s2", Onyx_Black=same, Warm_Stone="#d6ccbd", Midnight_Blue="#27324a", Pearl_Blue="#b7c4d2")
@@ -465,6 +475,7 @@ colours("moondrop.space-travel-2", Orange=same, Green="#7fa37f", White=W, Black=
 colours("motorola.moto-buds-plus", Forest_Gray=same, Beach_Sand="#d8c9b3")
 
 # Nothing and CMF
+colours("nothing.cmf-buds", Dark_Grey=same, Light_Grey=("#cfd0ce", dict(case=dict(dial="#b9bcc1"))), Orange=("#e2622b", dict(case=dict(dial="#c9ccd0"))))
 colours("nothing.cmf-buds-2", Light_Green=same, Black="#2c2d31", Orange="#e2622b")
 colours("nothing.cmf-buds-2-plus", Blue=same, Light_Grey="#cfd0ce")
 colours("nothing.cmf-buds-2a", Orange=same, Light_Grey="#cfd0ce", Dark_Grey="#45474c")
@@ -488,6 +499,7 @@ colours("realme.buds-air6-pro", Silver_Blue=same, Titanium_Twilight="#6d6470")
 colours("realme.buds-air7", Lavender_Purple=same, Moss_Green="#7c8f72")
 colours("realme.buds-air7-pro", Fire_Red=same, Sand_White="#e9e3d6", Silver_Lime="#cfd6bf", Wind_Green="#6f9a86")
 colours("realme.buds-air8", Master_Gold=same, Master_Grey="#8f9196", Master_Purple="#9c8cbc")
+colours("realme.buds-t200-lite", Volt_Black=same, Storm_Grey=("#8f9398", dict(disc=("#a9adb3", "metal"), case=dict(inside="#a9adb2"))), Aurora_Purple=("#a698cf", dict(disc=("#bfb4e0", "metal"), case=dict(inside="#b9add9"))))
 colours("realme.buds-t300", Dome_Green=same, Stylish_Black="#25262a", Youth_White=W)
 colours("realme.buds-t310", Monet_Purple=same, Agile_White=W, Vibrant_Black="#25262a")
 
@@ -557,6 +569,8 @@ colours("jabra.elite-4", Dark_Gray=same, Navy="#2c3b57", Lilac="#c3b2d0", Light_
 colours("jabra.elite-4-active", Navy=same, Black=K, Light_Mint="#b9d8cb")
 colours("jbl.tune-520bt", Black=same, White=W, Blue="#3a5688", Purple="#b9a9d8")
 colours("edifier.w820nb-plus", Gray=same, Black=K, Ivory="#e9e4d8", Blue="#33507f", Green="#7c9484")
+colours("zero-lifestyle.nebula", Royal_Blue=same, Charcoal_Black=("#25272b", dict(face=("#222428", "leather"), tip="#17181a")), Creamy_Beige=("#dccdb4", dict(face=("#d6c6ab", "leather"), tip="#efe8da")))
+colours("zero-lifestyle.quantum-zbuds", Jet_Black=same, Aurora_Green=("#2f6b57", dict(case=dict(panel=("#285d4c", "gloss")))), Blazing_Red=("#b0272d", dict(case=dict(panel=("#9c2127", "gloss")))), Glacier_Blue=("#8fb3cd", dict(case=dict(panel=("#a3c2d8", "gloss")))), Calm_Beige=("#d8c6aa", dict(case=dict(panel=("#dfcfb6", "gloss")))))
 colours("edifier.w830nb", Sand_White=same, Black=K, Gray="#85898f")
 colours("marshall.monitor-iii-anc", Black=same, Cream="#e7dcc6")
 colours("bang-olufsen.beoplay-ex", Black_Anthracite=same, Gold_Tone="#d6bf9c", Anthracite_Oxygen="#5f7486")

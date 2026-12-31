@@ -10,6 +10,10 @@ public sealed record ProfileMatch(int? Vid, int? Pid, IReadOnlyList<Guid> SdpUui
     public int Specificity => (Vid is null ? 0 : 1) + (Pid is null ? 0 : 1) + (SdpUuids.Count > 0 ? 1 : 0) + (NamePattern is null ? 0 : 1);
 }
 
+/// <summary>
+/// A known model. <paramref name="Shape"/> is the file that says how it's made (tools/pictures/recipes.py), for drawing it
+/// in 3D, and <paramref name="ShapeLook"/> the colour to draw it in: a <see cref="ProfileColour.Key"/>, or "" for its first.
+/// </summary>
 public sealed record DeviceProfile(
     string Id,
     string DisplayName,
@@ -21,7 +25,9 @@ public sealed record DeviceProfile(
     string? Image = null,
     ProfilePartImages? PartImages = null,
     string? Maker = null,
-    IReadOnlyList<ProfileColour>? Colours = null);
+    IReadOnlyList<ProfileColour>? Colours = null,
+    string? Shape = null,
+    string ShapeLook = "");
 
 /// <summary>
 /// One colour a model is sold in, with the maker's name for it and its pictures. <paramref name="Key"/> is what a saved choice

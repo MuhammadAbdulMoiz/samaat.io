@@ -181,18 +181,18 @@ public class MainWindowTests
     [AvaloniaFact]
     public async Task HeroShowsEachPartWithItsLevel_WhenTheProfileHasPartImages()
     {
-        // A profile for the simulated buds whose three part images are copies of a shipped photo.
+        // A profile for the simulated buds whose three part images are copies of a shipped picture.
         var dir = Path.Combine(Path.GetTempPath(), "samaat-tests-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
-        var photo = Path.Combine(AppContext.BaseDirectory, "devices", "audionic", "paradox-e.png");
+        var photo = Path.Combine(AppContext.BaseDirectory, "devices", "audionic", "paradox-e.webp");
         foreach (var part in new[] { "left", "right", "case" })
         {
-            File.Copy(photo, Path.Combine(dir, $"{part}.png"));
+            File.Copy(photo, Path.Combine(dir, $"{part}.webp"));
         }
 
         File.WriteAllText(Path.Combine(dir, "pro.json"), """
-            { "id": "sim.pro", "displayName": "Pro", "match": { "namePattern": "^Simulated Buds Pro$" }, "image": "left.png",
-              "images": { "left": "left.png", "right": "right.png", "case": "case.png" } }
+            { "id": "sim.pro", "displayName": "Pro", "match": { "namePattern": "^Simulated Buds Pro$" }, "image": "left.webp",
+              "images": { "left": "left.webp", "right": "right.webp", "case": "case.webp" } }
             """);
         // A fake clock, so the simulator's 2 s battery tick can't change the levels before they're read.
         var (window, viewModel) = await ShowAsync(DeviceProfileDb.Load(dir), time: new Microsoft.Extensions.Time.Testing.FakeTimeProvider());

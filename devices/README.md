@@ -20,7 +20,7 @@ Every field given in `match` must agree. The highest score wins: vendor + produc
 
 ## Pictures
 
-A model's picture is what people recognise it by, so every model has one (`CataloguePictureTests` checks).
+A model's picture is what people recognise it by, so every model has one (`CataloguePictureTests` checks). The `.shape` file beside it holds the same model in 3D, for turning it on Overview (`SolidTests`).
 
 | Field | What it holds |
 |---|---|
@@ -28,13 +28,13 @@ A model's picture is what people recognise it by, so every model has one (`Catal
 | `images` | `left`, `right` and `case`, shown when each piece reports its own level |
 | `colours` | The colours it is sold in: `name`, `swatch` (the dot in "Change look"), and `image` and `images` of its own. The first one has none: it is the model's own `image` |
 
-Seven models have a photo. All others have Samaat's own drawing, made by [`tools/pictures`](../tools/pictures/README.md); never add a maker's product picture, their terms don't allow it. A model known only by its picture has `"driver": "none"`, no features, and `notes` that say what doesn't work. Its `namePattern` is the name it is sold under, the one exception to "observed values only", since a wrong guess costs nothing but the picture.
+All of them are Samaat's own drawings, made by [`tools/pictures`](../tools/pictures/README.md); never add a maker's product picture, their terms don't allow it. A model known only by its picture has `"driver": "none"`, no features, and `notes` that say what doesn't work. Its `namePattern` is the name it is sold under, the one exception to "observed values only", since a wrong guess costs nothing but the picture.
 
 ## Generic entries (`generic/`)
 
 `generic/fast-pair.json` (any device advertising the Fast Pair Message Stream `df21fe2c-…`), `generic/race.json` (any device advertising Airoha's control service `00000000-0000-0000-0099-aabbccddeeff`) and `generic/jieli.json` (any device with Jieli's vendor ID `0x05D6`) give unknown earbuds a driver by protocol. They carry `"generic": true`, which means:
 
-- **Any matching model entry wins**, whatever its score. A model keeps its own name, photos and profile.
+- **Any matching model entry wins**, whatever its score. A model keeps its own name, pictures and profile.
 - **A model with no driver of its own still gets a matching protocol driver.** If its `driver` is `none` or not registered, the best-scoring generic entry whose driver is registered supplies the driver; the model entry keeps the identity. No match stays "Recognised".
 - **An unverified model with a driver of its own gets a second try.** When its own driver finds nothing, the matching protocol driver is asked too (`DriverWithFallback`).
 - `DeviceProfileDb` **skips them on purpose** (no error): they describe a protocol, not a model, so they have no display name, artwork or notes to show. Loading them as profiles could also tie a name-only model on specificity and take its place.

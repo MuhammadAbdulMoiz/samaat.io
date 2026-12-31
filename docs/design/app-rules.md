@@ -102,7 +102,7 @@ Two habits come from it. An animation is a tool, not a duty: if it answers no qu
 | M8 | Breadcrumbs, saved views, more languages | Doesn't apply | Only when the app is big enough to need them |
 | M9 | Roll only the changed digits | **Built** | `RollingDigits`, on every battery level |
 | M10 | Heading settles from scrambled letters | Doesn't apply | No natural place: next to pairing codes, scrambled characters could be misread |
-| M11 | Lift a dragged card | Doesn't apply | Nothing is dragged |
+| M11 | Lift a dragged card | Doesn't apply | No card is dragged. The model on Overview turns under the hand instead (`Turntable`) |
 | M12 | Group pictures that fan out | Doesn't apply | No groups of people |
 | M13 | Notifications in one pile that opens | **Built** | Windows. The phone shows one message at a time |
 | M14 | Swipe a row for its action | **Built** | Phone: swipe a card to connect or disconnect (`SwipeRow`) |
