@@ -1,0 +1,18 @@
+{
+  // Not observed on hardware by Samaat: from BudsLink (https://github.com/maniacx/BudsLink @ 663e7d14, src/lib/devices/senhBuds). A lead, not evidence.
+  "id": "sennheiser.momentum-true-wireless-3",
+  "displayName": "MOMENTUM True Wireless 3",
+  "manufacturer": "Sennheiser",
+  "driver": "gaia",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "MOMENTUM TW 3".
+    "namePattern": "^MOMENTUM (TW|True Wireless) 3|^MTW3"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "momentum-true-wireless-3.webp",
+  "images": { "left": "momentum-true-wireless-3-left.webp", "right": "momentum-true-wireless-3-right.webp", "case": "momentum-true-wireless-3-case.webp" },
+  "notes": "Works with MOMENTUM True Wireless 3 over the Bluetooth serial link, with the brand's own GAIA commands. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

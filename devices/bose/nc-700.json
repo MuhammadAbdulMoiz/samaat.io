@@ -1,0 +1,17 @@
+{
+  // Not observed on hardware by Samaat: from bosectl (https://github.com/aaronsb/bosectl @ 67386bff), which was tested on one. A lead, not evidence.
+  "id": "bose.nc-700",
+  "displayName": "Bose Noise Cancelling Headphones 700",
+  "manufacturer": "Bose",
+  "driver": "bose-bmap",
+  "match": {
+    // Matched against the Bluetooth name.
+    "namePattern": "^(LE-)?Bose (NC|Noise Cancelling|Noise Cancelling Headphones) 700( HP| Headphones)?$"
+  },
+  "verified": false,
+  "features": ["battery.combined", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "nc-700.webp",
+  "notes": "Works with Bose Noise Cancelling Headphones 700 over BMAP on a numbered Bluetooth channel. The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
+}

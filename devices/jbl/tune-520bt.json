@@ -1,0 +1,23 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "jbl.tune-520bt",
+  "displayName": "JBL Tune 520BT",
+  "manufacturer": "JBL",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "(?i)^JBL Tune ?520BT"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "tune-520bt.webp",
+  "colours": [
+    { "name": "Black", "swatch": "#222327" },
+    { "name": "White", "swatch": "#f1f1ee", "image": "tune-520bt.white.webp" },
+    { "name": "Blue", "swatch": "#3a5688", "image": "tune-520bt.blue.webp" },
+    { "name": "Purple", "swatch": "#b9a9d8", "image": "tune-520bt.purple.webp" }
+  ],
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

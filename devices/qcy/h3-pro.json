@@ -1,0 +1,17 @@
+{
+  // Not observed on hardware by Samaat: from qcyx (https://github.com/allansomensi/qcyx @ e3094f31bec29f6cbd0dc89bfabfe4b150956bd8) and OpenQCY-Desktop (https://github.com/GiorgioRafael/OpenQCY-Desktop @ ee7e849f2823e164dcf73726bc6ad700a9ce3281). A lead, not evidence.
+  "id": "qcy.h3-pro",
+  "displayName": "QCY H3 Pro",
+  "manufacturer": "QCY",
+  "driver": "qcy",
+  "match": {
+    // Matched against the Bluetooth name.
+    "namePattern": "^QCY H3 Pro$"
+  },
+  "verified": false,
+  "features": ["battery.combined", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "h3-pro.webp",
+  "notes": "Works with QCY H3 Pro over QCY's control service on Bluetooth LE, which Samaat looks for nearby. Battery and noise mode are read-only for now. The noise mode can't be changed: its numbers differ per model and nobody has published them for this one. Not yet verified on hardware; see docs/decisions/2026-12-30-noise-switching.md."
+}

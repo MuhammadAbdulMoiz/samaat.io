@@ -1,0 +1,23 @@
+{
+  // Not observed on hardware: the name and what works come from QuickBuds' list of models confirmed by their owners (https://github.com/spizganed/QuickBuds @ 4c593a31, docs/MODELS.md). A lead, not evidence.
+  "id": "realme.buds-t300",
+  "displayName": "realme Buds T300",
+  "manufacturer": "realme",
+  "driver": "oppo-spp",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "realme Buds T300".
+    "namePattern": "^realme Buds T300$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "buds-t300.webp",
+  "images": { "left": "buds-t300-left.webp", "right": "buds-t300-right.webp", "case": "buds-t300-case.webp" },
+  "colours": [
+    { "name": "Dome Green", "swatch": "#5b7b67" },
+    { "name": "Stylish Black", "swatch": "#25262a", "image": "buds-t300.stylish-black.webp", "images": { "left": "buds-t300.stylish-black-left.webp", "right": "buds-t300.stylish-black-right.webp", "case": "buds-t300.stylish-black-case.webp" } },
+    { "name": "Youth White", "swatch": "#f1f1ee", "image": "buds-t300.youth-white.webp", "images": { "left": "buds-t300.youth-white-left.webp", "right": "buds-t300.youth-white-right.webp", "case": "buds-t300.youth-white-case.webp" } }
+  ],
+  "notes": "Works with realme Buds T300 over the RFCOMM protocol OnePlus, OPPO and realme share, ported from QuickBuds. The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
+}

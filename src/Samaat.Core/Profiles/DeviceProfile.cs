@@ -19,7 +19,15 @@ public sealed record DeviceProfile(
     IReadOnlyList<string> VerifiedFirmware,
     string? Notes,
     string? Image = null,
-    ProfilePartImages? PartImages = null);
+    ProfilePartImages? PartImages = null,
+    string? Maker = null,
+    IReadOnlyList<ProfileColour>? Colours = null);
+
+/// <summary>
+/// One colour a model is sold in, with the maker's name for it and its pictures. <paramref name="Key"/> is what a saved choice
+/// holds, so it stays the same when the list is reordered. <paramref name="Swatch"/> is the body's colour, "#rrggbb".
+/// </summary>
+public sealed record ProfileColour(string Key, string Name, string Swatch, string Image, ProfilePartImages? PartImages);
 
 /// <summary>Separate photos of the left bud, right bud and case, shown with their own battery levels.</summary>
 public sealed record ProfilePartImages(string Left, string Right, string Case);

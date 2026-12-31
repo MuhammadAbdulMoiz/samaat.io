@@ -22,7 +22,7 @@ internal sealed class SamsungSession(IRfcommChannel channel, bool legacy, bool a
     private readonly Lock _gate = new();
     private readonly SemaphoreSlim _writeGate = new(1, 1);
     private readonly SemaphoreSlim _commandGate = new(1, 1);
-    private readonly Dictionary<byte, TaskCompletionSource> _waiters = [];
+    private readonly Dictionary<byte, TaskCompletionSource<byte[]>> _waiters = [];
     private readonly TaskCompletionSource _closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private int _disposed;
 
@@ -65,12 +65,15 @@ internal sealed class SamsungSession(IRfcommChannel channel, bool legacy, bool a
         }
     }
 
-    /// <summary>Sends a command and completes on the buds' Ack for it: Confirmed, TimedOut with no Ack, Failed if the write fails.</summary>
+    /// <summary>
+    /// Sends a command and completes on the buds' Ack for it, which repeats the value they now have: Confirmed,
+    /// Rejected when that is another value, TimedOut with no Ack, Failed if the write fails.
+    /// </summary>
     public async Task<CommandResult> SendAndConfirmAsync(byte id, byte[] payload, CancellationToken cancellationToken)
     {
         // One command at a time, so an Ack can only confirm the request that is waiting for it.
         await _commandGate.WaitAsync(cancellationToken);
-        var acked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var acked = new TaskCompletionSource<byte[]>(TaskCreationOptions.RunContinuationsAsynchronously);
         lock (_gate)
         {
             _waiters[id] = acked;
@@ -90,14 +93,19 @@ internal sealed class SamsungSession(IRfcommChannel channel, bool legacy, bool a
 
             using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             var deadline = Task.Delay(commandTimeout, time, timeoutCts.Token);
-            if (await Task.WhenAny(acked.Task, deadline) != acked.Task)
+            var finished = await Task.WhenAny(acked.Task, deadline, _closed.Task);
+            if (finished != acked.Task)
             {
+                await timeoutCts.CancelAsync();
                 cancellationToken.ThrowIfCancellationRequested();
-                return new CommandResult(CommandStatus.TimedOut);
+                // A dropped link fails at once instead of waiting out the timeout.
+                return new CommandResult(finished == _closed.Task ? CommandStatus.Failed : CommandStatus.TimedOut);
             }
 
             await timeoutCts.CancelAsync();
-            return CommandResult.Confirmed;
+            return await acked.Task is [_, var value, ..] && payload is [var wanted] && value != wanted
+                ? CommandResult.Rejected("The earbuds didn't take the change.")
+                : CommandResult.Confirmed;
         }
         finally
         {
@@ -145,13 +153,13 @@ internal sealed class SamsungSession(IRfcommChannel channel, bool legacy, bool a
     {
         if (message is { Id: SamsungIds.Ack, Payload.Length: >= 1 })
         {
-            TaskCompletionSource? waiter;
+            TaskCompletionSource<byte[]>? waiter;
             lock (_gate)
             {
                 _waiters.TryGetValue(message.Payload[0], out waiter);
             }
 
-            waiter?.TrySetResult();
+            waiter?.TrySetResult(message.Payload);
         }
         else if (allowWrites && message is { Id: SamsungIds.ExtendedStatus, Payload.Length: >= 4 })
         {

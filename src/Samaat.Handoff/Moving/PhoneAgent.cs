@@ -34,11 +34,25 @@ public interface IPhoneAudioLink
 public sealed class PhoneAgent(IPhoneAudioLink audio)
 {
     private readonly ConcurrentDictionary<string, CancellationTokenSource> _connecting = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, Task<CommandResult>> _connects = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, byte> _handedOver = new(StringComparer.Ordinal);
 
     public IPhoneAudioLink Audio { get; } = audio;
 
     public IReadOnlyList<PeerDevice> ListDevices() =>
         [.. Audio.Devices.Select(d => new PeerDevice(MessageCodec.NormalizeAddress(d.Address), d.Name, d.Connected, CanConnect: true, CanDisconnect: true))];
+
+    /// <summary>
+    /// Earbuds this phone let go for the computer, whose move hasn't been reported over yet. If the link drops now, the
+    /// phone is the one that has to make sure somebody has them (<see cref="PhoneLinkClient"/>).
+    /// </summary>
+    public IReadOnlyCollection<string> HandedOver => [.. _handedOver.Keys];
+
+    /// <summary>The move of these earbuds is over: the computer said how it ended.</summary>
+    public void Settle(string address) => _handedOver.TryRemove(MessageCodec.NormalizeAddress(address), out _);
+
+    /// <summary>Connects earbuds the phone let go, when the computer turned out not to have them.</summary>
+    public Task<CommandResult> TakeBackAsync(string address, CancellationToken ct) => ConnectAsync(address, ct);
 
     /// <summary>Handles one request from the computer. Null for messages that aren't the agent's.</summary>
     public async Task<ReplyMessage?> HandleAsync(PeerMessage message, CancellationToken ct)
@@ -78,7 +92,47 @@ public sealed class PhoneAgent(IPhoneAudioLink audio)
             return check;
         }
 
-        return Find(address)!.Connected ? CommandResult.Confirmed : await ConnectUnlessBluetoothGoesOffAsync(Find(address)!.Address, ct);
+        if (Find(address)!.Connected)
+        {
+            Settle(address);
+            return CommandResult.Confirmed;
+        }
+
+        // The computer asks again when the link dropped before it heard the answer: one connect, two listeners.
+        var key = MessageCodec.NormalizeAddress(address);
+        var started = new TaskCompletionSource<CommandResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var running = _connects.GetOrAdd(key, started.Task);
+        if (running != started.Task)
+        {
+            return await running.WaitAsync(ct);
+        }
+
+        try
+        {
+            var result = await ConnectUnlessBluetoothGoesOffAsync(Find(address)!.Address, ct);
+            if (result.Succeeded)
+            {
+                Settle(address);
+            }
+
+            started.TrySetResult(result);
+            return result;
+        }
+        catch (OperationCanceledException)
+        {
+            started.TrySetResult(CommandResult.Rejected("The connect was cancelled on the phone."));
+            throw;
+        }
+        catch (Exception ex)
+        {
+            started.TrySetResult(new CommandResult(CommandStatus.Failed, "The phone couldn't connect the earbuds."));
+            SamaatLog.Warn("Phone agent", "Connecting the earbuds failed", ex);
+            throw;
+        }
+        finally
+        {
+            _connects.TryRemove(new KeyValuePair<string, Task<CommandResult>>(key, started.Task));
+        }
     }
 
     /// <summary>Stops waiting as soon as the phone's Bluetooth turns off, so the computer hears why at once and takes the earbuds back.</summary>
@@ -156,7 +210,16 @@ public sealed class PhoneAgent(IPhoneAudioLink audio)
             return CommandResult.Confirmed;
         }
 
-        return await Audio.DisconnectAsync(device.Address, PhoneTimeout, ct);
+        // Noted before letting go, so a link that drops in between still counts.
+        var key = MessageCodec.NormalizeAddress(address);
+        _handedOver[key] = 0;
+        var released = await Audio.DisconnectAsync(device.Address, PhoneTimeout, ct);
+        if (!released.Succeeded && Find(address)?.Connected == true)
+        {
+            _handedOver.TryRemove(key, out _);
+        }
+
+        return released;
     }
 
     /// <summary>A little under the computer's wait, so the phone's own reason arrives before the computer gives up.</summary>

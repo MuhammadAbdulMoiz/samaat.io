@@ -1,0 +1,18 @@
+{
+  // Not observed on hardware by Samaat: from qcyx (https://github.com/allansomensi/qcyx @ e3094f31bec29f6cbd0dc89bfabfe4b150956bd8) and OpenQCY-Desktop (https://github.com/GiorgioRafael/OpenQCY-Desktop @ ee7e849f2823e164dcf73726bc6ad700a9ce3281). A lead, not evidence.
+  "id": "qcy.t13-anc-2",
+  "displayName": "QCY T13 ANC 2",
+  "manufacturer": "QCY",
+  "driver": "qcy",
+  "match": {
+    // Matched against the Bluetooth name.
+    "namePattern": "^QCY[ -]T13 ANC\\s?2$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "t13-anc-2.webp",
+  "images": { "left": "t13-anc-2-left.webp", "right": "t13-anc-2-right.webp", "case": "t13-anc-2-case.webp" },
+  "notes": "Works with QCY T13 ANC 2 over QCY's control service on Bluetooth LE, which Samaat looks for nearby. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-noise-switching.md."
+}

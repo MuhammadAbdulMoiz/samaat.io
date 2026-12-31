@@ -39,7 +39,31 @@ public static class CommandRunner
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             SamaatLog.Warn("Commands", "A device command failed", ex);
-            return new CommandResult(CommandStatus.Failed, ex.Message);
+            return new CommandResult(CommandStatus.Failed, PlainReason.Of(ex));
         }
+    }
+
+    /// <summary>
+    /// The same, for a known device: what the driver logs while the command runs, and any result other than Confirmed,
+    /// go to that device's history. <paramref name="what"/> is a plain label such as "Noise control change".
+    /// </summary>
+    public static async Task<CommandResult> RunAsync(
+        string deviceId,
+        string what,
+        Func<CancellationToken, Task<CommandResult>> command,
+        TimeSpan timeout,
+        TimeProvider? time = null,
+        CancellationToken cancellationToken = default,
+        DeviceJournal? journal = null)
+    {
+        journal ??= DeviceJournal.Shared;
+        using var scope = journal.Scope(deviceId);
+        var result = await RunAsync(command, timeout, time, cancellationToken);
+        if (!result.Succeeded)
+        {
+            journal.Record(deviceId, LogLevel.Warning, $"{what}: {result.UserMessage}");
+        }
+
+        return result;
     }
 }

@@ -68,6 +68,9 @@ public interface INoiseControlFeature : IFeature
     /// <summary>ReadOnly when the device's mode can be read but Samaat can't change it yet.</summary>
     CapabilityAccess Access => CapabilityAccess.ReadWrite;
 
+    /// <summary>How long a setter may take before the caller gives up on it. Longer for earbuds that are slow to switch.</summary>
+    TimeSpan CommandTimeout => CommandRunner.DefaultTimeout;
+
     /// <summary>Raised whenever the device reports new settings, including changes made on the buds. Any thread.</summary>
     event EventHandler<NoiseControlState>? Changed;
 
@@ -125,6 +128,18 @@ public enum NoiseControlLayout
 /// <summary>Turns options into UI decisions (docs/PLAN.md, Module 2 table).</summary>
 public static class NoiseControlPresentation
 {
+    /// <summary>
+    /// How much of the outside world comes in, 0 to 1, for the rings drawn behind the earbuds: a picture of the mode,
+    /// not a measurement. Null (no noise control, or not connected) shows the full, neutral rings.
+    /// </summary>
+    public static double OutsideSound(NoiseMode? mode) => mode switch
+    {
+        NoiseMode.NoiseCancelling => 0.25,
+        NoiseMode.Adaptive => 0.45,
+        NoiseMode.Off => 0.65,
+        _ => 1,
+    };
+
     private static readonly NoiseMode[] CanonicalOrder =
         [NoiseMode.NoiseCancelling, NoiseMode.Adaptive, NoiseMode.Transparency, NoiseMode.Off];
 
@@ -148,6 +163,9 @@ public static class NoiseControlPresentation
     public static bool ShowsAmbientLevel(NoiseControlOptions options, NoiseMode mode) =>
         options.AmbientLevel is not null && mode == NoiseMode.Transparency;
 
+    /// <summary>The label where the row already says it is about noise, and there is room for one word.</summary>
+    public static string ShortLabel(NoiseMode mode) => mode == NoiseMode.NoiseCancelling ? "Cancelling" : Label(mode);
+
     public static string Label(NoiseMode mode) => mode switch
     {
         NoiseMode.NoiseCancelling => "Noise cancelling",
@@ -158,9 +176,9 @@ public static class NoiseControlPresentation
 
     public static string Description(NoiseMode mode) => mode switch
     {
-        NoiseMode.NoiseCancelling => "Block out the world",
-        NoiseMode.Adaptive => "Adjusts to your surroundings",
-        NoiseMode.Transparency => "Hear what's around you",
-        _ => "No processing",
+        NoiseMode.NoiseCancelling => "Quiets the room",
+        NoiseMode.Adaptive => "Follows the noise around you",
+        NoiseMode.Transparency => "Lets the room in",
+        _ => "Leaves the room as it is",
     };
 }

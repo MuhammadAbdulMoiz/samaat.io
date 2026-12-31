@@ -1,0 +1,17 @@
+{
+  // Not observed on hardware: model from BudsLink (https://github.com/maniacx/BudsLink @ 663e7d14, src/lib/devices/sony/deviceConfigs) and Gadgetbridge's device list (behaviour reference); protocol in docs/protocols/sony.md. A lead, not evidence.
+  "id": "sony.wi-sp600n",
+  "displayName": "WI-SP600N",
+  "manufacturer": "Sony",
+  "driver": "sony-mdr",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "WI-SP600N".
+    "namePattern": "WI-SP600N"
+  },
+  "verified": false,
+  "features": ["battery.combined", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "wi-sp600n.webp",
+  "notes": "Works with WI-SP600N over Sony's RFCOMM protocol (v1). Battery and noise mode are read-only for now. The noise mode can't be changed: no open project names it as one the command works on. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
+}

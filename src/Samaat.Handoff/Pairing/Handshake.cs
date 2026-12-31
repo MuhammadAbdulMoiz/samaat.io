@@ -40,11 +40,11 @@ public sealed record HandshakeFrame(string Kind)
         try
         {
             return JsonSerializer.Deserialize(payload, HandoffJson.Default.HandshakeFrame)
-                ?? throw new HandshakeException("The other device sent an empty message.");
+                ?? throw HandshakeException.NotUnderstood("The other device sent an empty message.");
         }
         catch (JsonException)
         {
-            throw new HandshakeException("The other device isn't speaking Samaat's protocol.");
+            throw HandshakeException.NotUnderstood("The other device isn't speaking Samaat's protocol.");
         }
     }
 
@@ -52,18 +52,26 @@ public sealed record HandshakeFrame(string Kind)
     {
         if (Kind == Refused)
         {
-            throw new HandshakeException(Error ?? "The other device refused.") { Refused = true };
+            // These words come from a device nobody has checked yet, and they go on the screen.
+            throw new HandshakeException(PeerText.Message(Error) is { Length: > 0 } reason ? reason : "The other device refused.") { Refused = true };
         }
 
-        return Kind == kind ? this : throw new HandshakeException($"Expected '{kind}' but got '{Kind}'.");
+        return Kind == kind ? this : throw HandshakeException.NotUnderstood($"Expected '{kind}' but got '{Kind}'.");
     }
 }
 
 public sealed record PairConfirmFrame(bool Accepted);
 
-/// <summary>A handshake or pairing step failed. <see cref="Exception.Message"/> is fit for the screen.</summary>
-public sealed class HandshakeException(string message) : Exception(message)
+/// <summary>A handshake or pairing step failed. <see cref="Words"/> is written for the screen.</summary>
+public sealed class HandshakeException(string message, Exception? inner = null) : Exception(message, inner)
 {
+    /// <summary>What to show: always Samaat's own words, never the system's.</summary>
+    public string Words => Message;
+
+    /// <summary>The answer made no sense. The screen says what to do about it; <paramref name="detail"/> is for the log.</summary>
+    internal static HandshakeException NotUnderstood(string detail) =>
+        new("The other device's answer made no sense to Samaat. Check that both have the newest Samaat, then try again.", new InvalidDataException(detail));
+
     /// <summary>The other side said no on purpose (as opposed to a broken connection).</summary>
     public bool Refused { get; init; }
 }
@@ -101,6 +109,9 @@ public sealed class PairingSession : IAsyncDisposable
 
     /// <summary>Store this only when <see cref="CompleteAsync"/> returned true.</summary>
     public byte[] Secret { get; }
+
+    /// <summary>True once this side accepted or declined.</summary>
+    internal bool IsAnswered => Volatile.Read(ref _decided) != 0;
 
     /// <summary>The other user's answer: true accepted, false declined or the connection dropped.</summary>
     public Task<bool> PeerDecision { get; }
@@ -197,7 +208,7 @@ public static class Handshake
         var secret = KeyDerivation.PairingSecret(shared, nonce, computerNonce);
         var code = KeyDerivation.ComparisonCode(shared, publicKey, computerKey, nonce, computerNonce);
         var (toComputer, toPhone) = KeyDerivation.PairConfirmKeys(secret, nonce, computerNonce);
-        return new PairingSession(frames, Required(reply.PeerId, "id"), reply.Name ?? "Computer", code, secret, toComputer, toPhone);
+        return new PairingSession(frames, Required(reply.PeerId, "id"), PeerText.Name(reply.Name, "Computer"), code, secret, toComputer, toPhone);
     }
 
     /// <summary>Computer: answer a <see cref="HandshakeFrame.PairStart"/> already read from the connection.</summary>
@@ -228,7 +239,7 @@ public static class Handshake
         var secret = KeyDerivation.PairingSecret(shared, phoneNonce, nonce);
         var code = KeyDerivation.ComparisonCode(shared, phoneKey, publicKey, phoneNonce, nonce);
         var (toComputer, toPhone) = KeyDerivation.PairConfirmKeys(secret, phoneNonce, nonce);
-        return new PairingSession(frames, phoneId, start.Name ?? "Phone", code, secret, toPhone, toComputer);
+        return new PairingSession(frames, phoneId, PeerText.Name(start.Name, "Phone"), code, secret, toPhone, toComputer);
     }
 
     /// <summary>Phone: open an encrypted session with a computer it's paired with.</summary>
@@ -284,13 +295,13 @@ public static class Handshake
         }
         catch (CryptographicException)
         {
-            throw new HandshakeException("The other device sent an invalid key.");
+            throw HandshakeException.NotUnderstood("The other device sent an invalid key.");
         }
     }
 
     private static T Required<T>(T? value, string what) where T : class =>
-        value ?? throw new HandshakeException($"The other device left out its {what}.");
+        value ?? throw HandshakeException.NotUnderstood($"The other device left out its {what}.");
 
     private static byte[] RequiredNonce(byte[]? nonce) =>
-        nonce is { Length: KeyDerivation.NonceLength } ? nonce : throw new HandshakeException("The other device sent a bad nonce.");
+        nonce is { Length: KeyDerivation.NonceLength } ? nonce : throw HandshakeException.NotUnderstood("The other device sent a bad nonce.");
 }

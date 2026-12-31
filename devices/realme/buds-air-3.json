@@ -1,0 +1,18 @@
+{
+  // Not observed on hardware: the name and what works come from QuickBuds' list of models confirmed by their owners (https://github.com/spizganed/QuickBuds @ 4c593a31, docs/MODELS.md). A lead, not evidence.
+  "id": "realme.buds-air-3",
+  "displayName": "realme Buds Air 3",
+  "manufacturer": "realme",
+  "driver": "oppo-spp",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "realme Buds Air 3".
+    "namePattern": "^realme Buds Air 3$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "buds-air-3.webp",
+  "images": { "left": "buds-air-3-left.webp", "right": "buds-air-3-right.webp", "case": "buds-air-3-case.webp" },
+  "notes": "Works with realme Buds Air 3 over the RFCOMM protocol OnePlus, OPPO and realme share, ported from QuickBuds. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

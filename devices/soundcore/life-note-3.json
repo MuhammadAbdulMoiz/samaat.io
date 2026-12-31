@@ -1,0 +1,18 @@
+{
+  // Not observed on hardware: name and features come from OpenSCQ30's model list (https://github.com/Oppzippy/OpenSCQ30 @ b9d2bab0, README and lib/src/devices/soundcore/a3933.rs). A lead, not evidence.
+  "id": "soundcore.life-note-3",
+  "displayName": "Life Note 3",
+  "manufacturer": "Soundcore",
+  "driver": "soundcore-spp",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "Soundcore Life Note 3".
+    "namePattern": "^(Anker )?(Soundcore )?Life Note 3$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "eq.presets"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "life-note-3.webp",
+  "images": { "left": "life-note-3-left.webp", "right": "life-note-3-right.webp", "case": "life-note-3-case.webp" },
+  "notes": "Works with Life Note 3 over Soundcore's RFCOMM protocol, ported from OpenSCQ30. Battery and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

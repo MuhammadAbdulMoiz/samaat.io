@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.VisualTree;
 using Avalonia.Styling;
 using Avalonia.Headless.XUnit;
@@ -23,7 +24,13 @@ public class MainWindowTests
         TimeProvider? time = null, IReadOnlyList<Samaat.Core.Devices.IDeviceSource>? sources = null)
     {
         // A temp-directory store, so tests never read or write the real %APPDATA% settings.
-        var settings = new SettingsStore(Path.Combine(Path.GetTempPath(), "samaat-tests-" + Guid.NewGuid().ToString("N"), "settings.json"));
+        var folder = Path.Combine(Path.GetTempPath(), "samaat-tests-" + Guid.NewGuid().ToString("N"));
+        var settings = new SettingsStore(Path.Combine(folder, "settings.json"));
+        if (time is not null)
+        {
+            ScreenshotClock.SaveHistory(folder);
+        }
+
         var viewModel = new MainWindowViewModel(new AppOptions(Simulate: true, IncludeNonAudio: false), time: time, settings: settings, profiles: profiles,
             audioShareFactory: audioShareFactory, outputSwitcher: outputSwitcher, sources: sources);
         var window = new MainWindow { DataContext = viewModel };
@@ -31,6 +38,56 @@ public class MainWindowTests
         await viewModel.RefreshDevicesAsync();
         Dispatcher.UIThread.RunJobs();
         return (window, viewModel);
+    }
+
+    [AvaloniaFact]
+    public async Task ChangeLook_OpensMakersAndModels_AndAClickPicksOneAndCloses()
+    {
+        var (window, viewModel) = await ShowAsync(DeviceProfileDb.Load(Path.Combine(AppContext.BaseDirectory, "devices")));
+        var device = viewModel.Devices[0];
+        viewModel.SelectDeviceCommand.Execute(device);
+        Pump();
+        var key = window.GetVisualDescendants().OfType<Button>().First(b => AutomationProperties.GetName(b) == "Change look" && b.IsEffectivelyVisible);
+        MenuItem Item(string label) => window.GetVisualDescendants().OfType<MenuItem>().Single(m => m.DataContext is LookOptionViewModel o && o.Label == label);
+        static void Pump()
+        {
+            for (var i = 0; i < 5; i++)
+            {
+                Dispatcher.UIThread.RunJobs();
+                AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            }
+        }
+
+        void Open()
+        {
+            key.Flyout!.ShowAt(key);
+            Pump();
+        }
+
+        void Click(string label)
+        {
+            var item = Item(label);
+            var at = item.TranslatePoint(new Point(item.Bounds.Width / 2, item.Bounds.Height / 2), window)!.Value;
+            window.MouseMove(at);
+            window.MouseDown(at, MouseButton.Left);
+            window.MouseUp(at, MouseButton.Left);
+            Pump();
+        }
+
+        Open();
+        Click("Another model");
+        Click("HUAWEI");
+        Click("HUAWEI FreeBuds 7");
+        Assert.False(key.Flyout!.IsOpen);
+        Assert.True(device.ShowArtworkParts);
+
+        Open();
+        Click("Purple");
+        Assert.False(key.Flyout.IsOpen);
+        Open();
+        Assert.True(((LookOptionViewModel)Item("Purple").DataContext!).ShowsRing);
+        window.Close();
+        await viewModel.DisposeAsync();
     }
 
     [AvaloniaFact]
@@ -122,7 +179,7 @@ public class MainWindowTests
     }
 
     [AvaloniaFact]
-    public async Task RailShowsEachPartWithItsLevel_WhenTheProfileHasPartImages()
+    public async Task HeroShowsEachPartWithItsLevel_WhenTheProfileHasPartImages()
     {
         // A profile for the simulated buds whose three part images are copies of a shipped photo.
         var dir = Path.Combine(Path.GetTempPath(), "samaat-tests-" + Guid.NewGuid().ToString("N"));
@@ -141,13 +198,11 @@ public class MainWindowTests
         var (window, viewModel) = await ShowAsync(DeviceProfileDb.Load(dir), time: new Microsoft.Extensions.Time.Testing.FakeTimeProvider());
 
         List<string> VisibleNames() => window.GetVisualDescendants().OfType<Control>()
-            // The Overview battery tiles carry the same names; this test is about the rail.
-            .Where(c => !c.Classes.Contains("figureTile"))
             .Where(c => c.IsEffectivelyVisible && AutomationProperties.GetName(c) is { } n && (n.StartsWith("Left bud,") || n.StartsWith("Right bud,") || n.StartsWith("Case,")))
             .Select(c => AutomationProperties.GetName(c)!).ToList();
 
         // The simulator starts its buds at 93% and 81% and its case at 64%, none charging.
-        Assert.Equal(["Left bud, 93 percent", "Right bud, 81 percent", "Case, 64 percent"], VisibleNames());
+        Assert.Equal(["Left bud, 93 percent", "Case, 64 percent", "Right bud, 81 percent"], VisibleNames());
 
         viewModel.SelectDeviceCommand.Execute(viewModel.Devices.Single(d => d.Name == "Simulated Buds Lite")); // no profile
         Dispatcher.UIThread.RunJobs();
@@ -222,6 +277,8 @@ public class MainWindowTests
     {
         var (window, viewModel) = await ShowForScreenshotsAsync();
         var directory = Environment.GetEnvironmentVariable("SAMAAT_SCREENSHOTS");
+        // Still pictures: the connect ring runs for longer than a frame waits. Settings itself is shown with its default.
+        viewModel.Settings.ReduceMotion = true;
         // The docs know the simulated devices without their "sim-" prefix.
         static string FileName(DeviceViewModel d) => d.Device.Identity.Id.Replace("sim-", "");
 
@@ -246,7 +303,7 @@ public class MainWindowTests
             foreach (var device in viewModel.Devices.ToList())
             {
                 viewModel.SelectDeviceCommand.Execute(device);
-                foreach (var section in Enum.GetValues<AppSection>().Where(s => s != AppSection.Settings))
+                foreach (var section in Enum.GetValues<AppSection>().Where(s => s is not (AppSection.Settings or AppSection.Help or AppSection.WhatsNew)))
                 {
                     viewModel.NavigateCommand.Execute(section);
                     var page = section == AppSection.Overview ? "" : $"-{section.ToString().ToLowerInvariant()}";
@@ -265,7 +322,9 @@ public class MainWindowTests
             Dispatcher.UIThread.RunJobs();
 
             viewModel.NavigateCommand.Execute(AppSection.Settings);
+            viewModel.Settings.ReduceMotion = false;
             Capture("settings");
+            viewModel.Settings.ReduceMotion = true;
 
             // The other layouts: Focus for each device (and one "More" page), then Glance.
             viewModel.SetDashboardCommand.Execute(DashboardView.Focus);

@@ -1,0 +1,17 @@
+{
+  // Not observed on hardware: the name and what works come from QuickBuds' list of models confirmed by their owners (https://github.com/spizganed/QuickBuds @ 4c593a31, docs/MODELS.md). A lead, not evidence.
+  "id": "oneplus.bulletswireless-z2-anc",
+  "displayName": "OnePlus BulletsWireless Z2 ANC",
+  "manufacturer": "OnePlus",
+  "driver": "oppo-spp",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "OnePlus BulletsWireless Z2 ANC".
+    "namePattern": "^OnePlus BulletsWireless Z2 ANC$"
+  },
+  "verified": false,
+  "features": ["battery.combined"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "bulletswireless-z2-anc.webp",
+  "notes": "Works with OnePlus BulletsWireless Z2 ANC over the RFCOMM protocol OnePlus, OPPO and realme share, ported from QuickBuds. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

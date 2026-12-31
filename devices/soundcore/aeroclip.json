@@ -1,0 +1,24 @@
+{
+  // Not observed on hardware: name and features come from OpenSCQ30's model list (https://github.com/Oppzippy/OpenSCQ30 @ b9d2bab0, README and lib/src/devices/soundcore/a3388.rs). A lead, not evidence.
+  "id": "soundcore.aeroclip",
+  "displayName": "Soundcore AeroClip",
+  "manufacturer": "Soundcore",
+  "driver": "soundcore-spp",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "Soundcore AeroClip".
+    "namePattern": "^(Anker )?(Soundcore )?AeroClip$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case", "eq.presets"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "aeroclip.webp",
+  "images": { "left": "aeroclip-left.webp", "right": "aeroclip-right.webp", "case": "aeroclip-case.webp" },
+  "colours": [
+    { "name": "Rosy Brown", "swatch": "#a87f70" },
+    { "name": "Midnight", "swatch": "#26282d", "image": "aeroclip.midnight.webp", "images": { "left": "aeroclip.midnight-left.webp", "right": "aeroclip.midnight-right.webp", "case": "aeroclip.midnight-case.webp" } },
+    { "name": "Glacier Blue", "swatch": "#a9c3d6", "image": "aeroclip.glacier-blue.webp", "images": { "left": "aeroclip.glacier-blue-left.webp", "right": "aeroclip.glacier-blue-right.webp", "case": "aeroclip.glacier-blue-case.webp" } },
+    { "name": "Champagne Mist", "swatch": "#dcccb2", "image": "aeroclip.champagne-mist.webp", "images": { "left": "aeroclip.champagne-mist-left.webp", "right": "aeroclip.champagne-mist-right.webp", "case": "aeroclip.champagne-mist-case.webp" } }
+  ],
+  "notes": "Works with Soundcore AeroClip over Soundcore's RFCOMM protocol, ported from OpenSCQ30. Battery and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

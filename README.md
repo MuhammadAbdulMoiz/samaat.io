@@ -64,7 +64,7 @@ Every earbud brand ships its own app, and most only run on a phone. Samaat works
     </td>
     <td width="50%" valign="top">
       <b>Paired by a code</b><br />
-      <sub>Pair the phone and the computer once by comparing a 6-digit code. They talk over your Wi-Fi with an encrypted link: no account, no server.</sub>
+      <sub>Pair the phone and the computer once by comparing a 6-digit code. They talk over your Wi-Fi, or straight over Bluetooth when they share no network, with an encrypted link: no account, no server.</sub>
     </td>
   </tr>
   <tr>
@@ -74,7 +74,7 @@ Every earbud brand ships its own app, and most only run on a phone. Samaat works
     </td>
     <td width="50%" valign="top">
       <b>Stays out of the way</b><br />
-      <sub>Tray icon with battery levels, low-battery notifications, start with Windows, three layouts (Studio, Focus, Glance), dark and light themes, and reduced motion.</sub>
+      <sub>Battery level and charging on the tray icon, next to the clock; low-battery notifications, start with Windows, three layouts (Studio, Focus, Glance), dark and light themes, and reduced motion.</sub>
     </td>
   </tr>
 </table>
@@ -106,6 +106,7 @@ dotnet run --project src/Samaat.App -f net10.0
 | `--simulate=empty` | Simulate no earbuds at all, to see the empty states |
 | `--all-devices` | List every paired Bluetooth device, not only audio devices |
 | `--minimized` | Start in the tray |
+| `--multi-instance` | Run beside a copy that is already open. Without it, a second launch brings the running window forward and exits |
 
 To check what Samaat detects on real hardware without the UI, run the console tool:
 
@@ -121,12 +122,49 @@ The phone app lives in its own repo, **[samaat-mobile](https://github.com/Muhamm
 |---|---|---|---|
 | **Audionic ParadoX-E** | Jieli RCSP over BLE | Battery per bud, noise control, EQ presets | [2026-11-03](docs/hardware-tests/2026-11-03-audionic-paradox-e.md) |
 | **realme Buds T200 Lite** | Google Fast Pair message stream | Battery per bud (case when it reports one), firmware version | [2026-11-03](docs/hardware-tests/2026-11-03-realme-buds-t200-lite.md) |
-| **Bose QC Headphones** | Bose BMAP over RFCOMM | Current noise mode (read only), Windows battery | [2026-11-05](docs/hardware-tests/2026-11-05-bose-qc-headphones.md) |
+| **Bose QC Headphones** | Bose BMAP over RFCOMM | Battery and noise mode (Quiet, Aware); switching isn't tried on a real one yet | [2026-11-05](docs/hardware-tests/2026-11-05-bose-qc-headphones.md) |
+| **CMF Buds** | Nothing's RFCOMM protocol | Battery per bud and case, noise control, EQ presets | [2026-11-06](docs/hardware-tests/2026-11-06-cmf-buds.md) |
 | **Zero Lifestyle Quantum Zbuds** | Windows only (no vendor protocol found) | Overall battery, connect, share audio | [2026-11-02](docs/hardware-tests/2026-11-02-quantum.md) |
 | **Microsoft Modern Wireless Headset** | Windows only | Overall battery, connect, share audio | – |
 | **Any Fast Pair earbuds** | Google Fast Pair message stream | Battery, when the earbuds report it | – |
 | **Any Jieli earbuds** | Jieli RCSP over BLE | What the earbuds list when asked | – |
+| **Any earbuds with an Airoha control service** | Airoha RACE | Battery | – |
 | **Anything else paired** | Windows | Overall battery, connect, share audio | – |
+
+**243 more models, not yet tried by us.** Samaat reads their battery, and on most it shows and changes the noise mode, the way other open source projects do. Those projects or their users ran nearly all of them on real earbuds ([what each one shows](docs/decisions/2026-12-30-more-earbuds.md), [which ones can be switched](docs/decisions/2026-12-30-noise-switching.md)). Under the control it says so when nobody has tried a model with Samaat.
+
+<details>
+<summary>See all 243 by brand</summary>
+
+| Brand | Models | |
+|---|---|---|
+| **1MORE** | 2 | SonoFlow, SonoFlow S |
+| **Baseus** | 4 | Bass BC1, Bass BP1 Pro ANC, Bass BP1 Ultra, Bowie MC1 |
+| **boAt** | 1 | Nirvana Lucid |
+| **Bose** | 12 | Noise Cancelling Headphones 700, QuietComfort 35, QuietComfort 35 II, QuietComfort 45, QuietComfort Earbuds, QuietComfort Earbuds II, QuietComfort Headphones (2nd Gen), QuietComfort Ultra Earbuds (2nd Gen), QuietComfort Ultra Headphones, QuietComfort Ultra Headphones (2nd Gen), Sport Earbuds, Ultra Open Earbuds |
+| **Cambridge Audio** | 1 | Melomania A100 |
+| **Denon** | 1 | PerL Pro |
+| **EarFun** | 6 | Air Pro 4, Air Pro 4+, Air Pro 4i, Air S, Free Pro 3, Tune Pro |
+| **EDIFIER** | 1 | X5 Pro |
+| **HONOR** | 6 | Earbuds 2, Earbuds 2 Lite, Earbuds 2 SE, Earbuds 3 Pro, Earbuds S2, Earbuds X10 Pro |
+| **HUAWEI** | 15 | FreeBuds 3, FreeBuds 4i, FreeBuds 5i, FreeBuds 6i, FreeBuds 7, FreeBuds 7i, FreeBuds Pro 4, FreeBuds Pro 5, FreeBuds SE, FreeBuds SE 2, FreeBuds SE 4 ANC, FreeClip, FreeClip 2, FreeLace Pro, FreeLace Pro 2 |
+| **JBL** | 7 | Live Buds 3, Tune 230NC TWS, Tune 780NC, Tune Beam 2, Tune Buds, Wave Beam 2, Wave Buds 2 |
+| **MOONDROP** | 4 | EDGE, PILL, Pudding, Space Travel 2 |
+| **Nothing** | 18 | CMF Buds 2, CMF Buds 2 Plus, CMF Buds 2a, CMF Buds Neo, CMF Buds Pro, CMF Buds Pro 2, CMF Headphone Pro, CMF Neckband Pro, Ear, Ear (1), Ear (2), Ear (3), Ear (3a), Ear (a), Ear (open), Ear (stick), Headphone (1), Headphone (a) |
+| **OnePlus** | 18 | Buds 3, Buds 4, Buds Ace, Buds Clip, Buds Pro 2, Buds Pro 2R, Buds Pro 3, Buds Pro 4, Buds Z2, Bullets Wireless Z3, BulletsWireless Z2 ANC, Nord Buds 2, Nord Buds 2r, Nord Buds 3, Nord Buds 3 Pro, Nord Buds 3r, Nord Buds 4, Nord Buds 4 Pro |
+| **OPPO** | 13 | Enco Air2 Pro, Enco Air3 Pro, Enco Air3i, Enco Air5, Enco Air5 Pro, Enco Buds, Enco Buds2, Enco Buds2 Pro, Enco Buds3 Pro, Enco Free2, Enco Free3, Enco X, Enco X4 |
+| **oraimo** | 1 | FreePods 4 |
+| **QCY** | 8 | AilyBuds Pro, H3 Pro, MeloBuds N30, MeloBuds N65, MeloBuds N70, MeloBuds Pro, T13 ANC 2, T18 |
+| **realme** | 25 | Buds Air 3, Buds Air 3 Neo, Buds Air 3S, Buds Air 5, Buds Air 5 Pro, Buds Air Pro, Buds Air6, Buds Air6 Pro, Buds Air7, Buds Air7 Pro, Buds Air8, Buds Air8 Pro, Buds Clip, Buds Q2s, Buds T01, Buds T100, Buds T110, Buds T200, Buds T200x, Buds T300, Buds T310, Buds T500, Buds T500 Pro, Buds Wireless 3, Buds Wireless 5 ANC |
+| **Samsung** | 13 | Galaxy Buds, Galaxy Buds Core, Galaxy Buds FE, Galaxy Buds Live, Galaxy Buds Pro, Galaxy Buds+, Galaxy Buds2, Galaxy Buds2 Pro, Galaxy Buds3, Galaxy Buds3 FE, Galaxy Buds3 Pro, Galaxy Buds4, Galaxy Buds4 Pro |
+| **Sennheiser** | 8 | ACCENTUM, ACCENTUM Plus, ACCENTUM True Wireless, HDB 630, MOMENTUM 4, MOMENTUM 5, MOMENTUM True Wireless 3, MOMENTUM True Wireless 4 |
+| **Sony** | 25 | LinkBuds, LinkBuds Fit, LinkBuds S, MDR-XB950BT, ULT WEAR, WF-1000XM3, WF-1000XM4, WF-1000XM5, WF-1000XM6, WF-C500, WF-C510, WF-C700N, WF-C710N, WF-SP800N, WH-1000XM2, WH-1000XM3, WH-1000XM4, WH-1000XM5, WH-1000XM6, WH-CH520, WH-CH720N, WH-XB900N, WH-XB910N, WI-C100, WI-SP600N |
+| **Soundcore** | 43 | A20i, AeroClip, C30i, C50i, Liberty 2 Pro, Liberty 2 Pro+, Liberty 3 Pro, Liberty 4, Liberty 4 NC, Liberty 4 Pro, Liberty 5, Liberty Air 2 Pro, Life 2 Neo, Life A2 NC, Life Dot 2 NC, Life Dot 2S, Life Note 3, Life Note 3S, Life P2 Mini, Life P3, Life Q30, Life Q35, Life Tune, Life Tune Pro, P20i, P25i, P30i, P31i, P40i, Q11i, Q20i, R50i, R50i NC, R60i NC, Sleep A30, Space 2, Space A40, Space One, Space One Pro, Space Q45, Sport X20, V20i, Vortex |
+| **SOUNDPEATS** | 9 | Air4 Pro, Air5, Air5 Pro+, Aura Nebula, C30, Clip1, H3, POP Clip2, T3 Pro |
+| **Technics** | 1 | EAH-AZ100 |
+| **TRUEFREE** | 1 | Clip C10 |
+
+</details>
 
 Protocol notes are in [`docs/protocols`](docs/protocols). Adding a model is a JSON file in [`devices/`](devices/README.md). No model is marked `verified` in the catalog yet: that needs the full hardware checklist in [CONTRIBUTING.md](CONTRIBUTING.md), and until then the app says "recognised, not yet verified on hardware".
 
@@ -158,7 +196,7 @@ Module pages: [battery](docs/modules/battery.md), [noise control](docs/modules/n
 
 ```bash
 dotnet build Samaat.slnx    # warnings are errors
-dotnet test Samaat.slnx     # over 1,000 tests, about a minute
+dotnet test Samaat.slnx     # over 1,300 tests, about two minutes
 ```
 
 We work test-first: write a failing test, make it pass, then refactor ([STATUS.md §4](docs/STATUS.md#4-working-on-samaat-tdd)). CI runs the same two commands on Ubuntu and Windows for every pull request.
@@ -187,7 +225,7 @@ Bug reports with the Diagnostics tab's **Copy report** are the most useful thing
 
 ## Privacy
 
-Samaat needs no account and no server. The phone link stays on your local network over an encrypted connection, and paired phones are stored encrypted on your computer (DPAPI on Windows).
+Samaat needs no account and no server. The phone link stays between your two devices, on your local network or over Bluetooth, and is encrypted; and paired phones are stored encrypted on your computer (DPAPI on Windows).
 
 ## Licence
 

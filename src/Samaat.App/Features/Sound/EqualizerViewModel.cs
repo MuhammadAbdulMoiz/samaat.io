@@ -50,6 +50,11 @@ public sealed partial class EqualizerViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<EqPresetOptionViewModel> Presets { get; } = [];
 
+    /// <summary>What the curves are, when the earbuds reported any.</summary>
+    public string IntroText => Presets.Any(p => p.HasCurve)
+        ? "Presets stored on the earbuds. Low notes are on the left, high notes on the right."
+        : "Presets stored on the earbuds";
+
     /// <summary>The last command, so callers (and tests) can await it.</summary>
     public Task PendingCommand { get; private set; } = Task.CompletedTask;
 
@@ -88,7 +93,7 @@ public sealed partial class EqualizerViewModel : ObservableObject, IDisposable
         ErrorText = null;
         UpdateStatus();
 
-        var result = await CommandRunner.RunAsync(ct => _feature!.SetPresetAsync(presetId, ct), CommandRunner.DefaultTimeout, _time);
+        var result = await CommandRunner.RunAsync(_device.Identity.Id, "Equalizer change", ct => _feature!.SetPresetAsync(presetId, ct), CommandRunner.DefaultTimeout, _time);
 
         _busy--;
         IsBusy = _busy > 0;
@@ -152,6 +157,11 @@ public sealed partial class EqPresetOptionViewModel : ObservableObject
     public EqPreset Preset { get; }
 
     public string Label => Preset.Name;
+
+    public IReadOnlyList<int> Gains => Preset.Gains;
+
+    /// <summary>Only the earbuds know a preset's shape; without it the tile is its name alone.</summary>
+    public bool HasCurve => Gains.Count > 1;
 
     public IAsyncRelayCommand SelectCommand { get; }
 

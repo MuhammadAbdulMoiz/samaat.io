@@ -26,6 +26,8 @@ public sealed class WindowsDeviceSource : IDeviceSource
 
     // shortcut: a 3 s cap keeps driverless models quick to appear when the probe fails; raise it if real fallback buds need longer to answer
     private static readonly TimeSpan FallbackProbeBudget = TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan LateBatteryDelay = TimeSpan.FromSeconds(10);
+    private readonly CancellationTokenSource _disposeCts = new();
 
     private static readonly string[] AepProperties = [ContainerIdProperty, ManufacturerProperty, ModelNameProperty];
 
@@ -72,27 +74,16 @@ public sealed class WindowsDeviceSource : IDeviceSource
             var seen = new HashSet<string>();
             foreach (var info in classic)
             {
-                if (_devices.TryGetValue(info.Id, out var existing))
+                try
                 {
-                    if (DriverRetry.CanReuse(existing))
-                    {
-                        seen.Add(info.Id);
-                        continue;
-                    }
-
-                    // No battery yet, or its vendor driver failed: rebuild so a Refresh can pick them up.
-                    await RemoveAsync(info.Id);
+                    await RefreshDeviceAsync(info, bleByContainer, seen, cancellationToken);
                 }
-
-                var device = await CreateDeviceAsync(info, bleByContainer, cancellationToken);
-                if (device is not null)
+                catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
                 {
-                    _devices[info.Id] = device;
-                    seen.Add(info.Id);
-                    if (DriverRetry.NeedsDriverRetry(device))
-                    {
-                        _reconnectWatches[info.Id] = DriverRetry.WatchForReconnect(device, RaiseIfEnumerated);
-                    }
+                    // One failing device must not hide the others; it is simply absent this round.
+                    SamaatLog.Error("Windows Bluetooth", $"Couldn't read {info.Name}", ex);
+                    DeviceJournal.Shared.Record(info.Id, LogLevel.Error, "Setup failed", error: ex);
+                    await RemoveAsync(info.Id);
                 }
             }
 
@@ -108,6 +99,59 @@ public sealed class WindowsDeviceSource : IDeviceSource
             _discoverLock.Release();
         }
     }
+
+    private async Task RefreshDeviceAsync(
+        DeviceInformation info,
+        IReadOnlyDictionary<Guid, string> bleByContainer,
+        HashSet<string> seen,
+        CancellationToken cancellationToken)
+    {
+        if (_devices.TryGetValue(info.Id, out var existing))
+        {
+            if (DriverRetry.CanReuse(existing) && !existing.SessionStale)
+            {
+                seen.Add(info.Id);
+                return;
+            }
+
+            // No battery yet, or its vendor driver failed: rebuild so a Refresh can pick them up.
+            // A session that died with the connection is rebuilt too.
+            DeviceJournal.Shared.Record(info.Id, LogLevel.Info, existing.SessionStale ? "Reopening the driver after a reconnect"
+                : DriverRetry.NeedsDriverRetry(existing) ? "Retrying the driver" : "Looking again for a battery level");
+            await RemoveAsync(info.Id);
+        }
+
+        var device = await CreateDeviceAsync(info, bleByContainer, cancellationToken);
+        if (device is not null)
+        {
+            _devices[info.Id] = device;
+            seen.Add(info.Id);
+            if (DriverRetry.NeedsDriverRetry(device))
+            {
+                _reconnectWatches[info.Id] = DriverRetry.WatchForReconnect(device, RaiseIfEnumerated);
+            }
+            else if (DriverRetry.NeedsRebuildOnReconnect(device))
+            {
+                _reconnectWatches[info.Id] = DriverRetry.WatchForReconnect(device, () =>
+                {
+                    device.SessionStale = true;
+                    RaiseIfEnumerated();
+                });
+            }
+            else if (device.GetFeature<IBatteryFeature>() is null)
+            {
+                _reconnectWatches[info.Id] = DriverRetry.WatchForReconnect(device, RaiseLater);
+            }
+        }
+    }
+
+    // Windows publishes the battery level a few seconds after the link comes up, so look again then, once.
+    private void RaiseLater() =>
+        _ = SamaatLog.Guard("Windows Bluetooth", "Rechecking the battery after a reconnect", async () =>
+        {
+            await Task.Delay(LateBatteryDelay, _time, _disposeCts.Token);
+            RaiseIfEnumerated();
+        });
 
     private async Task<WindowsEarbudDevice?> CreateDeviceAsync(
         DeviceInformation info,
@@ -126,6 +170,30 @@ public sealed class WindowsDeviceSource : IDeviceSource
             return null;
         }
 
+        // Everything built before a failure is released here; on success WindowsEarbudDevice owns it.
+        var owned = new List<object> { bluetooth };
+        try
+        {
+            return await BuildDeviceAsync(info, bluetooth, bleByContainer, owned, cancellationToken);
+        }
+        catch (Exception)
+        {
+            for (var i = owned.Count - 1; i >= 0; i--)
+            {
+                await WindowsEarbudDevice.DisposeQuietlyAsync(owned[i]);
+            }
+
+            throw;
+        }
+    }
+
+    private async Task<WindowsEarbudDevice?> BuildDeviceAsync(
+        DeviceInformation info,
+        BluetoothDevice bluetooth,
+        IReadOnlyDictionary<Guid, string> bleByContainer,
+        List<object> owned,
+        CancellationToken cancellationToken)
+    {
         var containerId = WindowsSelectors.TryReadContainerId(info.Properties);
 
         var ids = await ReadVidPidAsync(containerId, cancellationToken);
@@ -133,6 +201,9 @@ public sealed class WindowsDeviceSource : IDeviceSource
             info.Name, bluetooth.Name, bluetooth.ClassOfDevice.RawValue, ids, await ReadServiceUuidsAsync(bluetooth, cancellationToken), info.Properties);
         var name = signals.Name;
         var resolution = _registry.Resolve(signals);
+        // From here on, what the driver logs is this device's history too.
+        using var journal = DeviceJournal.Shared.Scope(info.Id);
+        DeviceJournal.Shared.Record(info.Id, LogLevel.Info, $"Identified: {resolution.Description}");
 
         // For a driver-resolved device one deadline covers all BLE work: the standard battery probe,
         // the by-address connection and the whole driver session.
@@ -140,7 +211,7 @@ public sealed class WindowsDeviceSource : IDeviceSource
         var isDriver = resolution.Kind == DriverResolutionKind.Driver;
         if (isDriver)
         {
-            budget.CancelAfter(resolution.ProtocolFallback ? FallbackProbeBudget : DriverBudget);
+            budget.CancelAfter(resolution.ProtocolFallback ? FallbackProbeBudget : resolution.Driver?.OpenBudget ?? DriverBudget);
         }
 
         var bleToken = isDriver ? budget.Token : cancellationToken;
@@ -154,7 +225,12 @@ public sealed class WindowsDeviceSource : IDeviceSource
                 if (le is not null)
                 {
                     gatt = new WinRtGattClient(le);
+                    owned.Add(gatt);
                     battery = await GattBatteryFeature.CreateAsync(gatt, _time, bleToken);
+                    if (battery is not null)
+                    {
+                        owned.Add(battery);
+                    }
                 }
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
@@ -169,10 +245,27 @@ public sealed class WindowsDeviceSource : IDeviceSource
         {
             var fallback = gatt is null ? await ConnectLowEnergyByAddressAsync(bluetooth.BluetoothAddress, budget.Token) : null;
             gatt ??= fallback;
+            if (fallback is not null)
+            {
+                owned.Add(fallback);
+            }
 
             // A driver supersedes the generic battery sources.
-            var opened = await driver.OpenAsync(new DriverContext(signals, entry, new WinRtDeviceTransports(bluetooth, gatt), _time), budget.Token);
+            var started = _time.GetTimestamp();
+            IReadOnlyList<IFeature> opened;
+            try
+            {
+                opened = await driver.OpenAsync(new DriverContext(signals, entry, new WinRtDeviceTransports(bluetooth, gatt), _time), budget.Token);
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                DeviceJournal.Shared.Record(info.Id, LogLevel.Warning, $"The {driver.DisplayName} driver ran out of time");
+                throw;
+            }
+
+            DeviceJournal.Shared.Record(info.Id, opened.Count > 0 ? LogLevel.Info : LogLevel.Warning, DriverOutcome.Describe(driver.DisplayName, opened, _time.GetElapsedTime(started)));
             features.AddRange(opened);
+            owned.AddRange(opened);
             if (opened.Count > 0)
             {
                 tier = SupportTier.Full;
@@ -193,6 +286,10 @@ public sealed class WindowsDeviceSource : IDeviceSource
         if (battery is null && !features.Any(f => f is IBatteryFeature) && containerId is { } c)
         {
             battery = await OsBatteryFeature.CreateAsync(c, _time, cancellationToken);
+            if (battery is not null)
+            {
+                owned.Add(battery);
+            }
         }
 
         if (battery is not null)
@@ -205,6 +302,7 @@ public sealed class WindowsDeviceSource : IDeviceSource
         {
             pcLink = new WindowsPcLinkFeature(linkContainer, _time);
             features.Add(pcLink);
+            owned.Add(pcLink);
         }
 
         var identity = new DeviceIdentity(
@@ -337,8 +435,10 @@ public sealed class WindowsDeviceSource : IDeviceSource
             watch.Dispose();
         }
 
-        await _devices[id].DisposeAsync();
-        _devices.Remove(id);
+        if (_devices.Remove(id, out var device))
+        {
+            await WindowsEarbudDevice.DisposeQuietlyAsync(device);
+        }
     }
 
     private void RaiseIfEnumerated()
@@ -351,23 +451,37 @@ public sealed class WindowsDeviceSource : IDeviceSource
 
     public async ValueTask DisposeAsync()
     {
+        await _disposeCts.CancelAsync();
         if (_pairedWatcher.Status is DeviceWatcherStatus.Started or DeviceWatcherStatus.EnumerationCompleted)
         {
             _pairedWatcher.Stop();
         }
 
-        foreach (var watch in _reconnectWatches.Values)
+        // Never touch the maps while a refresh may be iterating them; the process is exiting if this times out.
+        if (!await _discoverLock.WaitAsync(TimeSpan.FromSeconds(2)))
         {
-            watch.Dispose();
+            SamaatLog.Warn("Windows Bluetooth", "A refresh was still running at shutdown; skipping cleanup");
+            return;
         }
 
-        _reconnectWatches.Clear();
-        foreach (var device in _devices.Values)
+        try
         {
-            await device.DisposeAsync();
-        }
+            foreach (var watch in _reconnectWatches.Values)
+            {
+                watch.Dispose();
+            }
 
-        _devices.Clear();
-        _discoverLock.Dispose();
+            _reconnectWatches.Clear();
+            foreach (var device in _devices.Values)
+            {
+                await WindowsEarbudDevice.DisposeQuietlyAsync(device);
+            }
+
+            _devices.Clear();
+        }
+        finally
+        {
+            _discoverLock.Release();
+        }
     }
 }

@@ -1,0 +1,22 @@
+{
+  // Not observed on hardware: the name and what works come from QuickBuds' list of models confirmed by their owners (https://github.com/spizganed/QuickBuds @ 4c593a31, docs/MODELS.md). A lead, not evidence.
+  "id": "realme.buds-air7",
+  "displayName": "realme Buds Air7",
+  "manufacturer": "realme",
+  "driver": "oppo-spp",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "realme Buds Air7".
+    "namePattern": "^realme Buds Air7$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "buds-air7.webp",
+  "images": { "left": "buds-air7-left.webp", "right": "buds-air7-right.webp", "case": "buds-air7-case.webp" },
+  "colours": [
+    { "name": "Lavender Purple", "swatch": "#b6a5dc" },
+    { "name": "Moss Green", "swatch": "#7c8f72", "image": "buds-air7.moss-green.webp", "images": { "left": "buds-air7.moss-green-left.webp", "right": "buds-air7.moss-green-right.webp", "case": "buds-air7.moss-green-case.webp" } }
+  ],
+  "notes": "Works with realme Buds Air7 over the RFCOMM protocol OnePlus, OPPO and realme share, ported from QuickBuds. The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
+}

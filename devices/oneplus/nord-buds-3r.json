@@ -1,0 +1,22 @@
+{
+  // Not observed on hardware: the name and what works come from QuickBuds' list of models confirmed by their owners (https://github.com/spizganed/QuickBuds @ 4c593a31, docs/MODELS.md). A lead, not evidence.
+  "id": "oneplus.nord-buds-3r",
+  "displayName": "OnePlus Nord Buds 3r",
+  "manufacturer": "OnePlus",
+  "driver": "oppo-spp",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "OnePlus Nord Buds 3r".
+    "namePattern": "^OnePlus Nord Buds 3r$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "nord-buds-3r.webp",
+  "images": { "left": "nord-buds-3r-left.webp", "right": "nord-buds-3r-right.webp", "case": "nord-buds-3r-case.webp" },
+  "colours": [
+    { "name": "Aura Blue", "swatch": "#93b3dc" },
+    { "name": "Ash Black", "swatch": "#2c2e32", "image": "nord-buds-3r.ash-black.webp", "images": { "left": "nord-buds-3r.ash-black-left.webp", "right": "nord-buds-3r.ash-black-right.webp", "case": "nord-buds-3r.ash-black-case.webp" } }
+  ],
+  "notes": "Works with OnePlus Nord Buds 3r over the RFCOMM protocol OnePlus, OPPO and realme share, ported from QuickBuds. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

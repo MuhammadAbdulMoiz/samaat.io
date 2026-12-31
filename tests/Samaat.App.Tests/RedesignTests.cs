@@ -180,13 +180,13 @@ public class RedesignShellTests
     }
 
     [AvaloniaFact]
-    public async Task DeviceRail_StacksAboveTheWorkspace_BelowSevenHundredSixtyOfContent()
+    public async Task Tabs_MoveUnderTheName_WhenTheWindowIsNarrow()
     {
         var (window, vm) = await ShowAsync(1180);
-        var layout = window.FindControl<SplitPanel>("DeviceLayout")!;
+        var layout = window.FindControl<SplitPanel>("DeviceHeader")!;
         Assert.False(layout.IsStacked);
 
-        window.Width = 800;
+        window.Width = 700;
         Pump();
 
         Assert.True(layout.IsStacked);
@@ -277,7 +277,7 @@ public class RedesignShellTests
         var pro = vm.Devices.Single(d => d.Name == "Simulated Buds Pro");
         var headset = vm.Devices.Single(d => d.Name == "Simulated Headset");
 
-        Assert.Equal(["Lowest bud"], headset.ShownFigures.Select(f => f.Label));
+        Assert.Equal(["Battery"], headset.ShownFigures.Select(f => f.Label));
         Assert.False(headset.ShowsComponentFigures);
         Assert.Equal("Left, right and case aren't reported for this device", headset.BatteryReasonText);
         Assert.Equal(["Lowest bud", "Left bud", "Right bud", "Case"], pro.ShownFigures.Select(f => f.Label));
@@ -289,7 +289,8 @@ public class RedesignShellTests
         vm.SelectDeviceCommand.Execute(headset);
         Pump();
         var visible = All<TextBlock>(window).Where(t => t.IsEffectivelyVisible).Select(t => t.Text).ToList();
-        Assert.Contains("Lowest bud", visible);
+        Assert.Contains("Battery", visible);
+        Assert.DoesNotContain("Lowest bud", visible);
         Assert.DoesNotContain("Right bud", visible);
         Assert.DoesNotContain("Case", visible);
 
@@ -309,7 +310,7 @@ public class RedesignShellTests
 
         var toggles = All<ToggleButton>(window).Where(t => t.Classes.Contains("disclosure")).ToList();
         var names = toggles.Select(AutomationProperties.GetName).ToList();
-        Assert.Equal(["Battery · 3 more features","Noise control · 7 features", "Equalizer · 1 feature", "Connections · 4 features", "Technical details", "Event log"], names);
+        Assert.Equal(["Battery · 3 more features","Noise control · 7 features", "Equalizer · 1 feature", "Connections · 4 features", "History", "Technical details", "Event log"], names);
         Assert.All(toggles, t => Assert.False(t.IsChecked));
 
         IEnumerable<string?> Visible() => All<TextBlock>(window).Where(t => t.IsEffectivelyVisible).Select(t => t.Text);
@@ -340,13 +341,13 @@ public class RedesignShellTests
             Pump();
         }
 
-        PressSpace(toggles[4]);
-        Assert.True(toggles[4].IsChecked);
+        PressSpace(toggles[5]);
+        Assert.True(toggles[5].IsChecked);
         Assert.Contains("Device ID", Visible());
 
         var eventsBefore = Visible().Count();
-        PressSpace(toggles[5]);
-        Assert.True(toggles[5].IsChecked);
+        PressSpace(toggles[6]);
+        Assert.True(toggles[6].IsChecked);
         Assert.True(Visible().Count() > eventsBefore, "opening the event log shows its entries");
         await CloseAsync(window, vm);
     }
@@ -373,7 +374,7 @@ public class RedesignShellTests
             Assert.Contains(name, rows);
         }
 
-        Assert.Matches(@"^Battery \d+ percent$", AutomationProperties.GetName(Named(window, pro.BatteryAccessibleText)));
+        Assert.All(pro.HeroPieces, piece => Assert.Matches(@"^(Left bud|Right bud|Case), \d+ percent$", AutomationProperties.GetName(Named(window, piece.AccessibleText))));
         Assert.Equal("Simulated Buds Pro earbuds", AutomationProperties.GetName(Named(window, "Simulated Buds Pro earbuds")));
 
         vm.NavigateCommand.Execute(AppSection.Settings);
@@ -392,7 +393,9 @@ public class RedesignShellTests
         Assert.Contains("reduce-motion", window.Classes);
         Assert.Null(host.PageTransition);
         Assert.True(ring.Transitions is null or { Count: 0 });
-        // The level bars too: this rule was silently overridden while Gauges.axaml loaded before Controls.axaml.
+        // The level bars too (Diagnostics has one): this rule was silently overridden while Gauges.axaml loaded before Controls.axaml.
+        vm.NavigateCommand.Execute(AppSection.Info);
+        Pump();
         var levels = All<ProgressBar>(window).Where(p => p.Classes.Contains("level")).ToList();
         Assert.NotEmpty(levels);
         Assert.All(levels, p => Assert.True(p.Transitions is null or { Count: 0 }));
@@ -404,7 +407,9 @@ public class RedesignShellTests
 
         Assert.DoesNotContain("reduce-motion", window.Classes);
         Assert.Null(host.PageTransition);
-        Assert.NotEmpty(ring.Transitions!);
+        vm.NavigateCommand.Execute(AppSection.Overview);
+        Pump();
+        Assert.NotEmpty(All<BatteryRing>(window).First().Transitions!);
         await CloseAsync(window, vm);
     }
 
@@ -430,7 +435,9 @@ public class RedesignShellTests
         vm.SelectDeviceCommand.Execute(lite);
         Pump(2); // two frames into a 260 ms glide the ring would still be far from the new level
 
-        Assert.Equal(lite.SummaryPercent, ring.Value);
+        // The rings keep their place in the page, so look up the one that now stands for the left bud.
+        ring = All<BatteryRing>(window).First(r => r.IsEffectivelyVisible);
+        Assert.Equal(lite.HeroPieces[0].Percent, ring.Value);
         Assert.NotEmpty(ring.Transitions!);
         await CloseAsync(window, vm);
     }

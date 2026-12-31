@@ -1,0 +1,17 @@
+{
+  // Not observed on hardware: model from SonyBridge (https://github.com/AmitRajput-Dev/SonyBridge @ d4d1cdb9, README.md); protocol in docs/protocols/sony.md. A lead, not evidence.
+  "id": "sony.wh-xb900n",
+  "displayName": "WH-XB900N",
+  "manufacturer": "Sony",
+  "driver": "sony-mdr",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "WH-XB900N".
+    "namePattern": "WH-XB900N"
+  },
+  "verified": false,
+  "features": ["battery.combined", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "wh-xb900n.webp",
+  "notes": "Works with WH-XB900N over Sony's RFCOMM protocol (v1). The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
+}

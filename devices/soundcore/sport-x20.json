@@ -1,0 +1,23 @@
+{
+  // Not observed on hardware: name and features come from OpenSCQ30's model list (https://github.com/Oppzippy/OpenSCQ30 @ b9d2bab0, README and lib/src/devices/soundcore/a3968.rs). A lead, not evidence.
+  "id": "soundcore.sport-x20",
+  "displayName": "Soundcore Sport X20",
+  "manufacturer": "Soundcore",
+  "driver": "soundcore-spp",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "Soundcore Sport X20".
+    "namePattern": "^(Anker )?(Soundcore )?Sport X20$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency", "eq.presets"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "sport-x20.webp",
+  "images": { "left": "sport-x20-left.webp", "right": "sport-x20-right.webp", "case": "sport-x20-case.webp" },
+  "colours": [
+    { "name": "Black", "swatch": "#222327" },
+    { "name": "White", "swatch": "#f1f1ee", "image": "sport-x20.white.webp", "images": { "left": "sport-x20.white-left.webp", "right": "sport-x20.white-right.webp", "case": "sport-x20.white-case.webp" } },
+    { "name": "Green", "swatch": "#9dbf9f", "image": "sport-x20.green.webp", "images": { "left": "sport-x20.green-left.webp", "right": "sport-x20.green-right.webp", "case": "sport-x20.green-case.webp" } }
+  ],
+  "notes": "Works with Soundcore Sport X20 over Soundcore's RFCOMM protocol, ported from OpenSCQ30. The noise mode can be changed; battery and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
+}

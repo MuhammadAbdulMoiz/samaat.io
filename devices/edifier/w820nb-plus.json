@@ -1,0 +1,24 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "edifier.w820nb-plus",
+  "displayName": "EDIFIER W820NB Plus",
+  "manufacturer": "EDIFIER",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "(?i)^EDIFIER W820NB Plus"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "w820nb-plus.webp",
+  "colours": [
+    { "name": "Gray", "swatch": "#8c8f95" },
+    { "name": "Black", "swatch": "#222327", "image": "w820nb-plus.black.webp" },
+    { "name": "Ivory", "swatch": "#e9e4d8", "image": "w820nb-plus.ivory.webp" },
+    { "name": "Blue", "swatch": "#33507f", "image": "w820nb-plus.blue.webp" },
+    { "name": "Green", "swatch": "#7c9484", "image": "w820nb-plus.green.webp" }
+  ],
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

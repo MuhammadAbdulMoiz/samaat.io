@@ -14,13 +14,31 @@
   <!-- The ring around the device artwork shows the overall level -->
   <Style Selector="ui|BatteryRing">
     <Setter Property="TrackBrush" Value="{DynamicResource Samaat.Track}" />
-    <Setter Property="ValueBrush" Value="{DynamicResource Samaat.Accent}" />
+    <Setter Property="ValueBrush" Value="{DynamicResource Samaat.Level}" />
+  </Style>
+  <!-- On the stage the ring lies on the floor around the piece -->
+  <Style Selector="ui|BatteryRing.floor">
+    <Setter Property="Tilt" Value="0.27" />
+    <Setter Property="TrackBrush" Value="{DynamicResource Samaat.Stage.Track}" />
+    <Setter Property="ValueBrush" Value="{DynamicResource Samaat.Stage.Ink}" />
+  </Style>
+  <Style Selector="ui|BatteryRing.floor.charging">
+    <Setter Property="ValueBrush" Value="{DynamicResource Samaat.Stage.Live}" />
   </Style>
   <Style Selector="ui|BatteryRing.low">
     <Setter Property="ValueBrush" Value="{DynamicResource Samaat.Warn}" />
   </Style>
   <Style Selector="ui|BatteryRing.critical">
     <Setter Property="ValueBrush" Value="{DynamicResource Samaat.Critical}" />
+  </Style>
+  <Style Selector="ui|BatteryRing.floor.low">
+    <Setter Property="ValueBrush" Value="{DynamicResource Samaat.Stage.Warn}" />
+  </Style>
+  <Style Selector="ui|BatteryRing.floor.critical">
+    <Setter Property="ValueBrush" Value="{DynamicResource Samaat.Stage.Critical}" />
+  </Style>
+  <Style Selector="ui|MoveTrack">
+    <Setter Property="LineBrush" Value="{DynamicResource Samaat.Faint}" />
   </Style>
   <Style Selector="Border.stage">
     <Setter Property="CornerRadius" Value="14" />
@@ -48,11 +66,49 @@
     <Setter Property="Foreground" Value="{DynamicResource Samaat.Accent}" />
   </Style>
 
-  <!-- Unknown looks: faint silhouette with a small "?" badge -->
-  <Style Selector="Path.unknownShape">
-    <Setter Property="Fill" Value="{DynamicResource Samaat.Faint}" />
-    <Setter Property="Opacity" Value="0.5" />
+  <!-- The lights go down while the device isn't connected here, and come up when it is -->
+  <Style Selector="ui|LitStage.away">
+    <Setter Property="Light" Value="0" />
   </Style>
+  <Style Selector="ui|StageGlow.away">
+    <Setter Property="Light" Value="0" />
+  </Style>
+
+  <!-- Samaat's own earbud drawing, for earbuds it has no photo of -->
+  <Style Selector="ui|BudArt">
+    <Setter Property="Fill" Value="{DynamicResource Samaat.Art.Shell}" />
+    <Setter Property="Face" Value="{DynamicResource Samaat.Art.Face}" />
+    <Setter Property="Tip" Value="{DynamicResource Samaat.Art.Tip}" />
+    <Setter Property="Detail" Value="{DynamicResource Samaat.Art.Detail}" />
+    <Setter Property="Edge" Value="{DynamicResource Samaat.Art.Edge}" />
+  </Style>
+
+  <!-- The equalizer's curve and the battery over time -->
+  <Style Selector="ui|EqCurve">
+    <Setter Property="Stroke" Value="{DynamicResource Samaat.Muted}" />
+    <Setter Property="AxisBrush" Value="{DynamicResource Samaat.Faint}" />
+  </Style>
+  <Style Selector="Button.selected ui|EqCurve">
+    <Setter Property="Stroke" Value="{DynamicResource Samaat.OnChoice}" />
+    <Setter Property="AxisBrush" Value="{DynamicResource Samaat.Faint}" />
+  </Style>
+  <!-- The light under the chosen key. The keys themselves draw no background, and stay as they are while a choice is sent. -->
+  <Style Selector="ui|SlidingKeys">
+    <Setter Property="Light" Value="{DynamicResource Samaat.Choice}" />
+  </Style>
+  <Style Selector="Border.keyWell.off ui|SlidingKeys">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+  <Style Selector="ui|DayBars">
+    <Setter Property="Fill" Value="{DynamicResource Samaat.Level}" />
+    <Setter Property="ChargeBrush" Value="{DynamicResource Samaat.Accent}" />
+    <Setter Property="LowBrush" Value="{DynamicResource Samaat.Warn}" />
+    <Setter Property="AwayBrush" Value="{DynamicResource Samaat.Muted}" />
+    <Setter Property="GridBrush" Value="{DynamicResource Samaat.Border}" />
+    <Setter Property="LabelBrush" Value="{DynamicResource Samaat.Muted}" />
+  </Style>
+
+  <!-- Unknown looks carry one small "?" badge -->
   <Style Selector="Border.unknownBadge">
     <Setter Property="Width" Value="20" />
     <Setter Property="Height" Value="20" />

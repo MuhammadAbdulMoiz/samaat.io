@@ -28,6 +28,8 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
     private readonly Action<DeviceViewModel, BatteryAlert> _onAlert;
     private readonly Action<string>? _onMessage;
     private readonly IPcLinkFeature? _pcLink;
+    private readonly BatteryHistory? _history;
+    private DateTimeOffset _trendAt;
 
     private readonly DeviceProfile? _profile;
     private readonly IReadOnlyList<DeviceProfile> _profiles;
@@ -37,9 +39,10 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
 
     public DeviceViewModel(IEarbudDevice device, LowBatteryDetector alerts, TimeProvider time, Action<DeviceViewModel, BatteryAlert> onAlert,
         DeviceProfile? profile = null, IReadOnlyList<DeviceProfile>? profiles = null, Settings.SettingsViewModel? settings = null,
-        Action<string>? onMessage = null)
+        Action<string>? onMessage = null, BatteryHistory? history = null)
     {
         _device = device;
+        _history = history;
         _profile = profile;
         _profiles = profiles ?? [];
         _settings = settings;
@@ -73,6 +76,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
         }
 
         Update();
+        _seenBefore = true;
     }
 
     public IEarbudDevice Device => _device;
@@ -85,7 +89,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
         ContainsWords(_device.Identity.Model, _device.Identity.Manufacturer) ? null : _device.Identity.Manufacturer,
         // The profile names the model when Windows didn't report maker or model.
         _device.Identity.Manufacturer is null && _device.Identity.Model is null ? _profile?.DisplayName : _device.Identity.Model,
-        _device.Identity.FirmwareVersion is { } fw ? $"Firmware {fw}" : null,
+        _device.Identity.FirmwareVersion is { } fw ? $"Firmware\u00A0{fw}" : null,
     }.Where(s => !string.IsNullOrWhiteSpace(s) && !ContainsWords(Name, s))); // don't repeat the title
 
     // Whole words only: "HP" must not match inside "SHP-9500".
@@ -140,16 +144,38 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
 
     /// <summary>The photo of the model in the current look; null when the look is one of the "?" drawings.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasArtworkImage))]
+    [NotifyPropertyChangedFor(nameof(HasArtworkImage), nameof(ShowDrawnBuds), nameof(ShowDrawnHeadset))]
     public partial Avalonia.Media.Imaging.Bitmap? ArtworkImage { get; set; }
 
     public bool HasArtworkImage => ArtworkImage is not null;
 
-    private static Avalonia.Media.Imaging.Bitmap? LoadArtwork(string? path)
+    public bool ShowDrawnBuds => !HasArtworkImage && HasBuds;
+
+    public bool ShowDrawnHeadset => !HasArtworkImage && !HasBuds;
+
+    /// <summary>The light this device stands in on the stage, from its own picture.</summary>
+    [ObservableProperty]
+    public partial Avalonia.Media.Color Tone { get; set; } = UI.Controls.StageTone.Neutral;
+
+    /// <summary>The same picture for the small places: shrinking the big one that far while drawing would leave jagged edges.</summary>
+    [ObservableProperty]
+    public partial Avalonia.Media.Imaging.Bitmap? ArtworkThumb { get; set; }
+
+    private const int ThumbPixels = 132; // 44 px at up to 300% display scaling
+
+    private static Avalonia.Media.Imaging.Bitmap? LoadArtwork(string? path) => LoadArtwork(path, null);
+
+    private static Avalonia.Media.Imaging.Bitmap? LoadArtwork(string? path, int? width)
     {
         try
         {
-            return path is null ? null : new Avalonia.Media.Imaging.Bitmap(path);
+            if (path is null || width is null)
+            {
+                return path is null ? null : new Avalonia.Media.Imaging.Bitmap(path);
+            }
+
+            using var file = File.OpenRead(path);
+            return Avalonia.Media.Imaging.Bitmap.DecodeToWidth(file, width.Value, Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality);
         }
         catch (Exception e)
         {
@@ -164,58 +190,163 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
 
     /// <summary>The rail shows the split photo: all three parts exist and the device reports each bud.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ArtworkShowsLevels))]
     public partial bool ShowArtworkParts { get; set; }
 
-    /// <summary>One faint silhouette with a "?" badge: no photo, and the device reports a combined level.</summary>
+    /// <summary>One picture with a "?": no photo, and the device reports a combined level.</summary>
     [ObservableProperty]
     public partial bool ShowUnknownSingle { get; set; }
 
-    /// <summary>Faint left bud, right bud and case with "?" badges, each with its own figure.</summary>
+    /// <summary>The drawn left bud, right bud and case, with one "?" badge, each with its own figure.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ArtworkShowsLevels))]
     public partial bool ShowUnknownPieces { get; set; }
 
-    /// <summary>The "Change look" menu: Automatic, the two unknown looks, then every model that has a photo.</summary>
-    [ObservableProperty]
-    public partial IReadOnlyList<LookOptionViewModel> LookOptions { get; set; } = [];
+    /// <summary>The artwork gives each piece its own level, so the rail doesn't repeat one of them in large type.</summary>
+    public bool ArtworkShowsLevels => ShowArtworkParts || ShowUnknownPieces;
 
-    /// <summary>Picks an artwork look for this device ("auto", "unknown.single", "unknown.pieces" or a profile id) and remembers it.</summary>
+    /// <summary>The "Change look" menu (<see cref="ArtworkLook.Menu"/>).</summary>
+    public ObservableCollection<LookOptionViewModel> LookOptions { get; } = [];
+
+    /// <summary>
+    /// Set by the view. A clicked entry has to stay in the menu until the menu has closed around it, so a new look's entries
+    /// wait for that.
+    /// </summary>
+    public bool IsLookMenuOpen
+    {
+        get;
+        set
+        {
+            field = value;
+            ShowLooks();
+        }
+    }
+
+    private void ShowLooks()
+    {
+        if (IsLookMenuOpen || _menu == _shownMenu)
+        {
+            return;
+        }
+
+        _shownMenu = _menu;
+        LookOptions.Clear(); // the same list, filled anew: a menu that has been open doesn't take another one
+        foreach (var entry in ArtworkLook.Menu(_choice, _profile, _profiles, OwnPicture is not null))
+        {
+            LookOptions.Add(new LookOptionViewModel(entry, ChangeLook));
+        }
+    }
+
+    /// <summary>Asks for a picture file; set by the window, which owns the dialog. Null (also as an answer) is no picture.</summary>
+    public Func<Task<Stream?>>? PickPicture { get; set; }
+
+    private string? OwnPicture => _settings?.OwnPictures.Find(_device.Identity.Id);
+
+    /// <summary>Picks an artwork look for this device, a key of the "Change look" menu, and remembers it.</summary>
     [RelayCommand]
     private void ChangeLook(string? key)
     {
-        _choice = key is null or "auto" ? null : key;
+        switch (key)
+        {
+            case ArtworkLook.ChooseOwn:
+                _ = ChooseOwnPictureAsync();
+                return;
+            case ArtworkLook.RemoveOwn:
+                RemoveOwnPicture();
+                return;
+        }
+
+        _choice = key is null or ArtworkLook.Automatic ? null : key;
         _settings?.SetArtworkChoice(_device.Identity.Id, _choice);
-        ApplyLook(Tile(BatteryComponent.Left).IsReported || Tile(BatteryComponent.Right).IsReported);
+        ApplyLook();
     }
 
-    private const string UnknownSingleKey = ArtworkLook.UnknownSingle, UnknownPiecesKey = ArtworkLook.UnknownPieces;
+    /// <summary>Takes in a picture the person picks: a small copy is kept on this computer, the file itself isn't touched.</summary>
+    public async Task ChooseOwnPictureAsync()
+    {
+        if (_settings is null || PickPicture is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await using var file = await PickPicture();
+            if (file is null)
+            {
+                return;
+            }
+
+            var (picture, problem) = await Task.Run(() => (UI.OwnPicture.Read(file, out var p), p));
+            if (picture is null)
+            {
+                _onMessage?.Invoke(problem!);
+                return;
+            }
+
+            _settings.OwnPictures.Save(_device.Identity.Id, picture);
+        }
+        catch (Exception e) // Windows' file dialog fails in its own ways
+        {
+            SamaatLog.Warn("Artwork", "Couldn't take in the chosen picture", e);
+            _onMessage?.Invoke("Samaat couldn't open or keep that picture. Try another file.");
+            return;
+        }
+
+        _look = null; // the file has the same name as the one before it
+        ChangeLook(ArtworkLook.Own);
+    }
+
+    private void RemoveOwnPicture()
+    {
+        try
+        {
+            _settings?.OwnPictures.Remove(_device.Identity.Id);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            SamaatLog.Warn("Artwork", "Couldn't remove the picture", e);
+            _onMessage?.Invoke("Samaat couldn't remove that picture. Try again.");
+            return;
+        }
+
+        ChangeLook(_choice == ArtworkLook.Own ? ArtworkLook.Automatic : _choice);
+    }
+
+    private void ApplyLook() =>
+        ApplyLook(Tile(BatteryComponent.Left).IsReported || Tile(BatteryComponent.Right).IsReported);
 
     /// <summary>
     /// Which artwork to draw. A photo needs the profile's full photo; its part photos are used only with it and when each bud is reported.
     /// A choice that names no usable model (a removed profile, or one without a photo) acts as Automatic.
     /// </summary>
-    public static ResolvedLook ResolveLook(string? choice, DeviceProfile? matched, IReadOnlyList<DeviceProfile> profiles, bool reportsBuds, bool looksLikeEarbuds)
+    public static ResolvedLook ResolveLook(string? choice, DeviceProfile? matched, IReadOnlyList<DeviceProfile> profiles, bool reportsBuds, bool looksLikeEarbuds,
+        string? ownPicture = null)
     {
         // looksLikeEarbuds only picks the drawn silhouette inside UnknownSingle, which the view does from HasBuds.
         _ = looksLikeEarbuds;
-        return ArtworkLook.Resolve(choice, matched, profiles, reportsBuds);
+        return ArtworkLook.Resolve(choice, matched, profiles, reportsBuds, ownPicture);
     }
 
     private void ApplyLook(bool reportsBuds)
     {
-        var look = ResolveLook(_choice, _profile, _profiles, reportsBuds, LooksLikeEarbuds);
-        var key = ArtworkLook.MenuKey(_choice, _profiles);
+        var own = OwnPicture;
+        var look = ResolveLook(_choice, _profile, _profiles, reportsBuds, LooksLikeEarbuds, own);
+        var menu = (ArtworkLook.MenuKey(_choice, _profiles, own is not null), own is not null);
         if (!Equals(look, _look))
         {
             _look = look;
             var oldImage = ArtworkImage;
             var oldParts = ArtworkParts;
-            ArtworkImage = LoadArtwork(look.Profile?.Image);
-            if (look.Profile is not null && ArtworkImage is null)
+            var oldThumb = ArtworkThumb;
+            ArtworkImage = LoadArtwork(look.Image);
+            if (look.Image is not null && ArtworkImage is null)
             {
                 look = _look = new ResolvedLook(reportsBuds ? LookKind.UnknownPieces : LookKind.UnknownSingle); // no photo to show
-                ArtworkImage = null;
             }
 
+            ArtworkThumb = ArtworkImage is null ? null : LoadArtwork(look.Image, ThumbPixels);
+            Tone = UI.Controls.StageTone.Of(ArtworkImage);
             ArtworkParts = look.Kind == LookKind.PartsPhoto ? LoadArtworkParts(look.Profile!.PartImages) : [];
             if (look.Kind == LookKind.PartsPhoto && ArtworkParts.Count != 3)
             {
@@ -223,25 +354,23 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
             }
 
             ShowArtworkParts = look.Kind == LookKind.PartsPhoto;
+            Figures[0].Photo = ArtworkImage;
+            foreach (var figure in Figures.Skip(1))
+            {
+                figure.Photo = ArtworkParts.FirstOrDefault(p => p.Figure == figure)?.Image;
+            }
+
             ShowUnknownSingle = look.Kind == LookKind.UnknownSingle;
             ShowUnknownPieces = look.Kind == LookKind.UnknownPieces;
+            oldThumb?.Dispose();
             DisposeArtwork(oldImage, oldParts); // after the bindings moved on to the new values
         }
 
-        if (LookOptions.Count > 0 && LookOptions.Single(o => o.IsSelected).Key == key)
-        {
-            return;
-        }
-
-        LookOptions =
-        [
-            Option("auto", "Automatic", key),
-            Option(UnknownSingleKey, "Unknown · single", key),
-            Option(UnknownPiecesKey, "Unknown · separate pieces", key),
-            .. _profiles.Where(p => p.Image is not null).OrderBy(p => p.DisplayName, StringComparer.CurrentCultureIgnoreCase)
-                .Select(p => Option(p.Id, p.DisplayName, key)),
-        ];
+        _menu = menu;
+        ShowLooks();
     }
+
+    private (string Key, bool HasOwn)? _menu, _shownMenu;
 
     private static void DisposeArtwork(Avalonia.Media.Imaging.Bitmap? image, IReadOnlyList<ArtworkPartViewModel> parts)
     {
@@ -252,12 +381,9 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
         }
     }
 
-    private LookOptionViewModel Option(string key, string label, string current) =>
-        new(key, label, key == current, new RelayCommand(() => ChangeLook(key)));
-
     private IReadOnlyList<ArtworkPartViewModel> LoadArtworkParts(ProfilePartImages? images)
     {
-        var bitmaps = images is null ? [] : new[] { images.Left, images.Right, images.Case }.Select(LoadArtwork).ToList();
+        var bitmaps = images is null ? [] : new[] { images.Left, images.Right, images.Case }.Select(p => LoadArtwork(p)).ToList();
         return bitmaps.Count == 3 && bitmaps.All(b => b is not null)
             ? bitmaps.Zip(Figures.Skip(1), (bitmap, figure) => new ArtworkPartViewModel(figure, bitmap!)).ToList()
             : [];
@@ -265,19 +391,30 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
 
     public string ArtworkLabel =>$"{Name} {(HasBuds ? "earbuds" : "headset")}";
 
-    // shortcut: name keywords decide the form factor; add a formFactor field to device profiles when a model is misdrawn.
-    private bool LooksLikeEarbuds =>
-        new[] { "bud", "pods", "earphone", "tws" }.Any(k => $"{Name} {Subtitle}".Contains(k, StringComparison.OrdinalIgnoreCase));
+    private bool LooksLikeEarbuds => DeviceNames.LooksLikeEarbuds($"{Name} {Subtitle}");
 
     /// <summary>The four numbers of the battery panel: overall, left, right, case.</summary>
     public ObservableCollection<BatteryFigureViewModel> Figures { get; } =
         [new("Lowest bud"), new("Left bud"), new("Right bud"), new("Case")];
+
+    /// <summary>The pieces in the hero, laid out as in the hand: left bud, case, right bud.</summary>
+    public IReadOnlyList<BatteryFigureViewModel> HeroPieces => [Figures[1], Figures[3], Figures[2]];
+
+    /// <summary>What a Glance card shows: the pieces, or the one level of a device without them.</summary>
+    public IReadOnlyList<BatteryFigureViewModel> GlancePieces => ShowsComponentFigures ? HeroPieces : [Figures[0]];
+
+    /// <summary>The levels under a picture of the whole device: each piece it reports, or none for a headset.</summary>
+    public IReadOnlyList<BatteryFigureViewModel> PieceFigures => ShowsComponentFigures ? [Figures[1], Figures[2], Figures[3]] : [];
+
+    /// <summary>The battery over the last day.</summary>
+    public BatteryTrendViewModel Trend { get; } = new();
 
     /// <summary>The figures the battery panel shows: all four for earbuds, only the overall level otherwise.</summary>
     public ObservableCollection<BatteryFigureViewModel> ShownFigures { get; } = [];
 
     /// <summary>True when left, right or case is reported, so the battery panel shows four tiles instead of one.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(GlancePieces), nameof(PieceFigures))]
     public partial bool ShowsComponentFigures { get; set; }
 
     /// <summary>True when this device is the one shown in the workspace (false in Settings).</summary>
@@ -319,10 +456,33 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial string BatteryReasonText { get; set; } = "";
 
+    /// <summary>Something is missing from the stage, so <see cref="BatteryReasonText"/> is worth reading there.</summary>
+    [ObservableProperty]
+    public partial bool HasBatteryGap { get; set; }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowConnect), nameof(ShowDisconnect), nameof(LinkAccessibleName), nameof(LinkStateText), nameof(LinkDetailText))]
     [NotifyCanExecuteChangedFor(nameof(ConnectCommand), nameof(DisconnectCommand))]
     public partial bool IsConnected { get; set; }
+
+    /// <summary>True for a moment after the earbuds connect: the pieces come out of their case (Styles/Motion.axaml).</summary>
+    [ObservableProperty]
+    public partial bool HasJustConnected { get; set; }
+
+    private static readonly TimeSpan JustConnectedFor = TimeSpan.FromSeconds(1.5);
+    private readonly bool _seenBefore;
+    private ITimer? _justConnected;
+
+    partial void OnIsConnectedChanged(bool oldValue, bool newValue)
+    {
+        _justConnected?.Dispose();
+        _justConnected = null;
+        HasJustConnected = newValue && _seenBefore; // connected when Samaat started is not news
+        if (HasJustConnected)
+        {
+            _justConnected = _time.CreateTimer(_ => Dispatcher.UIThread.Post(() => HasJustConnected = false), null, JustConnectedFor, Timeout.InfiniteTimeSpan);
+        }
+    }
 
     // Connect and disconnect from this computer. This type owns the single in-flight link operation;
     // the hero, the Links page and the tray all go through the two commands.
@@ -376,7 +536,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
         Connections.ErrorText = null;
         try
         {
-            var result = await CommandRunner.RunAsync(command, LinkTimeout, _time);
+            var result = await CommandRunner.RunAsync(_device.Identity.Id, "Connecting or disconnecting this computer", command, LinkTimeout, _time);
             if (!result.Succeeded)
             {
                 var text = result.UserMessage!;
@@ -410,6 +570,10 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
     /// <summary>Short battery summary for the device switcher.</summary>
     [ObservableProperty]
     public partial string SummaryText { get; set; } = "";
+
+    /// <summary>Every level as the device last reported it, for the tray.</summary>
+    [ObservableProperty]
+    public partial BatteryState Levels { get; set; } = BatteryState.Empty;
 
     [ObservableProperty]
     public partial double SummaryPercent { get; set; }
@@ -478,6 +642,25 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
         var updated = HeroTiles.FirstOrDefault(t => t.UpdatedText != "")?.UpdatedText.Replace("Updated ", "");
         LastUpdatedText = updated ?? "–";
         HasLastUpdate = updated is not null;
+        if ((now - _trendAt).Duration() >= TrendInterval)
+        {
+            UpdateTrend(now);
+        }
+    }
+
+    // A level that stays the same is still a reading, or a slow battery would look like a time nobody was watching.
+    private static readonly TimeSpan TrendInterval = TimeSpan.FromSeconds(30);
+
+    private void UpdateTrend(DateTimeOffset now)
+    {
+        _trendAt = now;
+        var id = _device.Identity.Id;
+        if (IsConnected && HasSummary)
+        {
+            _history?.Add(id, (int)SummaryPercent, HeroTiles.Any(t => t.IsCharging && t.Component != BatteryComponent.Case));
+        }
+
+        Trend.Update(_history?.For(id) ?? [], now, _time.LocalTimeZone, IsConnected, HasSummary, _alerts.Policy.LowThreshold);
     }
 
     private BatteryTileViewModel Tile(BatteryComponent component) => Tiles.Single(t => t.Component == component);
@@ -512,8 +695,9 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
             figure.AccessibleText = !tile.IsReported ? $"{figure.Label}, not reported"
                 : !tile.HasLevel ? $"{figure.Label}, no reading"
                 : $"{figure.Label}, {(int)tile.Percent} percent{(tile.IsCharging ? ", charging" : tile.StateText == "Full" ? ", fully charged" : "")}";
-            figure.Meta = !tile.IsReported
-                ? "Not reported"
+            // Nobody listens through a case, so "In use" is for the buds only.
+            figure.Meta = !tile.IsReported ? "Not reported"
+                : component == BatteryComponent.Case && tile.DetailText == "In use" ? (tile.IsLow || tile.IsCritical ? tile.StateText : "")
                 : string.Join(" · ", new[] { tile.IsLow || tile.IsCritical ? tile.StateText : "", tile.DetailText }.Where(t => t.Length > 0));
         }
 
@@ -521,6 +705,8 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
         var components = Figures.Skip(1).Any(f => f.IsReported);
         var shown = components ? Figures.ToList() : [overall];
         ShowsComponentFigures = components;
+        // A headset, or buds that share one level, have no "lowest bud"; the phone app words it the same way.
+        Figures[0].Label = components ? "Lowest bud" : "Battery";
         if (!ShownFigures.SequenceEqual(shown))
         {
             ShownFigures.Clear();
@@ -534,6 +720,8 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
         var noLevel = Figures.Skip(1).Where(f => f.IsReported && !f.HasLevel).Select(f => f.Label.ToLowerInvariant()).ToList();
         var notReported = missing.Count > 0 ? $"the {string.Join(" and ", missing)} {(missing.Count == 1 ? "isn't" : "aren't")} reported by this device" : null;
         var waiting = noLevel.Count > 0 ? $"No level from the {string.Join(" and ", noLevel)} yet" : null;
+        HasBatteryGap = components ? waiting is not null || notReported is not null
+            : HasBuds || !HasSummary; // one level is all a headset has to say
         BatteryReasonText = !HasSummary && !components
             ? IsConnected ? "This device reports no battery level" : "Connect the device to read its battery"
             : !components ? WaitsForDriver ? "Connect the earbuds to read each bud and the case" : "Left, right and case aren't reported for this device"
@@ -576,6 +764,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
         Sync(NotReported, Tiles.Where(t => !t.IsReported && !hero.Contains(t) && !(buds && t.IsCombined)).ToList());
         HasNotReported = NotReported.Count > 0;
 
+        Levels = state;
         var summary = state.SummaryPercent;
         SummaryText = summary is { } s ? $"{s}%" : IsConnected ? "?" : "–";
         SummaryPercent = summary ?? 0;
@@ -614,8 +803,16 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(TierText));
         OnPropertyChanged(nameof(TierDescription));
         UpdateFigures(summary, buds);
+        UpdateTrend(now);
 
         UpdateAges();
+
+        // Windows keeps the last level of disconnected earbuds; a stale one must not alert. The detector keeps
+        // its state while skipped, so a still-low level alerts once the device connects.
+        if (!IsConnected)
+        {
+            return;
+        }
 
         foreach (var alert in _alerts.Evaluate(_device.Identity.Id, state))
         {
@@ -641,6 +838,8 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         _device.ConnectionChanged -= OnDeviceChanged;
+        _justConnected?.Dispose();
+        ArtworkThumb?.Dispose();
         DisposeArtwork(ArtworkImage, ArtworkParts);
         if (_battery is not null)
         {

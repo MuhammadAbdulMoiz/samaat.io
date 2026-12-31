@@ -1,0 +1,24 @@
+{
+  // Not observed on hardware: model from BudsLink (https://github.com/maniacx/BudsLink @ 663e7d14, src/lib/devices/sony/deviceConfigs); protocol in docs/protocols/sony.md. A lead, not evidence.
+  "id": "sony.wf-c710n",
+  "displayName": "WF-C710N",
+  "manufacturer": "Sony",
+  "driver": "sony-mdr",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "WF-C710N".
+    "namePattern": "WF-C710N"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "wf-c710n.webp",
+  "images": { "left": "wf-c710n-left.webp", "right": "wf-c710n-right.webp", "case": "wf-c710n-case.webp" },
+  "colours": [
+    { "name": "Glass Blue", "swatch": "#6f97c9" },
+    { "name": "Black", "swatch": "#222327", "image": "wf-c710n.black.webp", "images": { "left": "wf-c710n.black-left.webp", "right": "wf-c710n.black-right.webp", "case": "wf-c710n.black-case.webp" } },
+    { "name": "White", "swatch": "#f1f1ee", "image": "wf-c710n.white.webp", "images": { "left": "wf-c710n.white-left.webp", "right": "wf-c710n.white-right.webp", "case": "wf-c710n.white-case.webp" } },
+    { "name": "Pink", "swatch": "#e6b8bb", "image": "wf-c710n.pink.webp", "images": { "left": "wf-c710n.pink-left.webp", "right": "wf-c710n.pink-right.webp", "case": "wf-c710n.pink-case.webp" } }
+  ],
+  "notes": "Works with WF-C710N over Sony's RFCOMM protocol (v2). Battery and noise mode are read-only for now. The noise mode can't be changed: no open project names it as one the command works on. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
+}

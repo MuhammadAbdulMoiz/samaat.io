@@ -1,0 +1,24 @@
+{
+  // Not observed on hardware: model from BudsLink (https://github.com/maniacx/BudsLink @ 663e7d14, src/lib/devices/sony/deviceConfigs); protocol in docs/protocols/sony.md. A lead, not evidence.
+  "id": "sony.wf-c510",
+  "displayName": "WF-C510",
+  "manufacturer": "Sony",
+  "driver": "sony-mdr",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "WF-C510".
+    "namePattern": "WF-C510"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "wf-c510.webp",
+  "images": { "left": "wf-c510-left.webp", "right": "wf-c510-right.webp", "case": "wf-c510-case.webp" },
+  "colours": [
+    { "name": "Blue", "swatch": "#8fb1d6" },
+    { "name": "White", "swatch": "#f1f1ee", "image": "wf-c510.white.webp", "images": { "left": "wf-c510.white-left.webp", "right": "wf-c510.white-right.webp", "case": "wf-c510.white-case.webp" } },
+    { "name": "Black", "swatch": "#222327", "image": "wf-c510.black.webp", "images": { "left": "wf-c510.black-left.webp", "right": "wf-c510.black-right.webp", "case": "wf-c510.black-case.webp" } },
+    { "name": "Yellow", "swatch": "#e6cf7a", "image": "wf-c510.yellow.webp", "images": { "left": "wf-c510.yellow-left.webp", "right": "wf-c510.yellow-right.webp", "case": "wf-c510.yellow-case.webp" } }
+  ],
+  "notes": "Works with WF-C510 over Sony's RFCOMM protocol (v2). Battery is read-only for now. Its ambient sound mode isn't shown. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

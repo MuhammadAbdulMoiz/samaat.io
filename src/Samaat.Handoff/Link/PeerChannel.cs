@@ -13,7 +13,8 @@ public delegate Task<ReplyMessage?> PeerMessageHandler(PeerMessage message, Canc
 
 /// <summary>
 /// An open, encrypted session between the two apps: typed messages, request/reply matching and a keep-alive.
-/// Incoming requests run concurrently, so a long request (a 60 s connect) doesn't hold up progress messages.
+/// Incoming requests run concurrently, so a long request (a 60 s connect) doesn't hold up progress messages; everything
+/// else is handled in order, so a handler for news must return quickly.
 /// </summary>
 public sealed class PeerChannel : IAsyncDisposable
 {
@@ -27,8 +28,13 @@ public sealed class PeerChannel : IAsyncDisposable
     private readonly CancellationTokenSource _cts = new();
     private int _nextId;
     private int _closed;
+    // For closing a link nobody uses: requests waiting for an answer, requests being handled here, and when the last real message went by.
+    private int _busy;
+    private long _lastUsed;
+    private TimeProvider _time = TimeProvider.System;
     private Task _readLoop = Task.CompletedTask;
     private Task _keepAlive = Task.CompletedTask;
+    private Task _idleWatch = Task.CompletedTask;
 
     private PeerChannel(FrameStream frames, byte[] sendKey, byte[] receiveKey)
     {
@@ -56,7 +62,7 @@ public sealed class PeerChannel : IAsyncDisposable
                 ?? throw new HandshakeException("The other device closed the connection.");
             if (MessageCodec.Decode(channel._receive.Open(frame)) is not HelloMessage peer)
             {
-                throw new HandshakeException("The other device didn't say hello.");
+                throw HandshakeException.NotUnderstood("The other device didn't say hello.");
             }
 
             channel.PeerHello = peer;
@@ -80,12 +86,20 @@ public sealed class PeerChannel : IAsyncDisposable
     }
 
     /// <summary>Starts reading. Call once, after wiring <see cref="Closed"/>.</summary>
-    public void Start(PeerMessageHandler handler, TimeSpan? keepAlive = null, TimeProvider? time = null)
+    /// <param name="idle">Closes the session once nothing but keep-alives went over it for this long. Null keeps it open.</param>
+    public void Start(PeerMessageHandler handler, TimeSpan? keepAlive = null, TimeProvider? time = null, TimeSpan? idle = null)
     {
+        _time = time ?? TimeProvider.System;
+        Touch();
         _readLoop = Task.Run(() => ReadLoopAsync(handler, _cts.Token));
         if (keepAlive is { } interval && interval > TimeSpan.Zero)
         {
-            _keepAlive = Task.Run(() => KeepAliveAsync(interval, time ?? TimeProvider.System, _cts.Token));
+            _keepAlive = Task.Run(() => KeepAliveAsync(interval, _time, _cts.Token));
+        }
+
+        if (idle is { } limit && limit > TimeSpan.Zero)
+        {
+            _idleWatch = Task.Run(() => CloseWhenIdleAsync(limit, _cts.Token));
         }
     }
 
@@ -104,6 +118,13 @@ public sealed class PeerChannel : IAsyncDisposable
     {
         var id = Interlocked.Increment(ref _nextId);
         var waiter = new TaskCompletionSource<ReplyMessage>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var counts = message is not PingMessage;
+        if (counts)
+        {
+            Interlocked.Increment(ref _busy);
+            Touch();
+        }
+
         _pending[id] = waiter;
         try
         {
@@ -126,7 +147,42 @@ public sealed class PeerChannel : IAsyncDisposable
         finally
         {
             _pending.TryRemove(id, out _);
+            if (counts)
+            {
+                Touch();
+                Interlocked.Decrement(ref _busy);
+            }
         }
+    }
+
+    private void Touch() => Interlocked.Exchange(ref _lastUsed, _time.GetTimestamp());
+
+    /// <summary>A Bluetooth session is opened for a purpose; left open it would keep both radios awake for nothing.</summary>
+    private async Task CloseWhenIdleAsync(TimeSpan limit, CancellationToken ct)
+    {
+        try
+        {
+            while (true)
+            {
+                var left = limit - _time.GetElapsedTime(Interlocked.Read(ref _lastUsed));
+                if (Volatile.Read(ref _busy) > 0)
+                {
+                    left = limit;
+                }
+                else if (left <= TimeSpan.Zero)
+                {
+                    break;
+                }
+
+                await Task.Delay(left, _time, ct);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        _ = CloseAsync();
     }
 
     private static ReplyMessage Lost(int id) => new(id, CommandStatus.Failed, "The connection to the other device was lost.");
@@ -138,7 +194,8 @@ public sealed class PeerChannel : IAsyncDisposable
         {
             ObjectDisposedException.ThrowIf(IsClosed, this);
             // Sealing and writing under one lock keeps the counter nonces in the order the peer reads them.
-            await _frames.WriteAsync(_send.Seal(MessageCodec.Encode(message)), ct);
+            // Not cancellable: abandoning a sealed frame would leave the counter ahead of what the peer has read.
+            await _frames.WriteAsync(_send.Seal(MessageCodec.Encode(message)), CancellationToken.None);
         }
         catch (Exception ex) when (ex is IOException or System.Net.Sockets.SocketException)
         {
@@ -179,8 +236,14 @@ public sealed class PeerChannel : IAsyncDisposable
                     case PingMessage ping:
                         _ = ReplySafelyAsync(new ReplyMessage(ping.Id, CommandStatus.Confirmed));
                         break;
-                    default:
+                    case { ExpectsReply: true }:
+                        // Requests can take a minute (a connect that waits for a tap), so they never hold up the next message.
                         _ = Task.Run(() => DispatchAsync(handler, message, ct), ct);
+                        break;
+                    default:
+                        // News is handled one at a time, in the order it was sent: a list or a progress line that
+                        // overtook a newer one would leave the screen showing the past.
+                        await DispatchAsync(handler, message, ct);
                         break;
                 }
             }
@@ -203,6 +266,7 @@ public sealed class PeerChannel : IAsyncDisposable
     private async Task DispatchAsync(PeerMessageHandler handler, PeerMessage message, CancellationToken ct)
     {
         ReplyMessage? reply;
+        Interlocked.Increment(ref _busy);
         try
         {
             reply = await handler(message, ct);
@@ -213,7 +277,13 @@ public sealed class PeerChannel : IAsyncDisposable
         }
         catch (Exception ex)
         {
-            reply = new ReplyMessage(message.Id, CommandStatus.Failed, ex.Message);
+            SamaatLog.Warn("Phone link", "A request from the other device failed", ex);
+            reply = new ReplyMessage(message.Id, CommandStatus.Failed, "The other device couldn't complete that request.");
+        }
+        finally
+        {
+            Touch();
+            Interlocked.Decrement(ref _busy);
         }
 
         if (message.ExpectsReply)
@@ -288,6 +358,7 @@ public sealed class PeerChannel : IAsyncDisposable
         await CloseAsync();
         await _readLoop.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         await _keepAlive.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        await _idleWatch.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         _send.Dispose();
         _receive.Dispose();
         _writeLock.Dispose();

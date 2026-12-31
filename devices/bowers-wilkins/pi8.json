@@ -1,0 +1,26 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "bowers-wilkins.pi8",
+  "displayName": "Bowers & Wilkins Pi8",
+  "manufacturer": "Bowers & Wilkins",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "(?i)\\bPi8\\b"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "pi8.webp",
+  "images": { "left": "pi8-left.webp", "right": "pi8-right.webp", "case": "pi8-case.webp" },
+  "colours": [
+    { "name": "Anthracite Black", "swatch": "#2b2d31" },
+    { "name": "Midnight Blue", "swatch": "#27324a", "image": "pi8.midnight-blue.webp", "images": { "left": "pi8.midnight-blue-left.webp", "right": "pi8.midnight-blue-right.webp", "case": "pi8.midnight-blue-case.webp" } },
+    { "name": "Dove White", "swatch": "#e9e7e2", "image": "pi8.dove-white.webp", "images": { "left": "pi8.dove-white-left.webp", "right": "pi8.dove-white-right.webp", "case": "pi8.dove-white-case.webp" } },
+    { "name": "Jade Green", "swatch": "#4f7264", "image": "pi8.jade-green.webp", "images": { "left": "pi8.jade-green-left.webp", "right": "pi8.jade-green-right.webp", "case": "pi8.jade-green-case.webp" } },
+    { "name": "Dark Burgundy", "swatch": "#54242c", "image": "pi8.dark-burgundy.webp", "images": { "left": "pi8.dark-burgundy-left.webp", "right": "pi8.dark-burgundy-right.webp", "case": "pi8.dark-burgundy-case.webp" } },
+    { "name": "Pale Mauve", "swatch": "#cbb4b8", "image": "pi8.pale-mauve.webp", "images": { "left": "pi8.pale-mauve-left.webp", "right": "pi8.pale-mauve-right.webp", "case": "pi8.pale-mauve-case.webp" } }
+  ],
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

@@ -11,6 +11,10 @@
     <ProjectReference Include="..\Samaat.Protocols.Bose\Samaat.Protocols.Bose.csproj" />
     <ProjectReference Include="..\Samaat.Protocols.Samsung\Samaat.Protocols.Samsung.csproj" />
     <ProjectReference Include="..\Samaat.Protocols.Soundcore\Samaat.Protocols.Soundcore.csproj" />
+    <ProjectReference Include="..\Samaat.Protocols.Nothing\Samaat.Protocols.Nothing.csproj" />
     <ProjectReference Include="..\Samaat.Protocols.Sony\Samaat.Protocols.Sony.csproj" />
+    <ProjectReference Include="..\Samaat.Protocols.Oppo\Samaat.Protocols.Oppo.csproj" />
+    <ProjectReference Include="..\Samaat.Protocols.Huawei\Samaat.Protocols.Huawei.csproj" />
+    <ProjectReference Include="..\Samaat.Protocols.Serial\Samaat.Protocols.Serial.csproj" />
   </ItemGroup>
 </Project>

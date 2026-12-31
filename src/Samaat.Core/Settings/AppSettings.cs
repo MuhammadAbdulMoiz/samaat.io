@@ -52,7 +52,16 @@ public sealed record AppSettings
 
     public bool CloseToTray { get; init; } = true;
 
+    /// <summary>The tray icon shows the battery level; off keeps the plain Samaat icon.</summary>
+    public bool TrayBattery { get; init; } = true;
+
     public bool StartWithWindows { get; init; }
+
+    /// <summary>True once the "still running in the tray" hint has been shown.</summary>
+    public bool TrayHintShown { get; init; }
+
+    /// <summary>The newest version whose "What's new" was shown, or that was installed first; null in files from before 1.2.0.</summary>
+    public string? SeenVersion { get; init; }
 
     /// <summary>Share delay in milliseconds per output id, so each device remembers its own.</summary>
     public IReadOnlyDictionary<string, int> ShareDelays { get; init; } = FrozenDictionary<string, int>.Empty;

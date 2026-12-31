@@ -1,0 +1,18 @@
+{
+  // Not observed on hardware by Samaat: from an owner's device report in PairFree (https://github.com/Omega-Destroyer/PairFree @ 67877f47, data/moondrop/reports). A lead, not evidence.
+  "id": "moondrop.pill",
+  "displayName": "MOONDROP PILL",
+  "manufacturer": "MOONDROP",
+  "driver": "gaia",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "MOONDROP PILL".
+    "namePattern": "^MOONDROP PILL$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "pill.webp",
+  "images": { "left": "pill-left.webp", "right": "pill-right.webp", "case": "pill-case.webp" },
+  "notes": "Works with MOONDROP PILL over the Bluetooth serial link, with the brand's own GAIA commands. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

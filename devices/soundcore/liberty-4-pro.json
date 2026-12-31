@@ -1,0 +1,23 @@
+{
+  // Not observed on hardware: name and features come from OpenSCQ30's model list (https://github.com/Oppzippy/OpenSCQ30 @ b9d2bab0, README and lib/src/devices/soundcore/a3954.rs). A lead, not evidence.
+  "id": "soundcore.liberty-4-pro",
+  "displayName": "Liberty 4 Pro",
+  "manufacturer": "Soundcore",
+  "driver": "soundcore-spp",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "Soundcore Liberty 4 Pro".
+    "namePattern": "^(Anker )?(Soundcore )?Liberty 4 Pro$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency", "eq.presets"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "liberty-4-pro.webp",
+  "images": { "left": "liberty-4-pro-left.webp", "right": "liberty-4-pro-right.webp", "case": "liberty-4-pro-case.webp" },
+  "colours": [
+    { "name": "Light Blue", "swatch": "#a9c5e0" },
+    { "name": "Glossy Black", "swatch": "#1f2023", "image": "liberty-4-pro.glossy-black.webp", "images": { "left": "liberty-4-pro.glossy-black-left.webp", "right": "liberty-4-pro.glossy-black-right.webp", "case": "liberty-4-pro.glossy-black-case.webp" } },
+    { "name": "White", "swatch": "#f1f1ee", "image": "liberty-4-pro.white.webp", "images": { "left": "liberty-4-pro.white-left.webp", "right": "liberty-4-pro.white-right.webp", "case": "liberty-4-pro.white-case.webp" } }
+  ],
+  "notes": "Works with Liberty 4 Pro over Soundcore's RFCOMM protocol, ported from OpenSCQ30. The noise mode can be changed; battery and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
+}

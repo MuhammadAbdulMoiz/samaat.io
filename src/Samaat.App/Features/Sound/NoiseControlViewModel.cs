@@ -7,6 +7,7 @@ using Samaat.Core.Commands;
 using Samaat.Core.Devices;
 using Samaat.Core.Drivers;
 using Samaat.Core.NoiseControl;
+using Samaat.UI.Controls;
 
 namespace Samaat.App.Features.Sound;
 
@@ -38,7 +39,7 @@ public sealed partial class NoiseControlViewModel : ObservableObject, IDisposabl
             var options = _feature.Options;
             foreach (var mode in NoiseControlPresentation.OrderedModes(options))
             {
-                Modes.Add(new NoiseModeOptionViewModel(mode, SelectAsync));
+                Modes.Add(new NoiseModeOptionViewModel(mode, SelectAsync, $"Alt+{Modes.Count + 1}"));
             }
 
             AncMin = options.AncLevel?.Min ?? 0;
@@ -94,8 +95,17 @@ public sealed partial class NoiseControlViewModel : ObservableObject, IDisposabl
     public Task PendingCommand { get; private set; } = Task.CompletedTask;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SelectedModeLabel))]
+    [NotifyPropertyChangedFor(nameof(SelectedModeLabel), nameof(CaptionText), nameof(OutsideSound))]
     public partial NoiseMode SelectedMode { get; set; }
+
+    /// <summary>How much of the outside world the earbuds let in (0 to 1), for the rings behind them.</summary>
+    public double OutsideSound => NoiseControlPresentation.OutsideSound(
+        _feature is not null && _device.Connection == ConnectionState.Connected ? SelectedMode : null);
+
+    /// <summary>Beside the title: what the chosen mode does, why it can't be changed right now, or that nobody tried it on a real pair.</summary>
+    public string CaptionText => !CanControl || IsBusy ? StatusText.TrimEnd('.')
+        : _feature?.Verification == Verification.Unverified ? "Not tried on a real pair yet"
+        : NoiseControlPresentation.Description(SelectedMode);
 
     public string SelectedModeLabel => NoiseControlPresentation.Label(SelectedMode);
 
@@ -121,9 +131,11 @@ public sealed partial class NoiseControlViewModel : ObservableObject, IDisposabl
     public partial bool ShowAmbientLevel { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CaptionText))]
     public partial bool CanControl { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CaptionText))]
     public partial bool IsBusy { get; set; }
 
     [ObservableProperty]
@@ -133,6 +145,7 @@ public sealed partial class NoiseControlViewModel : ObservableObject, IDisposabl
     public bool HasError => ErrorText is not null;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CaptionText))]
     public partial string StatusText { get; set; } = "";
 
     partial void OnIsAncOnChanged(bool value)
@@ -195,7 +208,7 @@ public sealed partial class NoiseControlViewModel : ObservableObject, IDisposabl
         ErrorText = null;
         UpdateStatus();
 
-        var result = await CommandRunner.RunAsync(command, CommandRunner.DefaultTimeout, _time);
+        var result = await CommandRunner.RunAsync(_device.Identity.Id, "Noise control change", command, _feature?.CommandTimeout ?? CommandRunner.DefaultTimeout, _time);
 
         _busy--;
         IsBusy = _busy > 0;
@@ -231,6 +244,7 @@ public sealed partial class NoiseControlViewModel : ObservableObject, IDisposabl
             CanControl = _device.Connection == ConnectionState.Connected && Layout != NoiseControlLayout.None
                 && _feature?.Access != CapabilityAccess.ReadOnly;
         });
+        OnPropertyChanged(nameof(OutsideSound));
         OnPropertyChanged(nameof(UnavailableTitle));
         OnPropertyChanged(nameof(UnavailableText));
         UpdateStatus();
@@ -257,10 +271,12 @@ public sealed partial class NoiseControlViewModel : ObservableObject, IDisposabl
         StatusText = Layout == NoiseControlLayout.None ? ""
             : _device.Connection != ConnectionState.Connected ? "Connect your earbuds to change noise control."
             : IsBusy ? "Applying…"
-            : SelectedMode == NoiseMode.Off ? "Noise control is off"
-            : _feature?.Access == CapabilityAccess.ReadOnly ? $"{SelectedModeLabel} is on. Change it on your headphones."
-            : $"{SelectedModeLabel} is on";
+            : _feature?.Access == CapabilityAccess.ReadOnly ? $"{ModeText}. Change it on your headphones."
+            : _feature?.Verification == Verification.Unverified ? $"{ModeText}. Not tried on a real pair yet."
+            : ModeText;
     }
+
+    private string ModeText => SelectedMode == NoiseMode.Off ? "Noise control is off" : $"{SelectedModeLabel} is on";
 
     private void Applying(Action action)
     {
@@ -287,24 +303,34 @@ public sealed partial class NoiseControlViewModel : ObservableObject, IDisposabl
 
 public sealed partial class NoiseModeOptionViewModel : ObservableObject
 {
-    public NoiseModeOptionViewModel(NoiseMode mode, Func<NoiseMode, Task> select)
+    public NoiseModeOptionViewModel(NoiseMode mode, Func<NoiseMode, Task> select, string keys = "")
     {
+        Keys = keys;
         Mode = mode;
         SelectCommand = new AsyncRelayCommand(() => select(mode));
     }
 
     public NoiseMode Mode { get; }
 
+    /// <summary>The keys that choose it, such as "Alt+1".</summary>
+    public string Keys { get; }
+
+    /// <summary>What it does and its keys, for the tooltip.</summary>
+    public string Tip => $"{Label}: {char.ToLowerInvariant(Description[0])}{Description[1..]} ({Keys})";
+
     public string Label => NoiseControlPresentation.Label(Mode);
 
     public string Description => NoiseControlPresentation.Description(Mode);
 
-    public string IconKey => Mode switch
+    public string ShortLabel => NoiseControlPresentation.ShortLabel(Mode);
+
+    /// <summary>The mode's picture.</summary>
+    public ModeGlyphKind Glyph => Mode switch
     {
-        NoiseMode.NoiseCancelling => "Icon.NoiseCancelling",
-        NoiseMode.Adaptive => "Icon.Adaptive",
-        NoiseMode.Transparency => "Icon.Transparency",
-        _ => "Icon.CircleOff",
+        NoiseMode.NoiseCancelling => ModeGlyphKind.Cancelling,
+        NoiseMode.Adaptive => ModeGlyphKind.Adaptive,
+        NoiseMode.Transparency => ModeGlyphKind.Transparency,
+        _ => ModeGlyphKind.Off,
     };
 
     public IAsyncRelayCommand SelectCommand { get; }

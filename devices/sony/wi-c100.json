@@ -1,0 +1,17 @@
+{
+  // Not observed on hardware: model from BudsLink (https://github.com/maniacx/BudsLink @ 663e7d14, src/lib/devices/sony/deviceConfigs) and Gadgetbridge's device list (behaviour reference); protocol in docs/protocols/sony.md. A lead, not evidence.
+  "id": "sony.wi-c100",
+  "displayName": "WI-C100",
+  "manufacturer": "Sony",
+  "driver": "sony-mdr",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "WI-C100".
+    "namePattern": "WI-C100"
+  },
+  "verified": false,
+  "features": ["battery.combined"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "wi-c100.webp",
+  "notes": "Works with WI-C100 over Sony's RFCOMM protocol (v2). Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

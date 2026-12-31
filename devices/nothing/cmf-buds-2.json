@@ -1,0 +1,23 @@
+{
+  // Not observed on hardware: name and features come from BudsLink's device configurations (https://github.com/maniacx/BudsLink @ 663e7d14, src/lib/devices/nothingBuds/deviceConfigs). A lead, not evidence.
+  "id": "nothing.cmf-buds-2",
+  "displayName": "CMF Buds 2",
+  "manufacturer": "Nothing",
+  "driver": "nothing-spp",
+  "match": {
+    // Matched against the Bluetooth name. The driver then asks the earbuds for their model id, so a wrong name gives nothing.
+    "namePattern": "^CMF Buds 2$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency", "eq.presets"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "cmf-buds-2.webp",
+  "images": { "left": "cmf-buds-2-left.webp", "right": "cmf-buds-2-right.webp", "case": "cmf-buds-2-case.webp" },
+  "colours": [
+    { "name": "Light Green", "swatch": "#c5d8ad" },
+    { "name": "Black", "swatch": "#2c2d31", "image": "cmf-buds-2.black.webp", "images": { "left": "cmf-buds-2.black-left.webp", "right": "cmf-buds-2.black-right.webp", "case": "cmf-buds-2.black-case.webp" } },
+    { "name": "Orange", "swatch": "#e2622b", "image": "cmf-buds-2.orange.webp", "images": { "left": "cmf-buds-2.orange-left.webp", "right": "cmf-buds-2.orange-right.webp", "case": "cmf-buds-2.orange-case.webp" } }
+  ],
+  "notes": "Works with CMF Buds 2 over Nothing's RFCOMM protocol, ported from BudsLink. The noise mode can be changed; battery and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
+}

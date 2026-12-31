@@ -1,0 +1,24 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "jbl.live-beam-3",
+  "displayName": "JBL Live Beam 3",
+  "manufacturer": "JBL",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "(?i)^JBL Live Beam ?3"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "live-beam-3.webp",
+  "images": { "left": "live-beam-3-left.webp", "right": "live-beam-3-right.webp", "case": "live-beam-3-case.webp" },
+  "colours": [
+    { "name": "Purple", "swatch": "#8f86bd" },
+    { "name": "Black", "swatch": "#222327", "image": "live-beam-3.black.webp", "images": { "left": "live-beam-3.black-left.webp", "right": "live-beam-3.black-right.webp", "case": "live-beam-3.black-case.webp" } },
+    { "name": "Silver", "swatch": "#c6c9cd", "image": "live-beam-3.silver.webp", "images": { "left": "live-beam-3.silver-left.webp", "right": "live-beam-3.silver-right.webp", "case": "live-beam-3.silver-case.webp" } },
+    { "name": "Blue", "swatch": "#5f7fae", "image": "live-beam-3.blue.webp", "images": { "left": "live-beam-3.blue-left.webp", "right": "live-beam-3.blue-right.webp", "case": "live-beam-3.blue-case.webp" } }
+  ],
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

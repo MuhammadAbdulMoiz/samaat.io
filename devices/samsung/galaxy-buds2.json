@@ -7,10 +7,21 @@
   "driver": "samsung-spp",
   "match": {
     // Upstream finds the model by this text in the Bluetooth name, e.g. "Galaxy Buds2 (A1B2)".
-    "namePattern": "Buds2(?! Pro)"
+    // Other brands' "Buds Pro" and "Buds2" are theirs, not Samsung's.
+    "namePattern": "^(?!.*(FreeBuds|Enco|OnePlus|realme|CMF|Redmi|Xiaomi|Pixel|HONOR)).*Buds2(?! Pro)"
   },
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency", "eq.presets"],
   "verifiedFirmware": [],
-  "notes": "Works with Galaxy Buds2 over Samsung's RFCOMM protocol, ported from GalaxyBudsClient. Battery, noise mode and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-11-06-samsung-galaxy-buds-port.md."
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "galaxy-buds2.webp",
+  "images": { "left": "galaxy-buds2-left.webp", "right": "galaxy-buds2-right.webp", "case": "galaxy-buds2-case.webp" },
+  "colours": [
+    { "name": "Olive", "swatch": "#59604a" },
+    { "name": "White", "swatch": "#f1f1ee", "image": "galaxy-buds2.white.webp", "images": { "left": "galaxy-buds2.white-left.webp", "right": "galaxy-buds2.white-right.webp", "case": "galaxy-buds2.white-case.webp" } },
+    { "name": "Graphite", "swatch": "#4b4d52", "image": "galaxy-buds2.graphite.webp", "images": { "left": "galaxy-buds2.graphite-left.webp", "right": "galaxy-buds2.graphite-right.webp", "case": "galaxy-buds2.graphite-case.webp" } },
+    { "name": "Lavender", "swatch": "#c7b7dd", "image": "galaxy-buds2.lavender.webp", "images": { "left": "galaxy-buds2.lavender-left.webp", "right": "galaxy-buds2.lavender-right.webp", "case": "galaxy-buds2.lavender-case.webp" } },
+    { "name": "Onyx", "swatch": "#222327", "image": "galaxy-buds2.onyx.webp", "images": { "left": "galaxy-buds2.onyx-left.webp", "right": "galaxy-buds2.onyx-right.webp", "case": "galaxy-buds2.onyx-case.webp" } }
+  ],
+  "notes": "Works with Galaxy Buds2 over Samsung's RFCOMM protocol, ported from GalaxyBudsClient. The noise mode can be changed; battery and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-11-06-samsung-galaxy-buds-port.md and docs/decisions/2026-12-30-noise-switching.md."
 }

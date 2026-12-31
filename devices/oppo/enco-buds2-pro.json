@@ -1,0 +1,18 @@
+{
+  // Not observed on hardware: the name and what works come from QuickBuds' list of models confirmed by their owners (https://github.com/spizganed/QuickBuds @ 4c593a31, docs/MODELS.md). A lead, not evidence.
+  "id": "oppo.enco-buds2-pro",
+  "displayName": "OPPO Enco Buds2 Pro",
+  "manufacturer": "OPPO",
+  "driver": "oppo-spp",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "OPPO Enco Buds2 Pro".
+    "namePattern": "^OPPO Enco Buds2 Pro$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "enco-buds2-pro.webp",
+  "images": { "left": "enco-buds2-pro-left.webp", "right": "enco-buds2-pro-right.webp", "case": "enco-buds2-pro-case.webp" },
+  "notes": "Works with OPPO Enco Buds2 Pro over the RFCOMM protocol OnePlus, OPPO and realme share, ported from QuickBuds. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

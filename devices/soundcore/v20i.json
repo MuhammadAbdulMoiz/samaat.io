@@ -1,0 +1,22 @@
+{
+  // Not observed on hardware: name and features come from OpenSCQ30's model list (https://github.com/Oppzippy/OpenSCQ30 @ b9d2bab0, README and lib/src/devices/soundcore/a3876.rs). A lead, not evidence.
+  "id": "soundcore.v20i",
+  "displayName": "Soundcore V20i",
+  "manufacturer": "Soundcore",
+  "driver": "soundcore-spp",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "Soundcore V20i".
+    "namePattern": "^(Anker )?Soundcore V20i$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "v20i.webp",
+  "images": { "left": "v20i-left.webp", "right": "v20i-right.webp", "case": "v20i-case.webp" },
+  "colours": [
+    { "name": "White", "swatch": "#e9e8ee" },
+    { "name": "Blue", "swatch": "#8fb0d6", "image": "v20i.blue.webp", "images": { "left": "v20i.blue-left.webp", "right": "v20i.blue-right.webp", "case": "v20i.blue-case.webp" } }
+  ],
+  "notes": "Works with Soundcore V20i over Soundcore's RFCOMM protocol, ported from OpenSCQ30. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

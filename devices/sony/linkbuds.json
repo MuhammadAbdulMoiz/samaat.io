@@ -1,0 +1,18 @@
+{
+  // Not observed on hardware: model from BudsLink (https://github.com/maniacx/BudsLink @ 663e7d14, src/lib/devices/sony/deviceConfigs) and Gadgetbridge's device list (behaviour reference); protocol in docs/protocols/sony.md. A lead, not evidence.
+  "id": "sony.linkbuds",
+  "displayName": "LinkBuds",
+  "manufacturer": "Sony",
+  "driver": "sony-mdr",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "LinkBuds".
+    "namePattern": "^LinkBuds$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "linkbuds.webp",
+  "images": { "left": "linkbuds-left.webp", "right": "linkbuds-right.webp", "case": "linkbuds-case.webp" },
+  "notes": "Works with LinkBuds over Sony's RFCOMM protocol (v2). Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

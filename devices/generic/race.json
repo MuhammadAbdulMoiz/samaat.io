@@ -1,0 +1,14 @@
+{
+  // Protocol-level fallback: any earbuds listing Airoha's control service get the airoha-race driver, which reads the battery and nothing else.
+  // Fast Pair comes first where earbuds have both, because it also names left, right and the case. Models in vendor folders always win.
+  // DeviceProfileDb skips generic files (no artwork/profile).
+  "id": "generic.race",
+  "displayName": "Airoha earbuds",
+  "manufacturer": "",
+  "driver": "airoha-race",
+  "generic": true,
+  "match": { "serviceUuid": "00000000-0000-0000-0099-aabbccddeeff" },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": []
+}

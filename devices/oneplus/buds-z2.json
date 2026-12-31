@@ -1,0 +1,18 @@
+{
+  // Not observed on hardware: the name and what works come from QuickBuds' list of models confirmed by their owners (https://github.com/spizganed/QuickBuds @ 4c593a31, docs/MODELS.md). A lead, not evidence.
+  "id": "oneplus.buds-z2",
+  "displayName": "OnePlus Buds Z2",
+  "manufacturer": "OnePlus",
+  "driver": "oppo-spp",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "OnePlus Buds Z2".
+    "namePattern": "^OnePlus Buds Z2$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "buds-z2.webp",
+  "images": { "left": "buds-z2-left.webp", "right": "buds-z2-right.webp", "case": "buds-z2-case.webp" },
+  "notes": "Works with OnePlus Buds Z2 over the RFCOMM protocol OnePlus, OPPO and realme share, ported from QuickBuds. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

@@ -9,6 +9,16 @@ using Samaat.Core.Diagnostics;
 
 namespace Samaat.App.Features.Settings;
 
+/// <summary>The groups at the side of Settings; one shows at a time.</summary>
+public enum SettingsGroup
+{
+    Look,
+    Battery,
+    Background,
+    Phone,
+    About,
+}
+
 /// <summary>The Settings page: every change is normalized, saved and applied straight away.</summary>
 public sealed partial class SettingsViewModel : ObservableObject
 {
@@ -22,10 +32,13 @@ public sealed partial class SettingsViewModel : ObservableObject
     private Dictionary<string, string> _artworkChoices = new();
     private Dictionary<string, DateTimeOffset> _lastConnected = new();
     private int _version = AppSettings.CurrentVersion;
+    private bool _trayHintShown;
+    private string? _seenVersion;
 
     public SettingsViewModel(SettingsStore store, LowBatteryDetector detector, IStartupRegistration startup, IMotionPreference? motion = null)
     {
         _store = store;
+        OwnPictures = new UI.OwnPictures(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(store.Path))!, "pictures"));
         _detector = detector;
         _startup = startup;
         _motion = motion ?? new NoMotionPreference();
@@ -33,10 +46,30 @@ public sealed partial class SettingsViewModel : ObservableObject
         StartupSupported = startup.IsSupported;
         StartupNote = startup.IsSupported ? "" : "Not available on this system.";
         // The system's Run entry is the truth: the user can remove it outside the app.
+        IsFirstStart = !File.Exists(store.Path);
         Show(store.Load() with { StartWithWindows = startup.IsSupported && startup.IsEnabled });
         ErrorText = store.LastError;
+        LoadFailed = store.LastError is not null;
         Apply();
     }
+
+    /// <summary>The group on screen. It isn't saved: Settings opens on Look, or where a link leads.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsLook), nameof(IsBattery), nameof(IsBackground), nameof(IsPhone), nameof(IsAbout))]
+    public partial SettingsGroup Group { get; set; }
+
+    public bool IsLook => Group == SettingsGroup.Look;
+
+    public bool IsBattery => Group == SettingsGroup.Battery;
+
+    public bool IsBackground => Group == SettingsGroup.Background;
+
+    public bool IsPhone => Group == SettingsGroup.Phone;
+
+    public bool IsAbout => Group == SettingsGroup.About;
+
+    [RelayCommand]
+    private void ShowGroup(SettingsGroup group) => Group = group;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsSystemTheme), nameof(IsLightTheme), nameof(IsDarkTheme))]
@@ -113,6 +146,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     public partial bool CloseToTray { get; set; }
 
     [ObservableProperty]
+    public partial bool TrayBattery { get; set; }
+
+    [ObservableProperty]
     public partial bool StartWithWindows { get; set; }
 
     public bool StartupSupported { get; }
@@ -120,10 +156,13 @@ public sealed partial class SettingsViewModel : ObservableObject
     public string StartupNote { get; }
 
     /// <summary>"Version 1.0.0" for the About section, without the build hash.</summary>
-    public string VersionText { get; } = "Version " + (typeof(SettingsViewModel).Assembly
+    public string VersionText { get; } = "Version " + AppVersion;
+
+    /// <summary>"1.2.0", without the build hash.</summary>
+    public static string AppVersion { get; } = typeof(SettingsViewModel).Assembly
         .GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
         .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().FirstOrDefault()?.InformationalVersion.Split('+')[0]
-        ?? typeof(SettingsViewModel).Assembly.GetName().Version?.ToString(3) ?? "unknown");
+        ?? typeof(SettingsViewModel).Assembly.GetName().Version?.ToString(3) ?? "unknown";
 
     /// <summary>The GPL-3.0 "Appropriate Legal Notices" (§0, §5(d)) shown in the About section.</summary>
     public string LicenceNotice => "Free software under the GNU GPL v3 or later. No warranty.";
@@ -155,7 +194,10 @@ public sealed partial class SettingsViewModel : ObservableObject
         IncludeCase = IncludeCase,
         SystemNotifications = SystemNotifications,
         CloseToTray = CloseToTray,
+        TrayBattery = TrayBattery,
         StartWithWindows = StartWithWindows,
+        TrayHintShown = _trayHintShown,
+        SeenVersion = _seenVersion,
         ShareDelays = new Dictionary<string, int>(_shareDelays),
         ArtworkChoices = new Dictionary<string, string>(_artworkChoices),
     }.Normalize().Upgraded();
@@ -201,6 +243,8 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     partial void OnCloseToTrayChanged(bool value) => Changed();
 
+    partial void OnTrayBatteryChanged(bool value) => Changed();
+
     partial void OnStartWithWindowsChanged(bool value)
     {
         if (_syncing || !StartupSupported || value == _startup.IsEnabled)
@@ -215,11 +259,37 @@ public sealed partial class SettingsViewModel : ObservableObject
         catch (Exception e)
         {
             Show(Current with { StartWithWindows = !value });
-            ErrorText = $"Couldn't change start with Windows: {e.Message}";
+            ErrorText = PlainReason.Say("Couldn't change start with Windows", e);
             SamaatLog.Warn("Settings", "Changing start with Windows failed", e);
             return;
         }
 
+        Changed();
+    }
+
+    /// <summary>Whether the first-time tray hint has been shown.</summary>
+    public bool TrayHintShown => _trayHintShown;
+
+    /// <summary>Remembers that the tray hint was shown, so it never appears again.</summary>
+    public void MarkTrayHintShown()
+    {
+        _trayHintShown = true;
+        Changed();
+    }
+
+    /// <summary>No settings were saved before this start: a new install, not an update.</summary>
+    public bool IsFirstStart { get; }
+
+    /// <summary>The saved settings couldn't be read, so what's here are defaults that mustn't replace them unasked.</summary>
+    public bool LoadFailed { get; }
+
+    /// <summary>The version whose "What's new" was seen; null when an older Samaat saved the settings.</summary>
+    public string? SeenVersion => _seenVersion;
+
+    /// <summary>Remembers this version as seen, so its "What's new" doesn't open by itself again.</summary>
+    public void MarkVersionSeen()
+    {
+        _seenVersion = AppVersion;
         Changed();
     }
 
@@ -232,6 +302,9 @@ public sealed partial class SettingsViewModel : ObservableObject
         _shareDelays[id] = ms;
         Changed();
     }
+
+    /// <summary>The pictures people took of their own earbuds, next to the settings file.</summary>
+    public UI.OwnPictures OwnPictures { get; }
 
     /// <summary>The artwork look saved for a device; null means automatic.</summary>
     public string? GetArtworkChoice(string id) => _artworkChoices.GetValueOrDefault(id);
@@ -294,11 +367,14 @@ public sealed partial class SettingsViewModel : ObservableObject
             IncludeCase = settings.IncludeCase;
             SystemNotifications = settings.SystemNotifications;
             CloseToTray = settings.CloseToTray;
+            TrayBattery = settings.TrayBattery;
             StartWithWindows = settings.StartWithWindows;
             _shareDelays = new Dictionary<string, int>(settings.ShareDelays);
             _artworkChoices = new Dictionary<string, string>(settings.ArtworkChoices);
             _lastConnected = new Dictionary<string, DateTimeOffset>(settings.LastConnected);
             _version = settings.Version;
+            _trayHintShown = settings.TrayHintShown;
+            _seenVersion = settings.SeenVersion;
             Dashboard = settings.Dashboard;
             DeviceFilter = settings.DeviceFilter;
         }

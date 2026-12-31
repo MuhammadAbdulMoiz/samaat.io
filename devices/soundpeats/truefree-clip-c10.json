@@ -1,0 +1,18 @@
+{
+  // Not observed on hardware by Samaat: from an owner's device report in PairFree (https://github.com/Omega-Destroyer/PairFree @ 67877f47, data/soundpeats/reports). A lead, not evidence.
+  "id": "soundpeats.truefree-clip-c10",
+  "displayName": "TRUEFREE Clip C10",
+  "manufacturer": "TRUEFREE",
+  "driver": "gaia",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "TRUEFREE Clip C10".
+    "namePattern": "^TRUEFREE Clip C10$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "truefree-clip-c10.webp",
+  "images": { "left": "truefree-clip-c10-left.webp", "right": "truefree-clip-c10-right.webp", "case": "truefree-clip-c10-case.webp" },
+  "notes": "Works with TRUEFREE Clip C10 over the Bluetooth serial link, with the brand's own GAIA commands. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Samaat.App.Features.Details"
              xmlns:ov="using:Samaat.App.Features.Overview"
+             xmlns:ui="using:Samaat.UI.Controls"
              x:Class="Samaat.App.Features.Details.BluetoothDetailsPage"
              x:DataType="ov:DeviceViewModel">
   <!-- Details: who the device is, how it is connected, and how far Samaat can go with it -->
@@ -13,14 +14,14 @@
           <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" VerticalAlignment="Center" />
           <Button Grid.Column="2" Classes="icon copy" IsVisible="{Binding CanCopy}" Click="OnCopyRow" Margin="8,-6,0,-6"
                   ToolTip.Tip="{Binding CopyLabel}" AutomationProperties.Name="{Binding CopyLabel}">
-            <PathIcon Data="{StaticResource Icon.Copy}" />
+            <ui:SwapIcon Icon="{StaticResource Icon.Copy}" Other="{StaticResource Icon.Check}" Width="14" Height="14" />
           </Button>
         </Grid>
       </Border>
     </DataTemplate>
   </UserControl.Resources>
 
-  <StackPanel Spacing="16" DataContext="{Binding Details}" x:DataType="vm:BluetoothDetailsViewModel">
+  <StackPanel Classes="stagger" Spacing="16" DataContext="{Binding Details}" x:DataType="vm:BluetoothDetailsViewModel">
 
     <Border Classes="panel">
       <StackPanel Spacing="12">
@@ -50,7 +51,7 @@
         <TextBlock Text="Support" Classes="panelTitle" />
         <Border Classes="strip" MinHeight="48">
           <Grid ColumnDefinitions="Auto,*">
-            <Border Classes="optionIcon on" VerticalAlignment="Center">
+            <Border Classes="optionIcon" VerticalAlignment="Center">
               <PathIcon Data="{StaticResource Icon.ShieldCheck}" Width="16" Height="16" />
             </Border>
             <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">

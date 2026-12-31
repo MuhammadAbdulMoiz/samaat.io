@@ -1,0 +1,26 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "google.pixel-buds-pro",
+  "displayName": "Pixel Buds Pro",
+  "manufacturer": "Google",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "Pixel Buds Pro(?! 2)"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "pixel-buds-pro.webp",
+  "images": { "left": "pixel-buds-pro-left.webp", "right": "pixel-buds-pro-right.webp", "case": "pixel-buds-pro-case.webp" },
+  "colours": [
+    { "name": "Charcoal", "swatch": "#4a4c50" },
+    { "name": "Coral", "swatch": "#ee7f6b", "image": "pixel-buds-pro.coral.webp", "images": { "left": "pixel-buds-pro.coral-left.webp", "right": "pixel-buds-pro.coral-right.webp", "case": "pixel-buds-pro.coral-case.webp" } },
+    { "name": "Fog", "swatch": "#b9c9d0", "image": "pixel-buds-pro.fog.webp", "images": { "left": "pixel-buds-pro.fog-left.webp", "right": "pixel-buds-pro.fog-right.webp", "case": "pixel-buds-pro.fog-case.webp" } },
+    { "name": "Lemongrass", "swatch": "#dfe08f", "image": "pixel-buds-pro.lemongrass.webp", "images": { "left": "pixel-buds-pro.lemongrass-left.webp", "right": "pixel-buds-pro.lemongrass-right.webp", "case": "pixel-buds-pro.lemongrass-case.webp" } },
+    { "name": "Bay", "swatch": "#7fb2e6", "image": "pixel-buds-pro.bay.webp", "images": { "left": "pixel-buds-pro.bay-left.webp", "right": "pixel-buds-pro.bay-right.webp", "case": "pixel-buds-pro.bay-case.webp" } },
+    { "name": "Porcelain", "swatch": "#f0ede6", "image": "pixel-buds-pro.porcelain.webp", "images": { "left": "pixel-buds-pro.porcelain-left.webp", "right": "pixel-buds-pro.porcelain-right.webp", "case": "pixel-buds-pro.porcelain-case.webp" } }
+  ],
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

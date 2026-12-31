@@ -11,7 +11,7 @@ namespace Samaat.Protocols.Sony;
 /// <summary>
 /// One RFCOMM link to one Sony headset: frames the bytes, answers the headset's own commands with an ACK, sends one
 /// command at a time and waits for its ACK (which also hands over the next sequence number). Init, queries and ACKs
-/// are always allowed; the noise set command only when writes are allowed. Disposing it closes the channel; the
+/// are always allowed; the noise command only when writes are allowed. Disposing it closes the channel; the
 /// battery feature owns it (the noise feature only detaches its handler).
 /// </summary>
 internal sealed class SonySession(IRfcommChannel channel, bool allowWrites, TimeProvider time, TimeSpan commandTimeout) : IAsyncDisposable
@@ -27,6 +27,9 @@ internal sealed class SonySession(IRfcommChannel channel, bool allowWrites, Time
     private int _disposed;
 
     public bool AllowWrites => allowWrites;
+
+    /// <summary>Set once, from the init reply, before the first query.</summary>
+    public bool IsV2 { get; set; }
 
     public TimeProvider Time => time;
 
@@ -52,9 +55,14 @@ internal sealed class SonySession(IRfcommChannel channel, bool allowWrites, Time
     /// <summary>Sends a command and waits for its ACK: Confirmed, TimedOut with none, Failed if the write fails. Throws <see cref="InvalidOperationException"/> for the set command when writes are off.</summary>
     public async Task<CommandResult> SendCommandAsync(byte[] payload, CancellationToken cancellationToken)
     {
-        if (!allowWrites && payload is [SonyNcAsmCommand.CommandType, ..])
+        if (!AllowWrites && payload is [SonyNoiseCommand.CommandType, ..])
         {
             throw new InvalidOperationException("This session is read-only.");
+        }
+
+        if (!IsV2 && payload is [SonyCommands.BatteryQueryV2, ..])
+        {
+            throw new InvalidOperationException("On a v1 headset this turns the power off.");
         }
 
         // One command at a time, so an ACK can only confirm the command that is waiting for it.
@@ -90,10 +98,13 @@ internal sealed class SonySession(IRfcommChannel channel, bool allowWrites, Time
             await FlushAcksAsync();
             using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             var deadline = Task.Delay(commandTimeout, time, timeoutCts.Token);
-            if (await Task.WhenAny(acked.Task, deadline) != acked.Task)
+            var finished = await Task.WhenAny(acked.Task, deadline, _closed.Task);
+            if (finished != acked.Task)
             {
+                await timeoutCts.CancelAsync();
                 cancellationToken.ThrowIfCancellationRequested();
-                return new CommandResult(CommandStatus.TimedOut);
+                // A dropped link fails at once instead of waiting out the timeout.
+                return new CommandResult(finished == _closed.Task ? CommandStatus.Failed : CommandStatus.TimedOut);
             }
 
             await timeoutCts.CancelAsync();

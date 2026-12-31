@@ -56,4 +56,4 @@ Please send the output back. These are the unverified assumptions in this module
 - The Windows battery value is a single level. Windows doesn't expose separate left, right or case levels.
 - A device that starts reporting battery only after Samaat started is picked up on the next **Refresh devices**.
 - LE-Audio-only devices with no Classic side aren't listed yet.
-- Alerts show as an in-app banner and, when enabled in Settings, as a system notification; the tray tooltip shows each device's level ([tray and notifications](tray.md)). Thresholds are set in [Settings](settings.md).
+- Alerts show as an in-app banner and, when enabled in Settings, as a system notification; the tray icon shows the lowest level in use and its tooltip each piece ([tray and notifications](tray.md)). Thresholds are set in [Settings](settings.md).

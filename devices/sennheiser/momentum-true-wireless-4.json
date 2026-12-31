@@ -1,0 +1,23 @@
+{
+  // Not observed on hardware by Samaat: from BudsLink (https://github.com/maniacx/BudsLink @ 663e7d14, src/lib/devices/senhBuds). A lead, not evidence.
+  "id": "sennheiser.momentum-true-wireless-4",
+  "displayName": "MOMENTUM True Wireless 4",
+  "manufacturer": "Sennheiser",
+  "driver": "gaia",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "MOMENTUM TW 4".
+    "namePattern": "^MOMENTUM (TW|True Wireless) 4|^MTW4"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "momentum-true-wireless-4.webp",
+  "images": { "left": "momentum-true-wireless-4-left.webp", "right": "momentum-true-wireless-4-right.webp", "case": "momentum-true-wireless-4-case.webp" },
+  "colours": [
+    { "name": "Black Copper", "swatch": "#23252a" },
+    { "name": "Black Graphite", "swatch": "#23252a", "image": "momentum-true-wireless-4.black-graphite.webp", "images": { "left": "momentum-true-wireless-4.black-graphite-left.webp", "right": "momentum-true-wireless-4.black-graphite-right.webp", "case": "momentum-true-wireless-4.black-graphite-case.webp" } },
+    { "name": "Metallic Silver", "swatch": "#d3d5d8", "image": "momentum-true-wireless-4.metallic-silver.webp", "images": { "left": "momentum-true-wireless-4.metallic-silver-left.webp", "right": "momentum-true-wireless-4.metallic-silver-right.webp", "case": "momentum-true-wireless-4.metallic-silver-case.webp" } }
+  ],
+  "notes": "Works with MOMENTUM True Wireless 4 over the Bluetooth serial link, with the brand's own GAIA commands. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

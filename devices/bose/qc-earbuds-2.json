@@ -1,0 +1,18 @@
+{
+  // Not observed on hardware by Samaat: from bose-rfcomm (https://github.com/kaledcorona/bose-rfcomm @ bb97860f), which recorded one. A lead, not evidence.
+  "id": "bose.qc-earbuds-2",
+  "displayName": "Bose QuietComfort Earbuds II",
+  "manufacturer": "Bose",
+  "driver": "bose-bmap",
+  "match": {
+    // Matched against the Bluetooth name.
+    "namePattern": "^(LE-)?Bose (QC|QuietComfort) Earbuds (II|2)$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "qc-earbuds-2.webp",
+  "images": { "left": "qc-earbuds-2-left.webp", "right": "qc-earbuds-2-right.webp", "case": "qc-earbuds-2-case.webp" },
+  "notes": "Works with Bose QuietComfort Earbuds II over BMAP on a numbered Bluetooth channel. Battery and noise mode are read-only for now. The noise mode can't be changed: nobody has published changing it. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
+}

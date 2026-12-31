@@ -1,0 +1,23 @@
+{
+  // Not observed on hardware: the name and what works come from QuickBuds' list of models confirmed by their owners (https://github.com/spizganed/QuickBuds @ 4c593a31, docs/MODELS.md). A lead, not evidence.
+  "id": "oneplus.buds-clip",
+  "displayName": "OnePlus Buds Clip",
+  "manufacturer": "OnePlus",
+  "driver": "oppo-spp",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "OnePlus Buds Clip".
+    "namePattern": "^OnePlus Buds Clip$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "buds-clip.webp",
+  "images": { "left": "buds-clip-left.webp", "right": "buds-clip-right.webp", "case": "buds-clip-case.webp" },
+  "colours": [
+    { "name": "Twilight Rose", "swatch": "#d8a8a2" },
+    { "name": "Pearl White", "swatch": "#ecebe6", "image": "buds-clip.pearl-white.webp", "images": { "left": "buds-clip.pearl-white-left.webp", "right": "buds-clip.pearl-white-right.webp", "case": "buds-clip.pearl-white-case.webp" } },
+    { "name": "Pebble Gray", "swatch": "#8f9297", "image": "buds-clip.pebble-gray.webp", "images": { "left": "buds-clip.pebble-gray-left.webp", "right": "buds-clip.pebble-gray-right.webp", "case": "buds-clip.pebble-gray-case.webp" } }
+  ],
+  "notes": "Works with OnePlus Buds Clip over the RFCOMM protocol OnePlus, OPPO and realme share, ported from QuickBuds. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

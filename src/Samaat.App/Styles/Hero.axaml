@@ -1,0 +1,392 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:Samaat.UI.Controls"
+        xmlns:c="using:Samaat.App.Shared.Controls"
+        xmlns:parts="using:Samaat.App.Shared.Parts">
+  <!-- The lit stage and what stands on it, then the noise keys, the battery line's card and the empty pages -->
+
+  <!-- Text on the stage: ink and a quieter ink, never the theme's greys, which are chosen for the panels -->
+  <Style Selector="StackPanel.onStage">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Samaat.Stage.Ink}" />
+  </Style>
+  <Style Selector="StackPanel.onStage TextBlock.soft">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Stage.Soft}" />
+  </Style>
+  <Style Selector="StackPanel.onStage Ellipse.dot">
+    <Setter Property="Width" Value="8" />
+    <Setter Property="Height" Value="8" />
+    <Setter Property="Fill" Value="{DynamicResource Samaat.Stage.Dim}" />
+  </Style>
+  <Style Selector="StackPanel.onStage Ellipse.dot.on">
+    <Setter Property="Fill" Value="{DynamicResource Samaat.Stage.Live}" />
+  </Style>
+  <!-- On Overview the earbuds themselves are right there; the other tabs show them small beside the name -->
+  <Style Selector="ContentControl.headerThumb">
+    <Setter Property="IsVisible" Value="False" />
+    <Setter Property="Margin" Value="0,0,16,0" />
+  </Style>
+  <Style Selector="Panel.stage.low ContentControl.headerThumb">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+  <Style Selector="ContentControl.headerThumb Border.deviceThumb">
+    <Setter Property="Width" Value="56" />
+    <Setter Property="Height" Value="56" />
+    <Setter Property="Background" Value="{DynamicResource Samaat.Stage.Key}" />
+  </Style>
+
+  <!-- The device page's tabs: words on the stage, the current one underlined -->
+  <Style Selector="Button.tab.page">
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="FontSize" Value="{StaticResource Samaat.FontSize.Tab}" />
+  </Style>
+  <Style Selector="Button.tab.page /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Stage.Soft}" />
+  </Style>
+  <Style Selector="Button.tab.page:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Samaat.Stage.Key}" />
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Stage.Ink}" />
+  </Style>
+  <Style Selector="Button.tab.page.selected /template/ ContentPresenter#PART_ContentPresenter, Button.tab.page.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Stage.Ink}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Samaat.Stage.Ink}" />
+    <Setter Property="BorderThickness" Value="0,0,0,2" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="BoxShadow" Value="none" />
+  </Style>
+
+  <!-- Keys and strips on the stage: a little lighter than the light around them -->
+  <Style Selector="Button.stageKey PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Stage.Ink}" />
+  </Style>
+  <Style Selector="Button.stageKey /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Samaat.Stage.Key}" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Button.stageKey:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Samaat.Stage.Track}" />
+  </Style>
+  <Style Selector="Border.stageStrip">
+    <Setter Property="Background" Value="{DynamicResource Samaat.Stage.Track}" />
+    <Setter Property="CornerRadius" Value="{StaticResource Samaat.Radius.Tile}" />
+    <Setter Property="Padding" Value="12,8" />
+  </Style>
+  <Style Selector="Border.stageAlert">
+    <Setter Property="Background" Value="{DynamicResource Samaat.Stage.Track}" />
+    <Setter Property="CornerRadius" Value="{StaticResource Samaat.Radius.Control}" />
+    <Setter Property="Padding" Value="12,8" />
+    <Setter Property="Margin" Value="0,8,0,0" />
+  </Style>
+  <Style Selector="Border.stageAlert TextBlock">
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Stage.Warn}" />
+  </Style>
+  <Style Selector="Border.stageAlert PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Stage.Warn}" />
+  </Style>
+  <Style Selector="Border.stageAlert.critical TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Stage.Critical}" />
+  </Style>
+  <Style Selector="Border.stageAlert.critical PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Stage.Critical}" />
+  </Style>
+
+  <!-- The level the page is about -->
+  <Style Selector="StackPanel.stageLevel">
+    <Setter Property="MinWidth" Value="248" />
+    <Setter Property="MaxWidth" Value="320" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+  <Style Selector="TextBlock.stageFigure">
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontSize" Value="{StaticResource Samaat.FontSize.FigureStage}" />
+        <Setter Property="LetterSpacing" Value="-3" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontFeatures" Value="+tnum" />
+    <Setter Property="Margin" Value="-6,-8,0,-6" />
+  </Style>
+  <Style Selector="TextBlock.stageUnit">
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontSize" Value="{StaticResource Samaat.FontSize.FigureLarge}" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Stage.Soft}" />
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="Margin" Value="3,0,0,10" />
+  </Style>
+  <!-- Stacked over the earbuds in a narrow window it takes less of the page -->
+  <Style Selector="c|SplitPanel[IsStacked=True] TextBlock.stageFigure">
+    <Setter Property="FontSize" Value="{StaticResource Samaat.FontSize.FigureStageSmall}" />
+  </Style>
+  <Style Selector="c|SplitPanel[IsStacked=True] TextBlock.stageUnit">
+    <Setter Property="FontSize" Value="{StaticResource Samaat.FontSize.Figure}" />
+  </Style>
+  <Style Selector="TextBlock.stageLine">
+    <Setter Property="FontSize" Value="{StaticResource Samaat.FontSize.Heading}" />
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+  <Style Selector="TextBlock.pieceLevel">
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontSize" Value="{StaticResource Samaat.FontSize.FigureMedium}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontFeatures" Value="+tnum" />
+  </Style>
+  <Style Selector="TextBlock.pieceUnit">
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontSize" Value="{StaticResource Samaat.FontSize.Body}" />
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Stage.Soft}" />
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="Margin" Value="2,0,0,4" />
+  </Style>
+  <Style Selector="TextBlock.stageFigure.low, TextBlock.pieceLevel.low">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Stage.Warn}" />
+  </Style>
+  <Style Selector="TextBlock.stageFigure.critical, TextBlock.pieceLevel.critical">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Stage.Critical}" />
+  </Style>
+  <Style Selector="PathIcon.bolt">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="Margin" Value="0,0,4,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Stage.Live}" />
+  </Style>
+
+  <!-- A piece stands in the middle of its ring: the picture's bottom edge meets the floor there -->
+  <Style Selector="Panel.standing">
+    <Setter Property="Width" Value="184" />
+    <Setter Property="Height" Value="232" />
+  </Style>
+  <Style Selector="StackPanel.heroPiece.case Panel.standing">
+    <Setter Property="Width" Value="232" />
+  </Style>
+  <Style Selector="StackPanel.heroPiece.whole Panel.standing">
+    <Setter Property="Width" Value="336" />
+    <Setter Property="Height" Value="292" />
+  </Style>
+  <Style Selector="Panel.standing ui|BatteryRing">
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="Margin" Value="4,0,4,4" />
+  </Style>
+  <Style Selector="Panel.standing Image.heroPhoto, Panel.standing ui|BudArt">
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="Height" Value="164" />
+    <Setter Property="MaxWidth" Value="164" />
+    <Setter Property="Margin" Value="0,0,0,36" />
+  </Style>
+  <Style Selector="StackPanel.heroPiece.case Panel.standing Image.heroPhoto">
+    <Setter Property="Height" Value="180" />
+    <Setter Property="MaxWidth" Value="196" />
+    <Setter Property="Margin" Value="0,0,0,28" />
+  </Style>
+  <Style Selector="StackPanel.heroPiece.case Panel.standing ui|BudArt">
+    <Setter Property="Height" Value="124" />
+    <Setter Property="MaxWidth" Value="196" />
+    <Setter Property="Margin" Value="0,0,0,28" />
+  </Style>
+  <Style Selector="StackPanel.heroPiece.whole Panel.standing Image.heroPhoto">
+    <Setter Property="Height" Value="248" />
+    <Setter Property="MaxWidth" Value="264" />
+    <Setter Property="Margin" Value="0,0,0,40" />
+  </Style>
+  <Style Selector="Panel.standing Panel.heroGlyph">
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="Width" Value="184" />
+    <Setter Property="Margin" Value="0,0,0,44" />
+  </Style>
+  <!-- Not connected here: the levels are the last ones seen, so their light is only an outline -->
+  <Style Selector=":is(Control).away ui|BatteryRing.floor">
+    <Setter Property="ValueBrush" Value="{DynamicResource Samaat.Stage.Dim}" />
+  </Style>
+
+  <!-- Noise control: one picture over a row of keys -->
+  <Style Selector="Button.key ui|ModeGlyph">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Muted}" />
+  </Style>
+  <Style Selector="Button.key.selected ui|ModeGlyph">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.OnChoice}" />
+  </Style>
+  <Style Selector="Border.hostTile">
+    <Setter Property="Width" Value="40" />
+    <Setter Property="Height" Value="40" />
+    <Setter Property="CornerRadius" Value="{StaticResource Samaat.Radius.Tile}" />
+    <Setter Property="Background" Value="{DynamicResource Samaat.Well}" />
+  </Style>
+  <Style Selector="Button.rowLink Border.hostTile PathIcon">
+    <Setter Property="Width" Value="20" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Muted}" />
+  </Style>
+  <Style Selector="Button.rowLink Border.hostTile.on PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Accent}" />
+  </Style>
+  <Style Selector="Ellipse.awayDot">
+    <Setter Property="Width" Value="4" />
+    <Setter Property="Height" Value="4" />
+    <Setter Property="Fill" Value="{DynamicResource Samaat.Muted}" />
+  </Style>
+  <Style Selector="Border.keyWell">
+    <Setter Property="Background" Value="{DynamicResource Samaat.Well}" />
+    <Setter Property="CornerRadius" Value="{StaticResource Samaat.Radius.Well}" />
+    <Setter Property="Padding" Value="4" />
+  </Style>
+  <Style Selector="Button.key">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="MinHeight" Value="{StaticResource Samaat.Size.Row}" />
+    <Setter Property="Padding" Value="4,0" />
+    <Setter Property="CornerRadius" Value="{StaticResource Samaat.Radius.Control}" />
+  </Style>
+  <Style Selector="Button.key.tall">
+    <Setter Property="MinHeight" Value="96" />
+  </Style>
+  <Style Selector="Button.key /template/ ContentPresenter#PART_ContentPresenter, Button.key:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.key:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Button.key:pointerover:not(.selected) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Samaat.Surface2}" />
+  </Style>
+  <Style Selector="Button.key TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Muted}" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+  <Style Selector="Button.key.selected TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.OnChoice}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- A panel that is one way through to another page -->
+  <Style Selector="Button.rowLink">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Padding" Value="20,16" />
+    <Setter Property="CornerRadius" Value="{StaticResource Samaat.Radius.Panel}" />
+  </Style>
+  <Style Selector="Button.rowLink /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Samaat.Surface}" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Button.rowLink:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Samaat.Surface2}" />
+  </Style>
+  <Style Selector="Button.rowLink PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Muted}" />
+  </Style>
+
+  <!-- Equalizer presets: the curve the earbuds reported, over its name -->
+  <Style Selector="Button.eqTile">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="MinHeight" Value="{StaticResource Samaat.Size.OptionRow}" />
+    <Setter Property="Padding" Value="14,12" />
+    <Setter Property="CornerRadius" Value="{StaticResource Samaat.Radius.Tile}" />
+  </Style>
+  <Style Selector="Button.eqTile /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Samaat.Surface2}" />
+  </Style>
+  <Style Selector="Button.eqTile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Samaat.Key}" />
+  </Style>
+  <Style Selector="Button.eqTile.selected /template/ ContentPresenter#PART_ContentPresenter, Button.eqTile.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Samaat.Choice}" />
+  </Style>
+  <Style Selector="Button.eqTile.selected TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.OnChoice}" />
+  </Style>
+
+  <!-- Empty pages: the picture over the words, then numbered steps -->
+  <Style Selector="Border.stepNumber">
+    <Setter Property="Width" Value="28" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="Background" Value="{DynamicResource Samaat.Surface2}" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+  </Style>
+  <Style Selector="Border.stepNumber TextBlock">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Text}" />
+  </Style>
+
+  <!-- Ways out of the app look like the other quiet buttons, not like underlined text -->
+  <Style Selector="HyperlinkButton.quiet">
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="MinHeight" Value="{StaticResource Samaat.Size.Control}" />
+    <Setter Property="CornerRadius" Value="{StaticResource Samaat.Radius.Control}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="HyperlinkButton.quiet /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Samaat.Surface2}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Samaat.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="HyperlinkButton.quiet:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Samaat.Key}" />
+  </Style>
+
+  <Style Selector="StackPanel.glanceTrend">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector=":is(UserControl).roomy StackPanel.glanceTrend">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+
+  <!-- Noise control beside the battery line where there is room, above it where there isn't -->
+  <Style Selector="c|SplitPanel.soundAndBattery">
+    <Setter Property="MinPrimaryWidth" Value="440" />
+  </Style>
+  <Style Selector="c|SplitPanel.soundAndBattery > parts|BatteryToday">
+    <Setter Property="MinWidth" Value="336" />
+  </Style>
+  <Style Selector="c|SplitPanel.soundAndBattery.quiet">
+    <Setter Property="MinPrimaryWidth" Value="280" />
+  </Style>
+  <Style Selector="c|SplitPanel.soundAndBattery.quiet > parts|BatteryToday">
+    <Setter Property="MinWidth" Value="480" />
+  </Style>
+
+  <Style Selector="Button.key PathIcon">
+    <Setter Property="Width" Value="20" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Muted}" />
+  </Style>
+  <Style Selector="Button.key.selected PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.OnChoice}" />
+  </Style>
+  <!-- Scaled down with the pieces on a Glance card, so written larger to start with -->
+  <Style Selector="TextBlock.pieceLevel.big">
+    <Setter Property="FontSize" Value="{StaticResource Samaat.FontSize.FigureLarge}" />
+  </Style>
+  <Style Selector="TextBlock.pieceUnit.big">
+    <Setter Property="FontSize" Value="{StaticResource Samaat.FontSize.FigureMedium}" />
+    <Setter Property="Margin" Value="4,0,0,5" />
+  </Style>
+  <!-- A Glance card carries its own small stage -->
+  <Style Selector="Grid.cardAlert TextBlock">
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Stage.Warn}" />
+  </Style>
+  <Style Selector="Grid.cardAlert PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Stage.Warn}" />
+  </Style>
+  <Style Selector="Grid.cardAlert.critical TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Stage.Critical}" />
+  </Style>
+  <Style Selector="Grid.cardAlert.critical PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Stage.Critical}" />
+  </Style>
+  <Style Selector="Border.glanceCard">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+</Styles>

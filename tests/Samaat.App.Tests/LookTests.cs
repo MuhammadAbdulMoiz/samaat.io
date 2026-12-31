@@ -136,16 +136,114 @@ public sealed class LookTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void BatteryTiles_ShowTheChosenModelsOwnPieces_AndGlyphsOtherwise()
+    {
+        var device = Create(Settings(), layout: SimulatedBatteryLayout.BudsAndCase);
+        var (overall, parts) = (device.Figures[0], device.Figures.Skip(1).ToList());
+
+        device.ChangeLookCommand.Execute("c"); // a model with part photos
+        Assert.All(parts, f => Assert.NotNull(f.Photo));
+        Assert.NotNull(overall.Photo); // the whole picture
+        Assert.False(parts[0].ShowsBudGlyph);
+        Assert.False(parts[2].ShowsCaseGlyph);
+
+        device.ChangeLookCommand.Execute("b"); // a model with only a full photo
+        Assert.All(device.Figures.Skip(1), f => Assert.Null(f.Photo));
+        Assert.True(parts[0].ShowsBudGlyph);
+        Assert.True(parts[2].ShowsCaseGlyph);
+    }
+
+    [AvaloniaFact]
     public void LookOptions_ListAutoUnknownsAndPhotoProfiles_WithCurrentChecked()
     {
         var device = Create(Settings(), Matched);
 
-        Assert.Equal(["Automatic", "Unknown · single", "Unknown · separate pieces", "Alpha Buds", "Beta Buds", "Gamma Buds"],
-            device.LookOptions.Select(o => o.Label)); // "Delta" has no photo
+        Assert.Equal(["Automatic", "Your own photo…", "Unknown · single", "Unknown · separate pieces", "Another model"], device.LookOptions.Select(o => o.Label));
+        Assert.Equal(["Alpha Buds", "Beta Buds", "Gamma Buds"], device.LookOptions[^1].Entries!.Select(o => o.Label)); // "Delta" has no photo
         Assert.Equal(["auto"], device.LookOptions.Where(o => o.IsSelected).Select(o => o.Key));
 
-        device.ChangeLookCommand.Execute("b");
-        Assert.Equal(["b"], device.LookOptions.Where(o => o.IsSelected).Select(o => o.Key));
+        device.LookOptions[^1].Entries![1].Select!.Execute(null);
+        Assert.Equal(["Another model"], device.LookOptions.Where(o => o.IsSelected).Select(o => o.Label));
+        Assert.Equal(["b"], device.LookOptions[^1].Entries!.Where(o => o.IsSelected).Select(o => o.Key));
+    }
+
+    private static Func<Task<Stream?>> Picks(string? path) => () => Task.FromResult<Stream?>(path is null ? null : File.OpenRead(path));
+
+    [AvaloniaFact]
+    public async Task OwnPhoto_IsKept_Remembered_AndRemoved()
+    {
+        var settings = Settings();
+        var device = Create(settings, Matched);
+        device.PickPicture = Picks(Photo);
+
+        await device.ChooseOwnPictureAsync();
+
+        Assert.Equal("own", settings.GetArtworkChoice("id"));
+        Assert.True(device.HasArtworkImage);
+        var kept = Assert.Single(Directory.GetFiles(Path.Combine(_dir, "pictures")));
+        Assert.DoesNotContain("id", Path.GetFileNameWithoutExtension(kept), StringComparison.Ordinal);
+        Assert.Contains("Your photo", device.LookOptions.Where(o => o.IsSelected).Select(o => o.Label));
+
+        // A second one takes its place, on the screen too
+        var first = device.ArtworkImage;
+        await device.ChooseOwnPictureAsync();
+        Assert.NotSame(first, device.ArtworkImage);
+        Assert.Single(Directory.GetFiles(Path.Combine(_dir, "pictures")));
+
+        // The next start shows it again
+        Assert.Contains("Your photo", Create(Settings(), Matched).LookOptions.Where(o => o.IsSelected).Select(o => o.Label));
+
+        device.ChangeLookCommand.Execute("own.remove");
+        Assert.Empty(Directory.GetFiles(Path.Combine(_dir, "pictures")));
+        Assert.Null(settings.GetArtworkChoice("id"));
+        Assert.Contains("Your own photo…", device.LookOptions.Select(o => o.Label));
+    }
+
+    [AvaloniaFact]
+    public async Task OwnPhoto_ThatCantBeRead_ChangesNothing_AndSaysWhy()
+    {
+        var text = Path.Combine(_dir, "notes.png");
+        Directory.CreateDirectory(_dir);
+        File.WriteAllText(text, "not a picture");
+        List<string> said = [];
+        var settings = Settings();
+        var device = new DeviceViewModel(new SimulatedEarbudDevice(new DeviceIdentity("id", "Some Device"), SimulatedBatteryLayout.CombinedOnly),
+            new(), TimeProvider.System, (_, _) => { }, Matched, All, settings, said.Add);
+
+        device.PickPicture = Picks(null); // the person closed the dialog
+        await device.ChooseOwnPictureAsync();
+        Assert.Empty(said);
+
+        device.PickPicture = Picks(text);
+        await device.ChooseOwnPictureAsync();
+        device.PickPicture = () => throw new IOException("gone");
+        await device.ChooseOwnPictureAsync();
+
+        Assert.Equal(["Samaat can't read that file. Choose a JPG, PNG or WebP picture.", "Samaat couldn't open or keep that picture. Try another file."], said);
+        Assert.Null(settings.GetArtworkChoice("id"));
+        Assert.False(Directory.Exists(Path.Combine(_dir, "pictures")));
+    }
+
+    [AvaloniaFact]
+    public void ConnectingLater_IsNews_ButNotWhatWasConnectedAtTheStart()
+    {
+        var time = new Microsoft.Extensions.Time.Testing.FakeTimeProvider();
+        var buds = new SimulatedEarbudDevice(new DeviceIdentity("id", "Some Device"), SimulatedBatteryLayout.BudsAndCase);
+        var device = new DeviceViewModel(buds, new(), time, (_, _) => { }, Matched, All);
+        Assert.True(device.IsConnected);
+        Assert.False(device.HasJustConnected);
+
+        buds.SetConnected(false);
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Assert.False(device.HasJustConnected);
+        buds.SetConnected(true);
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Assert.True(device.HasJustConnected);
+
+        time.Advance(TimeSpan.FromSeconds(2));
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Assert.False(device.HasJustConnected);
+        device.Dispose();
     }
 
     [AvaloniaFact]

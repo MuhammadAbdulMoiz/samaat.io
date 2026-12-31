@@ -83,6 +83,7 @@ public class CoordinatorTests
     {
         _phone.ConnectResults.Enqueue(CommandResult.Rejected("no"));
         _device.ConnectResults.Enqueue(CommandResult.Rejected("also no"));
+        _device.ConnectResults.Enqueue(CommandResult.Rejected("still no"));
 
         var result = await Run(HandoffDirection.ToPhone);
 
@@ -258,6 +259,26 @@ public class CoordinatorTests
         await Run(HandoffDirection.ToPhone, new SyncProgress(p => stages.Add(p.Stage)));
 
         Assert.Equal([HandoffStage.Checking, HandoffStage.Releasing, HandoffStage.Connecting, HandoffStage.RollingBack, HandoffStage.Done], stages);
+    }
+
+    [Fact]
+    public async Task Progress_AlwaysEndsWithTheOutcome()
+    {
+        var reports = new List<HandoffProgress>();
+        var progress = new SyncProgress(reports.Add);
+
+        await Run(HandoffDirection.ToPhone, progress);
+        Assert.Equal((HandoffStage.Done, HandoffOutcome.Moved, false), (reports[^1].Stage, reports[^1].Outcome, reports[^1].Failed));
+
+        // Refused after "Checking…" was on both screens: without an ending they would show it for ever.
+        _phone.PrepareResults.Enqueue(CommandResult.Rejected("Bluetooth is off"));
+        _device.Connection = ConnectionState.Connected;
+        await Run(HandoffDirection.ToPhone, progress);
+        Assert.Equal((HandoffStage.Done, HandoffOutcome.NotStarted, true), (reports[^1].Stage, reports[^1].Outcome, reports[^1].Failed));
+
+        _phone.ConnectResults.Enqueue(CommandResult.Rejected("no"));
+        await Run(HandoffDirection.ToPhone, progress);
+        Assert.Equal((HandoffStage.Done, HandoffOutcome.RolledBack, true), (reports[^1].Stage, reports[^1].Outcome, reports[^1].Failed));
     }
 
     [Fact]

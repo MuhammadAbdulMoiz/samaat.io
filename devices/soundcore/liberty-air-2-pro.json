@@ -11,5 +11,8 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "eq.presets"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "liberty-air-2-pro.webp",
+  "images": { "left": "liberty-air-2-pro-left.webp", "right": "liberty-air-2-pro-right.webp", "case": "liberty-air-2-pro-case.webp" },
   "notes": "Works with Liberty Air 2 Pro over Soundcore's RFCOMM protocol, ported from OpenSCQ30. Battery and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-11-06-soundcore-port.md."
 }

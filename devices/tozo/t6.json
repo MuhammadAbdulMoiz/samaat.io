@@ -1,0 +1,26 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "tozo.t6",
+  "displayName": "TOZO T6",
+  "manufacturer": "TOZO",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "(?i)^TOZO[- ]T6$"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "t6.webp",
+  "images": { "left": "t6-left.webp", "right": "t6-right.webp", "case": "t6-case.webp" },
+  "colours": [
+    { "name": "Black", "swatch": "#222327" },
+    { "name": "Blue", "swatch": "#33507f", "image": "t6.blue.webp", "images": { "left": "t6.blue-left.webp", "right": "t6.blue-right.webp", "case": "t6.blue-case.webp" } },
+    { "name": "Green", "swatch": "#5e7d63", "image": "t6.green.webp", "images": { "left": "t6.green-left.webp", "right": "t6.green-right.webp", "case": "t6.green-case.webp" } },
+    { "name": "White", "swatch": "#f1f1ee", "image": "t6.white.webp", "images": { "left": "t6.white-left.webp", "right": "t6.white-right.webp", "case": "t6.white-case.webp" } },
+    { "name": "Champagne", "swatch": "#dcc8a4", "image": "t6.champagne.webp", "images": { "left": "t6.champagne-left.webp", "right": "t6.champagne-right.webp", "case": "t6.champagne-case.webp" } },
+    { "name": "Rose Gold", "swatch": "#dcaaa0", "image": "t6.rose-gold.webp", "images": { "left": "t6.rose-gold-left.webp", "right": "t6.rose-gold-right.webp", "case": "t6.rose-gold-case.webp" } }
+  ],
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

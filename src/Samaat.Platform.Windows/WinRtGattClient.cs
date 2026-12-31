@@ -7,7 +7,7 @@ using Samaat.Core.Diagnostics;
 namespace Samaat.Platform.Windows;
 
 /// <summary><see cref="IGattClient"/> over WinRT's <see cref="BluetoothLEDevice"/>.</summary>
-internal sealed class WinRtGattClient(BluetoothLEDevice device) : IGattClient, IDisposable
+internal sealed class WinRtGattClient(BluetoothLEDevice device) : ILowEnergyLink, IDisposable
 {
     private readonly List<GattDeviceService> _services = [];
 
@@ -32,6 +32,12 @@ internal sealed class WinRtGattClient(BluetoothLEDevice device) : IGattClient, I
 
         _services.Clear();
         device.Dispose();
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        Dispose();
+        return ValueTask.CompletedTask;
     }
 
     internal static byte[] ToArray(IBuffer buffer)
@@ -106,8 +112,21 @@ internal sealed class WinRtGattClient(BluetoothLEDevice device) : IGattClient, I
             void Handler(GattCharacteristic sender, GattValueChangedEventArgs args) => onValue(ToArray(args.CharacteristicValue));
 
             characteristic.ValueChanged += Handler;
-            await characteristic.WriteClientCharacteristicConfigurationDescriptorAsync(
-                GattClientCharacteristicConfigurationDescriptorValue.Notify).AsTask(cancellationToken);
+            try
+            {
+                var status = await characteristic.WriteClientCharacteristicConfigurationDescriptorAsync(
+                    GattClientCharacteristicConfigurationDescriptorValue.Notify).AsTask(cancellationToken);
+                if (status != GattCommunicationStatus.Success)
+                {
+                    SamaatLog.Warn("Bluetooth LE", $"Enabling notifications returned {status}");
+                }
+            }
+            catch
+            {
+                characteristic.ValueChanged -= Handler;
+                throw;
+            }
+
             return new Subscription(characteristic, Handler);
         }
     }

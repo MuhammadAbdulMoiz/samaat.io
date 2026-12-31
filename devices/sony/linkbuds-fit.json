@@ -1,0 +1,25 @@
+{
+  // Not observed on hardware: model from BudsLink (https://github.com/maniacx/BudsLink @ 663e7d14, src/lib/devices/sony/deviceConfigs); protocol in docs/protocols/sony.md. A lead, not evidence.
+  "id": "sony.linkbuds-fit",
+  "displayName": "LinkBuds Fit",
+  "manufacturer": "Sony",
+  "driver": "sony-mdr",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "LinkBuds Fit".
+    "namePattern": "LinkBuds Fit"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "linkbuds-fit.webp",
+  "images": { "left": "linkbuds-fit-left.webp", "right": "linkbuds-fit-right.webp", "case": "linkbuds-fit-case.webp" },
+  "colours": [
+    { "name": "Green", "swatch": "#7c927f" },
+    { "name": "Black", "swatch": "#222327", "image": "linkbuds-fit.black.webp", "images": { "left": "linkbuds-fit.black-left.webp", "right": "linkbuds-fit.black-right.webp", "case": "linkbuds-fit.black-case.webp" } },
+    { "name": "White", "swatch": "#f1f1ee", "image": "linkbuds-fit.white.webp", "images": { "left": "linkbuds-fit.white-left.webp", "right": "linkbuds-fit.white-right.webp", "case": "linkbuds-fit.white-case.webp" } },
+    { "name": "Violet", "swatch": "#a69bc6", "image": "linkbuds-fit.violet.webp", "images": { "left": "linkbuds-fit.violet-left.webp", "right": "linkbuds-fit.violet-right.webp", "case": "linkbuds-fit.violet-case.webp" } },
+    { "name": "Pink", "swatch": "#e3b6b6", "image": "linkbuds-fit.pink.webp", "images": { "left": "linkbuds-fit.pink-left.webp", "right": "linkbuds-fit.pink-right.webp", "case": "linkbuds-fit.pink-case.webp" } }
+  ],
+  "notes": "Works with LinkBuds Fit over Sony's RFCOMM protocol (v2). Battery and noise mode are read-only for now. The noise mode can't be changed: it reports the mode in a newer message that nobody has written to. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
+}

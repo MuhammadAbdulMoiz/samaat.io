@@ -1,0 +1,22 @@
+{
+  // Not observed on hardware by Samaat: from BoatBar (https://github.com/vaaibhavsharma/BoatBar @ fb2816b6), which was tested on one. A lead, not evidence.
+  "id": "boat.nirvana-lucid",
+  "displayName": "boAt Nirvana Lucid",
+  "manufacturer": "boAt",
+  "driver": "airoha-race",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "Nirvana Lucid".
+    "namePattern": "Nirvana Lucid"
+  },
+  "verified": false,
+  "features": ["battery.combined", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "nirvana-lucid.webp",
+  "images": { "left": "nirvana-lucid-left.webp", "right": "nirvana-lucid-right.webp", "case": "nirvana-lucid-case.webp" },
+  "colours": [
+    { "name": "Gunmetal Black", "swatch": "#4a4e54" },
+    { "name": "Zinc White", "swatch": "#dcdedd", "image": "nirvana-lucid.zinc-white.webp", "images": { "left": "nirvana-lucid.zinc-white-left.webp", "right": "nirvana-lucid.zinc-white-right.webp", "case": "nirvana-lucid.zinc-white-case.webp" } }
+  ],
+  "notes": "Works with boAt Nirvana Lucid over the control service of its Airoha chip. The noise mode can be changed; battery is read-only. Left and right are shown apart only when the earbuds say which one leads. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
+}

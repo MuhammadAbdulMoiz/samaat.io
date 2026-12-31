@@ -1,0 +1,22 @@
+{
+  // Not observed on hardware: the name and what works come from QuickBuds' list of models confirmed by their owners (https://github.com/spizganed/QuickBuds @ 4c593a31, docs/MODELS.md). A lead, not evidence.
+  "id": "oppo.enco-x4",
+  "displayName": "OPPO Enco X4",
+  "manufacturer": "OPPO",
+  "driver": "oppo-spp",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "OPPO Enco X4".
+    "namePattern": "^OPPO Enco X4$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency", "noise.adaptive"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "enco-x4.webp",
+  "images": { "left": "enco-x4-left.webp", "right": "enco-x4-right.webp", "case": "enco-x4-case.webp" },
+  "colours": [
+    { "name": "Violet", "swatch": "#b3a8d8" },
+    { "name": "Silver", "swatch": "#c9ccd0", "image": "enco-x4.silver.webp", "images": { "left": "enco-x4.silver-left.webp", "right": "enco-x4.silver-right.webp", "case": "enco-x4.silver-case.webp" } }
+  ],
+  "notes": "Works with OPPO Enco X4 over the RFCOMM protocol OnePlus, OPPO and realme share, ported from QuickBuds. The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
+}

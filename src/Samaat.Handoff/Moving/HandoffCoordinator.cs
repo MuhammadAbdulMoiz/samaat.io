@@ -26,7 +26,12 @@ public sealed record HandoffResult(HandoffOutcome Outcome, string Message)
     public bool Succeeded => Outcome == HandoffOutcome.Moved;
 }
 
-public sealed record HandoffProgress(HandoffStage Stage, string Text);
+/// <param name="Outcome">How the move ended; only on the last report (<see cref="HandoffStage.Done"/>).</param>
+public sealed record HandoffProgress(HandoffStage Stage, string Text, HandoffOutcome? Outcome = null)
+{
+    /// <summary>The move is over and the earbuds aren't where the user asked for them to be.</summary>
+    public bool Failed => Outcome is { } outcome and not HandoffOutcome.Moved;
+}
 
 /// <summary>How long each step may take. The phone's steps are long because it may need one tap from the user.</summary>
 public sealed record HandoffTimeouts(TimeSpan Prepare, TimeSpan ComputerLink, TimeSpan PhoneLink)
@@ -69,6 +74,8 @@ public sealed class HandoffCoordinator(TimeProvider? time = null, HandoffTimeout
         catch (OperationCanceledException)
         {
             SamaatLog.Info(Log, $"{buds}: move cancelled before anything changed");
+            // Both screens may be showing "Checking…": tell them it's over.
+            progress?.Report(new HandoffProgress(HandoffStage.Done, "The move was cancelled.", HandoffOutcome.NotStarted));
             throw;
         }
     }
@@ -105,7 +112,7 @@ public sealed class HandoffCoordinator(TimeProvider? time = null, HandoffTimeout
         var ready = await Step(buds, "prepare on the phone", c => phone.PrepareAsync(address, direction, _timeouts.Prepare, c), _timeouts.Prepare, ct);
         if (!ready.Succeeded)
         {
-            return NotStarted($"{phone.Name} can't take part: {Reason(ready)}");
+            return Finish(progress, HandoffOutcome.NotStarted, $"{phone.Name} can't take part: {Reason(ready)}");
         }
 
         ct.ThrowIfCancellationRequested();
@@ -124,7 +131,7 @@ public sealed class HandoffCoordinator(TimeProvider? time = null, HandoffTimeout
             var released = await Step(buds, "disconnect here", pcLink.DisconnectAsync, _timeouts.ComputerLink, CancellationToken.None);
             if (!released.Succeeded)
             {
-                return NotStarted($"Couldn't disconnect {buds} from this computer: {Reason(released)}");
+                return Finish(progress, HandoffOutcome.NotStarted, $"Couldn't disconnect {buds} from this computer: {Reason(released)}");
             }
         }
 
@@ -149,6 +156,11 @@ public sealed class HandoffCoordinator(TimeProvider? time = null, HandoffTimeout
             : Task.FromResult(CommandResult.Confirmed);
         var back = await Step(buds, "reconnect here", pcLink.ConnectAsync, _timeouts.ComputerLink, CancellationToken.None);
         await stopThere;
+        if (!back.Succeeded)
+        {
+            back = await LastTryHere(buds, pcLink);
+        }
+
         return back.Succeeded
             ? Finish(progress, HandoffOutcome.RolledBack, $"Couldn't move {buds} to {phone.Name}; kept them on this computer. ({Reason(connected)})")
             : Finish(progress, HandoffOutcome.Stranded,
@@ -164,9 +176,11 @@ public sealed class HandoffCoordinator(TimeProvider? time = null, HandoffTimeout
             // Not cancellable, for the same reason as the computer's disconnect.
             var released = await Step(buds, $"disconnect on {phone.Name}", c => phone.ReleaseAudioAsync(address, _timeouts.PhoneLink, c), _timeouts.PhoneLink,
                 CancellationToken.None);
-            if (!released.Succeeded)
+            // No answer isn't a no: the phone may have let go before the link dropped, and then nobody has the earbuds.
+            // Going on connects them here, or gives them back to the phone.
+            if (!released.Succeeded && released.Status is not (CommandStatus.Failed or CommandStatus.TimedOut))
             {
-                return NotStarted($"{phone.Name} couldn't disconnect {buds}: {Reason(released)}");
+                return Finish(progress, HandoffOutcome.NotStarted, $"{phone.Name} couldn't disconnect {buds}: {Reason(released)}");
             }
         }
 
@@ -186,11 +200,23 @@ public sealed class HandoffCoordinator(TimeProvider? time = null, HandoffTimeout
         progress.Report(new HandoffProgress(HandoffStage.RollingBack, $"Reconnecting on {phone.Name}…"));
         var back = await Step(buds, $"reconnect on {phone.Name}", c => phone.ConnectAudioAsync(address, _timeouts.PhoneLink, c), _timeouts.PhoneLink,
             CancellationToken.None);
+        if (!back.Succeeded && (await LastTryHere(buds, pcLink)).Succeeded)
+        {
+            return Done(progress, $"{buds} moved to this computer.");
+        }
+
         return back.Succeeded
             ? Finish(progress, HandoffOutcome.RolledBack, $"Couldn't connect {buds} to this computer ({Reason(connected)}). They're back on {phone.Name}.")
             : Finish(progress, HandoffOutcome.Stranded,
                 $"Couldn't connect {buds} to this computer ({Reason(connected)}), and {phone.Name} couldn't take them back. Connect them from Bluetooth settings on either device.");
     }
+
+    /// <summary>
+    /// Both sides failed, so the earbuds may be connected to nothing. Earbuds that were just let go often refuse the first
+    /// connect and take the second, and this computer is the one side sure to be reachable.
+    /// </summary>
+    private Task<CommandResult> LastTryHere(string buds, IPcLinkFeature pcLink) =>
+        Step(buds, "last try here", pcLink.ConnectAsync, _timeouts.ComputerLink, CancellationToken.None);
 
     /// <summary>Every step gets a little longer than its own timeout so the step's own message wins over a generic one.</summary>
     private async Task<CommandResult> Step(string buds, string what, Func<CancellationToken, Task<CommandResult>> step, TimeSpan timeout, CancellationToken ct)
@@ -226,7 +252,7 @@ public sealed class HandoffCoordinator(TimeProvider? time = null, HandoffTimeout
 
     private static HandoffResult Finish(IProgress<HandoffProgress> progress, HandoffOutcome outcome, string message)
     {
-        progress.Report(new HandoffProgress(HandoffStage.Done, message));
+        progress.Report(new HandoffProgress(HandoffStage.Done, message, outcome));
         return new HandoffResult(outcome, message);
     }
 

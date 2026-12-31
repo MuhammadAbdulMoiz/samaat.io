@@ -1,0 +1,24 @@
+{
+  // Not observed on hardware: name and features come from OpenSCQ30's model list (https://github.com/Oppzippy/OpenSCQ30 @ b9d2bab0, README and lib/src/devices/soundcore/a3957.rs). A lead, not evidence.
+  "id": "soundcore.liberty-5",
+  "displayName": "Liberty 5",
+  "manufacturer": "Soundcore",
+  "driver": "soundcore-spp",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "Soundcore Liberty 5".
+    "namePattern": "^(Anker )?(Soundcore )?Liberty 5$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency", "eq.presets"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "liberty-5.webp",
+  "images": { "left": "liberty-5-left.webp", "right": "liberty-5-right.webp", "case": "liberty-5-case.webp" },
+  "colours": [
+    { "name": "Pink", "swatch": "#f0bfa9" },
+    { "name": "Black", "swatch": "#222327", "image": "liberty-5.black.webp", "images": { "left": "liberty-5.black-left.webp", "right": "liberty-5.black-right.webp", "case": "liberty-5.black-case.webp" } },
+    { "name": "White", "swatch": "#f1f1ee", "image": "liberty-5.white.webp", "images": { "left": "liberty-5.white-left.webp", "right": "liberty-5.white-right.webp", "case": "liberty-5.white-case.webp" } },
+    { "name": "Navy Blue", "swatch": "#2c3a59", "image": "liberty-5.navy-blue.webp", "images": { "left": "liberty-5.navy-blue-left.webp", "right": "liberty-5.navy-blue-right.webp", "case": "liberty-5.navy-blue-case.webp" } }
+  ],
+  "notes": "Works with Liberty 5 over Soundcore's RFCOMM protocol, ported from OpenSCQ30. The noise mode can be changed; battery and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
+}

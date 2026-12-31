@@ -63,7 +63,7 @@ public sealed class LatestValueSender<T>(Func<T, CancellationToken, Task<Command
             catch (Exception ex)
             {
                 SamaatLog.Warn("Commands", "Sending the latest value failed", ex);
-                result = new CommandResult(CommandStatus.Failed, ex.Message);
+                result = new CommandResult(CommandStatus.Failed, PlainReason.Of(ex));
             }
 
             batch.TrySetResult(result);

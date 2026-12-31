@@ -13,8 +13,9 @@ public sealed class SettingsStore(string path)
         Converters = { new LenientEnumConverterFactory() },
     };
 
-    public static string DefaultPath { get; } = System.IO.Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Samaat", "settings.json");
+    private static readonly Lock SaveGate = new();
+
+    public static string DefaultPath { get; } = System.IO.Path.Combine(AppDataFolder.Path, "settings.json");
 
     public string Path { get; } = path;
 
@@ -37,7 +38,7 @@ public sealed class SettingsStore(string path)
 
         try
         {
-            var text = File.ReadAllText(Path);
+            var text = SmallFile.ReadAllText(Path);
             var loaded = JsonSerializer.Deserialize<AppSettings>(text, Json)
                 ?? throw new JsonException("empty settings");
             // Files written before the schema had a version are version 1.
@@ -49,7 +50,7 @@ public sealed class SettingsStore(string path)
 
             return loaded.Normalize();
         }
-        catch (JsonException)
+        catch (Exception damaged) when (damaged is JsonException or InvalidDataException)
         {
             LastError = TryKeepCopy()
                 ? "Settings file was unreadable; using defaults (the old file was kept as settings.json.bad)."
@@ -58,7 +59,7 @@ public sealed class SettingsStore(string path)
         }
         catch (Exception e)
         {
-            LastError = $"Settings could not be read: {e.Message} Using defaults.";
+            LastError = PlainReason.Say("Settings could not be read", e) + " Using defaults.";
             SamaatLog.Warn("Settings", LastError, e);
         }
 
@@ -68,7 +69,7 @@ public sealed class SettingsStore(string path)
     public bool Save(AppSettings settings)
     {
         LastError = null;
-        var temp = Path + ".tmp";
+        var temp = Path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
             if (System.IO.Path.GetDirectoryName(Path) is { Length: > 0 } directory)
@@ -76,13 +77,22 @@ public sealed class SettingsStore(string path)
                 Directory.CreateDirectory(directory);
             }
 
-            File.WriteAllText(temp, JsonSerializer.Serialize(settings, Json));
-            File.Move(temp, Path, overwrite: true);
+            using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write))
+            {
+                stream.Write(JsonSerializer.SerializeToUtf8Bytes(settings, Json));
+                stream.Flush(true); // so a power loss can't leave an empty settings.json after the move
+            }
+
+            lock (SaveGate)
+            {
+                File.Move(temp, Path, overwrite: true); // Windows refuses overlapping overwrites of one target
+            }
+
             return true;
         }
         catch (Exception e)
         {
-            LastError = $"Settings could not be saved: {e.Message}";
+            LastError = PlainReason.Say("Settings could not be saved", e);
             SamaatLog.Warn("Settings", LastError, e);
             try
             {

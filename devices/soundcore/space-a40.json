@@ -1,0 +1,24 @@
+{
+  // Not observed on hardware: name and features come from OpenSCQ30's model list (https://github.com/Oppzippy/OpenSCQ30 @ b9d2bab0, README and lib/src/devices/soundcore/a3936.rs). A lead, not evidence.
+  "id": "soundcore.space-a40",
+  "displayName": "Space A40",
+  "manufacturer": "Soundcore",
+  "driver": "soundcore-spp",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "Soundcore Space A40".
+    "namePattern": "^(Anker )?(Soundcore )?Space A40$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency", "eq.presets"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "space-a40.webp",
+  "images": { "left": "space-a40-left.webp", "right": "space-a40-right.webp", "case": "space-a40-case.webp" },
+  "colours": [
+    { "name": "Navy Blue", "swatch": "#31415f" },
+    { "name": "Black", "swatch": "#222327", "image": "space-a40.black.webp", "images": { "left": "space-a40.black-left.webp", "right": "space-a40.black-right.webp", "case": "space-a40.black-case.webp" } },
+    { "name": "White", "swatch": "#f1f1ee", "image": "space-a40.white.webp", "images": { "left": "space-a40.white-left.webp", "right": "space-a40.white-right.webp", "case": "space-a40.white-case.webp" } },
+    { "name": "Fresh Green", "swatch": "#a9cdb4", "image": "space-a40.fresh-green.webp", "images": { "left": "space-a40.fresh-green-left.webp", "right": "space-a40.fresh-green-right.webp", "case": "space-a40.fresh-green-case.webp" } }
+  ],
+  "notes": "Works with Space A40 over Soundcore's RFCOMM protocol, ported from OpenSCQ30. The noise mode can be changed; battery and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
+}

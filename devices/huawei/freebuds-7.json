@@ -1,0 +1,24 @@
+{
+  // Not observed on hardware: name and features come from OpenFreebuds' device list (https://github.com/melianmiko/OpenFreebuds @ d362277b, openfreebuds/driver/constants.py and docs/devices). A lead, not evidence.
+  "id": "huawei.freebuds-7",
+  "displayName": "HUAWEI FreeBuds 7",
+  "manufacturer": "HUAWEI",
+  "driver": "huawei-spp",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "HUAWEI FreeBuds 7".
+    "namePattern": "^HUAWEI FreeBuds 7$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "freebuds-7.webp",
+  "images": { "left": "freebuds-7-left.webp", "right": "freebuds-7-right.webp", "case": "freebuds-7-case.webp" },
+  "colours": [
+    { "name": "Orange", "swatch": "#e07b45" },
+    { "name": "Black", "swatch": "#222327", "image": "freebuds-7.black.webp", "images": { "left": "freebuds-7.black-left.webp", "right": "freebuds-7.black-right.webp", "case": "freebuds-7.black-case.webp" } },
+    { "name": "White", "swatch": "#f1f1ee", "image": "freebuds-7.white.webp", "images": { "left": "freebuds-7.white-left.webp", "right": "freebuds-7.white-right.webp", "case": "freebuds-7.white-case.webp" } },
+    { "name": "Purple", "swatch": "#b4a3d3", "image": "freebuds-7.purple.webp", "images": { "left": "freebuds-7.purple-left.webp", "right": "freebuds-7.purple-right.webp", "case": "freebuds-7.purple-case.webp" } }
+  ],
+  "notes": "Works with HUAWEI FreeBuds 7 over the RFCOMM protocol HUAWEI and HONOR share, ported from OpenFreebuds. The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
+}

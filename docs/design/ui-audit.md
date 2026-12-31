@@ -218,3 +218,60 @@ A review against Emil Kowalski's animation bar (the `review-animations` skill) b
 | No press feedback | Buttons shrink to 0.97 while held, 160 ms on the same ease-out; none under Reduce motion | A press should feel received |
 
 Held up: layout switching (Ctrl+Shift+1–3) and switches never animate, the disclosure chevron rotates instantly, nothing animates size or position, and the only loop is the busy bar during a real wait.
+
+## Movement (2026-12-30)
+
+The owner asked for more animation in both apps. Each movement below answers a question; nothing loops unless something is really under way. All of it lives in `Samaat.UI/Styles/Motion.axaml` under the class `motion`, which each app's root carries only while "Reduce motion" is off.
+
+| What moves | How | What it answers |
+|---|---|---|
+| A page's panels | Rise 6 px and fade in, 180 ms, the second and later ones 40 to 80 ms behind. Nothing fades out, so two pages never overlap | What is new here? |
+| Questions, warnings, the pairing code | The same rise | What just appeared? |
+| A toast | Slides up 24 px from its edge, 220 ms | Where did that come from? |
+| Switches | The knob slides across, 180 ms, while the track fills | Did it change, and which way? |
+| A section's arrow | Turns to point the way it opened, 180 ms | Is this open? |
+| The refresh icon | Turns while Samaat is asking, and only then | Is it working? |
+| The rings behind the earbuds | Pull in or open up with the noise mode, 420 ms; one bright ring runs outwards on connect, once | How much do I hear? Did it connect? |
+| The earbuds on the move card | Travel between the computer and the phone, 420 ms per step | Where are they now? |
+| Pages on the phone | In from the right, back from the left (220 ms); tabs rise in place | Where am I? |
+
+Added from the app rule book on the same day ([app-rules.md](app-rules.md)). These move in code, so they ask `ui:Motion.IsOn` instead of a style, and with Reduce motion they are at their end at once:
+
+| What moves | How | What it answers |
+|---|---|---|
+| A battery level | Only the digits that changed roll, 420 ms (`RollingDigits`) | Up or down, and by how much? |
+| Rows under one that goes | Slide into the gap, 260 ms (`Settle`) | Where did the others go? |
+| Copy | The icon turns into a check for two seconds (`SwapIcon`) | Did it copy? |
+| Another theme | Spreads from the button that was pressed, 520 ms (`Reveal`) | What did I just change? |
+| A card on the phone | Opens into its page, 360 ms (`Reveal`) | Where am I now? |
+| A swiped card on the phone | Follows the finger and springs back, 320 ms (`SwipeRow`) | What will letting go do? |
+| The end of a list on the phone | Gives up to 56 px and springs back, 320 ms (`EdgeStretch`) | Is there more? |
+
+This replaces "switches never animate, the disclosure chevron rotates instantly" above. Unchanged: layout switches don't animate, levels glide only for the same device, presses shrink to 0.97.
+
+## Second look (2026-12-30)
+
+The owner didn't see enough change after the first pass. Each row is what a picture of the screen showed, and what replaced it. The reasons are in the [decision record](../decisions/2026-12-30-second-look.md).
+
+| Before | After |
+|---|---|
+| Narrow device rail beside tiles that repeated its numbers; a third of the window empty | One hero across the page: every piece in its own battery ring |
+| Noise modes as four small text buttons | Four pictures in a row; an icon and a word on Glance |
+| The battery now, and nothing about before | The last day as a line, and a guess at the time left that says it is one |
+| Equalizer presets as names | Names with the curve the earbuds report |
+| One long Settings page | Five groups; a row on top in a narrow window |
+| "No devices found" | Three steps and the button for the next one |
+
+## The lit stage (2026-12-30)
+
+The owner still didn't like it much. One idea now runs through every screen; the reasons are in the [decision record](../decisions/2026-12-30-lit-stage.md).
+
+| Before | After |
+|---|---|
+| Rings, tiles and panels, each with its own idea | The earbuds stand on a lit stage in a light taken from their own picture |
+| The accent on levels, choices, icons, links and buttons | Levels white, the choice one solid light key, the accent only for what is live |
+| Noise modes as dotted circles that looked alike | A picture per mode; the light under them slides to your choice |
+| The last day as a dotted line | A bar for each hour, in the accent while charging |
+| Menus in the theme's grey boxes | Samaat's own surfaces and corners |
+
+Movement added: the light turns to the next device's colour and its levels count up (420 to 700 ms), the ring closes for Cancelling (700 ms), the key's light slides to the choice, and the lights go down when the earbuds disconnect (600 ms). Reduce motion shows each of these at once.

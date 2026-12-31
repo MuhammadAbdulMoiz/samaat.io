@@ -1,0 +1,18 @@
+{
+  // Not observed on hardware by Samaat: from BudsLink (https://github.com/maniacx/BudsLink @ 663e7d14, src/lib/devices/senhBuds). A lead, not evidence.
+  "id": "sennheiser.accentum-true-wireless",
+  "displayName": "ACCENTUM True Wireless",
+  "manufacturer": "Sennheiser",
+  "driver": "gaia",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "ACCENTUM TW".
+    "namePattern": "^ACCENTUM (TW|True Wireless)|^ATW1"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "accentum-true-wireless.webp",
+  "images": { "left": "accentum-true-wireless-left.webp", "right": "accentum-true-wireless-right.webp", "case": "accentum-true-wireless-case.webp" },
+  "notes": "Works with ACCENTUM True Wireless over the Bluetooth serial link, with the brand's own GAIA commands. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

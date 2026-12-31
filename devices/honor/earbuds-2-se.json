@@ -1,0 +1,18 @@
+{
+  // Not observed on hardware: name and features come from OpenFreebuds' device list (https://github.com/melianmiko/OpenFreebuds @ d362277b, openfreebuds/driver/constants.py and docs/devices). A lead, not evidence.
+  "id": "honor.earbuds-2-se",
+  "displayName": "HONOR Earbuds 2 SE",
+  "manufacturer": "HONOR",
+  "driver": "huawei-spp",
+  "match": {
+    // Matched against the Bluetooth name, e.g. "HONOR Earbuds 2 SE".
+    "namePattern": "^HONOR Earbuds 2 SE$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "earbuds-2-se.webp",
+  "images": { "left": "earbuds-2-se-left.webp", "right": "earbuds-2-se-right.webp", "case": "earbuds-2-se-case.webp" },
+  "notes": "Works with HONOR Earbuds 2 SE over the RFCOMM protocol HUAWEI and HONOR share, ported from OpenFreebuds. The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
+}

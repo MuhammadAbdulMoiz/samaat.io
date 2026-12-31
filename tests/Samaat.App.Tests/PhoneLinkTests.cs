@@ -13,6 +13,7 @@ using Samaat.Core.Commands;
 using Samaat.Core.Devices;
 using Samaat.Core.Settings;
 using Samaat.Handoff;
+using Samaat.Handoff.Bluetooth;
 using Samaat.Handoff.Discovery;
 using Samaat.Handoff.Moving;
 using Samaat.Handoff.Protocol;
@@ -74,6 +75,33 @@ public class PhoneTargetTests
         Assert.False(target.CanMoveThere);
         Assert.False(target.CanBringHere);
         Assert.Contains("Open Samaat on Pixel 8", target.StateText);
+    }
+
+    [Fact]
+    public void NoSharedWiFi_ButBluetoothReady_CanMoveEitherWay()
+    {
+        var phone = new PhoneStatus("p", "Pixel 8", false, [], BluetoothReady: true);
+        PhoneTargetViewModel At(bool here, bool canLink = true, bool busy = false) => new(phone, null, here, canLink, busy, (_, _) => Task.CompletedTask);
+
+        Assert.Equal("Ready over Bluetooth. Keep Pixel 8 near this computer.", At(here: true).StateText);
+        Assert.Null(At(here: true).LinkText);
+        Assert.True(At(here: true).CanMoveThere);
+        Assert.False(At(here: true).CanBringHere);
+        Assert.True(At(here: false).CanBringHere);
+        Assert.False(At(here: true, busy: true).CanMoveThere);
+        Assert.False(At(here: true, canLink: false).CanMoveThere);
+        Assert.Contains("can't connect or disconnect", At(here: true, canLink: false).StateText);
+    }
+
+    [Theory]
+    [InlineData(LinkKind.WiFi, "Linked over Wi-Fi", "Connected over Wi-Fi")]
+    [InlineData(LinkKind.Bluetooth, "Linked over Bluetooth", "Connected over Bluetooth")]
+    public void TheOpenLink_IsNamed(LinkKind link, string onLinksPage, string inSettings)
+    {
+        var phone = new PhoneStatus("p", "Pixel 8", true, [], link);
+
+        Assert.Equal(onLinksPage, new PhoneTargetViewModel(phone, Buds, true, true, false, (_, _) => Task.CompletedTask).LinkText);
+        Assert.Equal(inSettings, new PairedPhoneViewModel(phone, false, _ => { }, _ => { }).StatusText);
     }
 
     [Fact]
@@ -317,12 +345,111 @@ public sealed class PhoneLinkFlowTests
         try
         {
             await PairAsync(viewModel, phone);
+            viewModel.NavigateCommand.Execute(AppSection.Settings);
+            viewModel.Settings.Group = Samaat.App.Features.Settings.SettingsGroup.Phone;
+            Settle();
 
-            viewModel.PhoneLink!.Phones[0].ForgetCommand.Execute(null);
+            // One tap only asks. Keep puts everything back, with the keyboard where it was.
+            Click(window, "Forget Pixel 8");
+            Assert.True(viewModel.PhoneLink!.HasPhones);
+            Assert.Equal("Keep Pixel 8", FocusedName(window));
+            Click(window, "Keep Pixel 8");
+            Assert.True(viewModel.PhoneLink!.HasPhones);
+            Assert.False(viewModel.PhoneLink!.Phones[0].IsConfirming);
+            Assert.Equal("Forget Pixel 8", FocusedName(window));
+
+            Click(window, "Forget Pixel 8");
+            // A phone coming or going rebuilds the list; the open question must survive it.
+            _phoneAudio.With(BudsProAddress, connected: true);
+            await UntilAsync(() => viewModel.PhoneLink!.Host.Phones[0].FindDevice(MessageCodec.NormalizeAddress(BudsProAddress))?.Connected == true, "the phone's news");
+            Settle();
+            Assert.True(viewModel.PhoneLink!.Phones[0].IsConfirming);
+            Click(window, "Forget Pixel 8 and end the pairing");
 
             Assert.False(viewModel.PhoneLink!.HasPhones);
             Assert.False(viewModel.PhoneLink!.Host.IsListening);
             await UntilAsync(() => phone.State != ComputerLinkState.Online, "the phone to drop");
+        }
+        finally
+        {
+            await phone.DisposeAsync();
+            window.Close();
+            await viewModel.DisposeAsync();
+        }
+    }
+
+    private static void Click(Window window, string name)
+    {
+        var button = window.GetVisualDescendants().OfType<Button>().Single(b => AutomationProperties.GetName(b) == name && b.IsEffectivelyVisible);
+        button.Focus();
+        button.Command!.Execute(button.CommandParameter);
+        Settle();
+    }
+
+    private static string? FocusedName(Window window) => AutomationProperties.GetName((StyledElement)window.FocusManager!.GetFocusedElement()!);
+
+    [AvaloniaFact]
+    public async Task MoveStartedOnThePhone_ShowsHereToo_EvenWhenItFails()
+    {
+        var (window, viewModel, phone) = await ShowAsync();
+        try
+        {
+            await PairAsync(viewModel, phone);
+            var buds = viewModel.Devices.Single(d => d.Name == "Simulated Buds Pro");
+            var move = buds.PhoneMove!;
+            await UntilAsync(() => move.ShowTrack, "the picture of where the earbuds are");
+            Assert.Equal(HandoffTrack.Computer, move.TrackPosition);
+            var seen = new List<double>();
+            move.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(move.TrackPosition))
+                {
+                    seen.Add(move.TrackPosition);
+                }
+            };
+
+            _phoneAudio.NextConnect = CommandResult.Rejected("You didn't pick the earbuds.");
+            await phone.RequestMoveAsync(MessageCodec.NormalizeAddress(BudsProAddress), HandoffDirection.ToPhone);
+            await UntilAsync(() => move.HasResult, "the result on this screen");
+            Assert.True(move.ShowFailure);
+            Assert.False(move.ShowProgress);
+            Assert.Contains(HandoffTrack.Between, seen);
+            await UntilAsync(() => move.TrackPosition == HandoffTrack.Computer, "the earbuds back on this computer");
+
+            _phoneAudio.NextConnect = CommandResult.Confirmed;
+            await phone.RequestMoveAsync(MessageCodec.NormalizeAddress(BudsProAddress), HandoffDirection.ToPhone);
+            await UntilAsync(() => move.ShowSuccess, "the second move");
+            Assert.Equal(HandoffTrack.Phone, move.TrackPosition);
+            Assert.Equal("Pixel 8", move.TrackPhoneName);
+        }
+        finally
+        {
+            await phone.DisposeAsync();
+            window.Close();
+            await viewModel.DisposeAsync();
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task PhoneBacksOutAfterYouAccept_SaysItDidNotFinish()
+    {
+        var (window, viewModel, phone) = await ShowAsync();
+        try
+        {
+            viewModel.PhoneLink!.PairCommand.Execute(null);
+            await UntilAsync(() => phone.PairableComputers.Count == 1, "the phone to hear the computer");
+            var endpoint = phone.PairableComputers[0].Endpoint;
+            var session = await phone.BeginPairingAsync(endpoint);
+            await UntilAsync(() => viewModel.PhoneLink!.HasRequest, "the pairing prompt");
+
+            var accepting = viewModel.PhoneLink!.Request!.AcceptCommand.ExecuteAsync(null);
+            Assert.False(await phone.FinishPairingAsync(session, false, endpoint: endpoint));
+            await accepting;
+            await UntilAsync(() => viewModel.PhoneLink!.HasError, "the reason");
+
+            Assert.Contains("didn't finish", viewModel.PhoneLink!.ErrorText);
+            Assert.False(viewModel.PhoneLink!.HasPhones);
+            Assert.DoesNotContain(viewModel.Alerts, a => a.Contains("is paired"));
         }
         finally
         {
@@ -390,9 +517,13 @@ public sealed class PhoneLinkFlowTests
         try
         {
             viewModel.NavigateCommand.Execute(AppSection.Settings);
+            viewModel.Settings.Group = Samaat.App.Features.Settings.SettingsGroup.Phone;
             await PairAsync(viewModel, phone, () => Capture("settings-phone-pairing"));
             viewModel.Alerts.Clear();
             Capture("settings-phone");
+            Click(window, "Forget Pixel 8");
+            Capture("settings-phone-forget");
+            Click(window, "Keep Pixel 8");
 
             var buds = viewModel.Devices.Single(d => d.Name == "Simulated Buds Pro");
             viewModel.SelectDeviceCommand.Execute(buds);

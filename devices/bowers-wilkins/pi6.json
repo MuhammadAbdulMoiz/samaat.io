@@ -1,0 +1,24 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "bowers-wilkins.pi6",
+  "displayName": "Bowers & Wilkins Pi6",
+  "manufacturer": "Bowers & Wilkins",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "(?i)^(Bowers (&|and) Wilkins )?Pi6"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "pi6.webp",
+  "images": { "left": "pi6-left.webp", "right": "pi6-right.webp", "case": "pi6-case.webp" },
+  "colours": [
+    { "name": "Storm Grey", "swatch": "#5a5e64" },
+    { "name": "Cloud Grey", "swatch": "#d7d6d2", "image": "pi6.cloud-grey.webp", "images": { "left": "pi6.cloud-grey-left.webp", "right": "pi6.cloud-grey-right.webp", "case": "pi6.cloud-grey-case.webp" } },
+    { "name": "Forest Green", "swatch": "#4a6152", "image": "pi6.forest-green.webp", "images": { "left": "pi6.forest-green-left.webp", "right": "pi6.forest-green-right.webp", "case": "pi6.forest-green-case.webp" } },
+    { "name": "Glacier Blue", "swatch": "#a9bfce", "image": "pi6.glacier-blue.webp", "images": { "left": "pi6.glacier-blue-left.webp", "right": "pi6.glacier-blue-right.webp", "case": "pi6.glacier-blue-case.webp" } }
+  ],
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

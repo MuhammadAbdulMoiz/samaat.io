@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Samaat.Handoff.Protocol;
 using Samaat.Core.Diagnostics;
+using Samaat.Core.Settings;
 
 namespace Samaat.Handoff.Storage;
 
@@ -25,9 +26,10 @@ public sealed class PlainSecretProtector : ISecretProtector
 
 /// <summary>A device this one is paired with.</summary>
 /// <param name="Endpoint">Where the peer was last reached ("192.168.1.20:47821"); only the phone uses it.</param>
-public sealed record PairedPeer(string Id, string Name, byte[] Secret, DateTimeOffset PairedAt, string? Endpoint = null);
+/// <param name="Bluetooth">The peer's own Bluetooth address, once it's known; the two can then link without a shared network.</param>
+public sealed record PairedPeer(string Id, string Name, byte[] Secret, DateTimeOffset PairedAt, string? Endpoint = null, string? Bluetooth = null);
 
-public sealed record PeerStoreEntry(string Id, string Name, byte[] Secret, DateTimeOffset PairedAt, string? Endpoint = null);
+public sealed record PeerStoreEntry(string Id, string Name, byte[] Secret, DateTimeOffset PairedAt, string? Endpoint = null, string? Bluetooth = null);
 
 public sealed record PeerStoreFile(string SelfId, IReadOnlyList<PeerStoreEntry> Peers);
 
@@ -51,8 +53,7 @@ public sealed class PeerStore
         Load();
     }
 
-    public static string DefaultComputerPath { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Samaat", "phones.json");
+    public static string DefaultComputerPath { get; } = Path.Combine(AppDataFolder.Path, "phones.json");
 
     /// <summary>This device's id, created on first run and kept.</summary>
     public string SelfId { get; private set; }
@@ -94,18 +95,30 @@ public sealed class PeerStore
     }
 
     /// <summary>Remembers where a peer was reached, without raising <see cref="Changed"/>.</summary>
-    public void UpdateEndpoint(string id, string endpoint)
+    public void UpdateEndpoint(string id, string endpoint) => Update(id, p => p with { Endpoint = endpoint });
+
+    /// <summary>Remembers a peer's own Bluetooth address, without raising <see cref="Changed"/>. False when it was known already.</summary>
+    public bool UpdateBluetooth(string id, string address) => Update(id, p => p with { Bluetooth = address });
+
+    private bool Update(string id, Func<PairedPeer, PairedPeer> change)
     {
         lock (_gate)
         {
             var index = _peers.FindIndex(p => p.Id == id);
-            if (index < 0 || _peers[index].Endpoint == endpoint)
+            if (index < 0)
             {
-                return;
+                return false;
             }
 
-            _peers[index] = _peers[index] with { Endpoint = endpoint };
+            var changed = change(_peers[index]);
+            if (changed == _peers[index])
+            {
+                return false;
+            }
+
+            _peers[index] = changed;
             Save();
+            return true;
         }
     }
 
@@ -147,12 +160,18 @@ public sealed class PeerStore
             {
                 try
                 {
-                    peers.Add(new PairedPeer(entry.Id, entry.Name, _protector.Unprotect(entry.Secret), entry.PairedAt, entry.Endpoint));
+                    if (entry is not { Id: not null, Secret: not null })
+                    {
+                        throw new InvalidDataException("incomplete entry");
+                    }
+
+                    peers.Add(new PairedPeer(entry.Id, entry.Name ?? "", _protector.Unprotect(entry.Secret), entry.PairedAt, entry.Endpoint, entry.Bluetooth));
                 }
-                catch (System.Security.Cryptography.CryptographicException)
+                catch (Exception e)
                 {
-                    LastError = $"The pairing with {entry.Name} can't be read on this account; pair it again.";
-                    SamaatLog.Warn("Phone link", LastError);
+                    // Only the entry's name and the failure kind are logged, never its secret.
+                    LastError = $"The pairing with {entry?.Name} can't be read on this account; pair it again.";
+                    SamaatLog.Warn("Phone link", $"Skipped a stored pairing ({e.GetType().Name})");
                 }
             }
 
@@ -160,8 +179,22 @@ public sealed class PeerStore
         }
         catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
         {
-            LastError = $"Paired devices could not be read ({e.Message}); starting unpaired.";
+            LastError = PlainReason.Say("Your paired devices couldn't be read, so Samaat starts without them", e);
             SamaatLog.Warn("Phone link", LastError, e);
+            TryKeepCopy();
+        }
+    }
+
+    // A later save would overwrite the unreadable file; keep it so the pairings can be recovered by hand.
+    private void TryKeepCopy()
+    {
+        try
+        {
+            File.Copy(_path!, _path + ".bad", overwrite: true);
+        }
+        catch (Exception)
+        {
+            // Best effort; the load already failed.
         }
     }
 
@@ -180,14 +213,14 @@ public sealed class PeerStore
                 Directory.CreateDirectory(directory);
             }
 
-            var file = new PeerStoreFile(SelfId, [.. _peers.Select(p => new PeerStoreEntry(p.Id, p.Name, _protector.Protect(p.Secret), p.PairedAt, p.Endpoint))]);
+            var file = new PeerStoreFile(SelfId, [.. _peers.Select(p => new PeerStoreEntry(p.Id, p.Name, _protector.Protect(p.Secret), p.PairedAt, p.Endpoint, p.Bluetooth))]);
             WriteOwnerOnly(temp, JsonSerializer.Serialize(file, HandoffJson.Default.PeerStoreFile));
             File.Move(temp, _path, overwrite: true);
             LastError = null;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException)
         {
-            LastError = $"Paired devices could not be saved: {e.Message}";
+            LastError = PlainReason.Say("Your paired devices couldn't be saved", e);
             SamaatLog.Warn("Phone link", LastError, e);
         }
     }

@@ -1,0 +1,18 @@
+{
+  // Not observed on hardware by Samaat: from bosectl (https://github.com/aaronsb/bosectl @ 67386bff), which was tested on one. A lead, not evidence.
+  "id": "bose.ultra-open-earbuds",
+  "displayName": "Bose Ultra Open Earbuds",
+  "manufacturer": "Bose",
+  "driver": "bose-bmap",
+  "match": {
+    // Matched against the Bluetooth name.
+    "namePattern": "^(LE-)?Bose Ultra Open( Earbuds)?$"
+  },
+  "verified": false,
+  "features": ["battery.left", "battery.right"],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "ultra-open-earbuds.webp",
+  "images": { "left": "ultra-open-earbuds-left.webp", "right": "ultra-open-earbuds-right.webp", "case": "ultra-open-earbuds-case.webp" },
+  "notes": "Works with Bose Ultra Open Earbuds over BMAP on a numbered Bluetooth channel. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
+}

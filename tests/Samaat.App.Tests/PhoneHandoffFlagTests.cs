@@ -54,6 +54,7 @@ public sealed class PhoneHandoffFlagTests
             });
 
             viewModel.Section = AppSection.Settings;
+            viewModel.Settings.Group = Samaat.App.Features.Settings.SettingsGroup.Phone;
             Settle();
             Assert.Contains("Coming soon", VisibleTexts(window));
             Assert.DoesNotContain("Pair a phone", VisibleButtons(window));
@@ -81,6 +82,7 @@ public sealed class PhoneHandoffFlagTests
             Assert.All(viewModel.Devices, d => Assert.False(d.ShowPhoneComingSoon));
 
             viewModel.Section = AppSection.Settings;
+            viewModel.Settings.Group = Samaat.App.Features.Settings.SettingsGroup.Phone;
             Settle();
             Assert.DoesNotContain("Coming soon", VisibleTexts(window));
             Assert.Contains("Pair a phone", VisibleButtons(window));
