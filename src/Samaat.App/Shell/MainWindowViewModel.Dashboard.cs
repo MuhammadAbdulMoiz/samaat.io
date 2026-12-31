@@ -36,7 +36,7 @@ public sealed partial class MainWindowViewModel
     public bool HasVisibleDevices => VisibleDevices.Count > 0;
 
     /// <summary>Devices exist, but the filter hides all of them.</summary>
-    public bool ShowFilterEmpty => !IsEmpty && !HasVisibleDevices && !IsSettings;
+    public bool ShowFilterEmpty => !IsEmpty && !HasVisibleDevices && !IsAppPage;
 
     public string FilterEmptyTitle => DashboardNames.EmptyListText(Settings.DeviceFilter);
 
@@ -53,7 +53,7 @@ public sealed partial class MainWindowViewModel
 
     public bool ShowFocusPage => ShowFocus && !IsOverview;
 
-    public bool ShowGlance => IsGlance && !IsSettings && HasVisibleDevices;
+    public bool ShowGlance => IsGlance && !IsAppPage && HasVisibleDevices;
 
     [RelayCommand]
     private void SetDashboard(DashboardView view) => Settings.Dashboard = view;

@@ -8,6 +8,8 @@
         xmlns:conn="using:Samaat.App.Features.Connections"
         xmlns:info="using:Samaat.App.Features.Info"
         xmlns:details="using:Samaat.App.Features.Details"
+        xmlns:uihelp="using:Samaat.UI.Help"
+        xmlns:help="using:Samaat.App.Features.Help"
         xmlns:settings="using:Samaat.App.Features.Settings"
         xmlns:parts="using:Samaat.App.Shared.Parts"
         xmlns:ui="using:Samaat.UI.Controls"
@@ -22,6 +24,24 @@
     <KeyBinding Gesture="Ctrl+Shift+D1" Command="{Binding SetDashboardCommand}" CommandParameter="{x:Static core:DashboardView.Studio}" />
     <KeyBinding Gesture="Ctrl+Shift+D2" Command="{Binding SetDashboardCommand}" CommandParameter="{x:Static core:DashboardView.Focus}" />
     <KeyBinding Gesture="Ctrl+Shift+D3" Command="{Binding SetDashboardCommand}" CommandParameter="{x:Static core:DashboardView.Glance}" />
+    <!-- Everyday actions; Features/Help/Shortcuts.cs lists them all, and KeyHints shows them while Ctrl or Alt is held -->
+    <KeyBinding Gesture="Ctrl+D1" Command="{Binding ShowPageCommand}" CommandParameter="{x:Static shell:AppSection.Overview}" />
+    <KeyBinding Gesture="Ctrl+D2" Command="{Binding ShowPageCommand}" CommandParameter="{x:Static shell:AppSection.Sound}" />
+    <KeyBinding Gesture="Ctrl+D3" Command="{Binding ShowPageCommand}" CommandParameter="{x:Static shell:AppSection.Connections}" />
+    <KeyBinding Gesture="Ctrl+D4" Command="{Binding ShowPageCommand}" CommandParameter="{x:Static shell:AppSection.Details}" />
+    <KeyBinding Gesture="Ctrl+D5" Command="{Binding ShowPageCommand}" CommandParameter="{x:Static shell:AppSection.Info}" />
+    <KeyBinding Gesture="Alt+D1" Command="{Binding ChooseNoiseCommand}" CommandParameter="1" />
+    <KeyBinding Gesture="Alt+D2" Command="{Binding ChooseNoiseCommand}" CommandParameter="2" />
+    <KeyBinding Gesture="Alt+D3" Command="{Binding ChooseNoiseCommand}" CommandParameter="3" />
+    <KeyBinding Gesture="Alt+D4" Command="{Binding ChooseNoiseCommand}" CommandParameter="4" />
+    <KeyBinding Gesture="Ctrl+N" Command="{Binding NextNoiseCommand}" />
+    <KeyBinding Gesture="Ctrl+K" Command="{Binding ToggleLinkCommand}" />
+    <KeyBinding Gesture="Ctrl+Tab" Command="{Binding StepDeviceCommand}" CommandParameter="1" />
+    <KeyBinding Gesture="Ctrl+Shift+Tab" Command="{Binding StepDeviceCommand}" CommandParameter="-1" />
+    <KeyBinding Gesture="F5" Command="{Binding RefreshDevicesCommand}" />
+    <KeyBinding Gesture="Ctrl+OemComma" Command="{Binding NavigateCommand}" CommandParameter="{x:Static shell:AppSection.Settings}" />
+    <KeyBinding Gesture="F1" Command="{Binding NavigateCommand}" CommandParameter="{x:Static shell:AppSection.Help}" />
+    <KeyBinding Gesture="Alt+Left" Command="{Binding GoBackCommand}" />
   </Window.KeyBindings>
 
   <!-- Device pages, for Studio's tab host and Focus's "More" pages alike -->
@@ -30,6 +50,7 @@
     <DataTemplate DataType="shell:SoundPageModel"><sound:SoundPage DataContext="{Binding Device}" /></DataTemplate>
     <DataTemplate DataType="shell:ConnectionsPageModel"><conn:ConnectionsPage DataContext="{Binding Device}" /></DataTemplate>
     <DataTemplate DataType="shell:InfoPageModel"><info:InfoPage DataContext="{Binding Device}" /></DataTemplate>
+    <DataTemplate DataType="uihelp:HelpViewModel"><help:HelpPage /></DataTemplate>
     <DataTemplate DataType="shell:DetailsPageModel"><details:BluetoothDetailsPage DataContext="{Binding Device}" /></DataTemplate>
   </Window.DataTemplates>
 
@@ -43,7 +64,7 @@
   <Grid ColumnDefinitions="Auto,*">
 
     <!-- Sidebar: brand, devices, then alerts, refresh and settings -->
-    <Border x:Name="Sidebar" Classes="sidebar" Classes.compact="{Binding IsSidebarCompact}">
+    <Border x:Name="Sidebar" Classes="sidebar" Classes.compact="{Binding IsSidebarCompact}" Classes.hushed="{Binding IsAnswerDue}">
       <DockPanel Margin="12">
         <!-- Brand: the app mark in an accent halo, the name and what it is, and the collapse toggle -->
         <Panel DockPanel.Dock="Top" Margin="0,2,0,20">
@@ -106,7 +127,14 @@
               </MenuFlyout>
             </Button.Flyout>
           </Button>
-          <Button Classes="nav" Classes.current="{Binding IsSettings}" ToolTip.Tip="Settings" AutomationProperties.Name="Settings"
+          <Button x:Name="HelpButton" Classes="nav" Classes.current="{Binding IsHelp}" ToolTip.Tip="Help (F1)" AutomationProperties.Name="Help" c:KeyHints.Keys="F1"
+                  Command="{Binding NavigateCommand}" CommandParameter="{x:Static shell:AppSection.Help}">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <PathIcon Data="{StaticResource Icon.Help}" />
+              <TextBlock Classes="full" Text="Help" />
+            </StackPanel>
+          </Button>
+          <Button Classes="nav" Classes.current="{Binding IsSettings}" ToolTip.Tip="Settings (Ctrl+,)" AutomationProperties.Name="Settings" c:KeyHints.Keys="Ctrl+,"
                   Command="{Binding NavigateCommand}" CommandParameter="{x:Static shell:AppSection.Settings}">
             <StackPanel Orientation="Horizontal" Spacing="12">
               <PathIcon Data="{StaticResource Icon.Settings}" />
@@ -119,7 +147,7 @@
         <Grid RowDefinitions="Auto,*" RowSpacing="8">
           <!-- Which devices the list shows (Connected by default, Recent or All paired), and a fresh look at them -->
           <DockPanel Classes="listHead">
-            <Button Classes="icon quiet" Classes.working="{Binding RefreshDevicesCommand.IsRunning}" Command="{Binding RefreshDevicesCommand}" ToolTip.Tip="Refresh devices" AutomationProperties.Name="Refresh devices">
+            <Button Classes="icon quiet" Classes.working="{Binding RefreshDevicesCommand.IsRunning}" Command="{Binding RefreshDevicesCommand}" ToolTip.Tip="Refresh devices (F5)" AutomationProperties.Name="Refresh devices" c:KeyHints.Keys="F5">
               <PathIcon Classes="turns" Data="{StaticResource Icon.Refresh}" />
             </Button>
             <Button x:Name="DeviceFilterButton" Classes="icon quiet" ToolTip.Tip="{Binding DeviceFilterButtonName}"
@@ -144,13 +172,13 @@
             </Button>
             <StackPanel Classes="full" Spacing="4" Margin="10,0,0,0" VerticalAlignment="Center">
               <TextBlock Classes="meta" Text="{Binding DeviceListTitle}" />
-              <TextBlock Classes="meta" Text="None right now" IsVisible="{Binding !HasVisibleDevices}" />
+              <TextBlock Classes="meta" Text="{Binding NoDevicesText}" IsVisible="{Binding !HasVisibleDevices}" />
             </StackPanel>
           </DockPanel>
           <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <ItemsControl ItemsSource="{Binding VisibleDevices}" AutomationProperties.Name="{Binding DeviceListTitle}">
               <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate>
+                <ItemsPanelTemplate><StackPanel Spacing="4" ui:Settle.Rows="True" /></ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="overview:DeviceViewModel">
@@ -166,14 +194,14 @@
                           <Grid ColumnDefinitions="Auto,*,Auto">
                             <Ellipse Classes="dot" Classes.on="{Binding IsConnected}" VerticalAlignment="Center" />
                             <TextBlock Grid.Column="1" Classes="meta" Text="{Binding ConnectionText}" Margin="6,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="2" Classes="rowLevel" Classes.low="{Binding Figures[0].IsLow}" Classes.critical="{Binding Figures[0].IsCritical}"
+                            <ui:RollingDigits Grid.Column="2" Classes="rowLevel" Classes.low="{Binding Figures[0].IsLow}" Classes.critical="{Binding Figures[0].IsCritical}"
                                        Text="{Binding SummaryShort}" Margin="8,0,0,0" VerticalAlignment="Center" />
                           </Grid>
                         </StackPanel>
                       </Grid>
                       <StackPanel Classes="compactOnly" Spacing="4" HorizontalAlignment="Center">
                         <ContentControl Content="{Binding}" ContentTemplate="{StaticResource DeviceThumb}" HorizontalAlignment="Center" />
-                        <TextBlock Classes="rowLevel small" Classes.low="{Binding Figures[0].IsLow}" Classes.critical="{Binding Figures[0].IsCritical}" Text="{Binding SummaryShort}" HorizontalAlignment="Center" />
+                        <ui:RollingDigits Classes="rowLevel small" Classes.low="{Binding Figures[0].IsLow}" Classes.critical="{Binding Figures[0].IsCritical}" Text="{Binding SummaryShort}" HorizontalAlignment="Center" />
                       </StackPanel>
                     </Panel>
                   </Button>
@@ -248,15 +276,15 @@
                   </Grid>
                   <StackPanel x:Name="PageTabs" Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Left">
                     <Button Classes="tab page" Classes.selected="{Binding IsOverview}" Content="Overview" AutomationProperties.Name="Overview"
-                            Command="{Binding NavigateCommand}" CommandParameter="{x:Static shell:AppSection.Overview}" />
+                            Command="{Binding NavigateCommand}" CommandParameter="{x:Static shell:AppSection.Overview}" c:KeyHints.Keys="Ctrl+1" />
                     <Button Classes="tab page" Classes.selected="{Binding IsSound}" Content="Sound" AutomationProperties.Name="Sound"
-                            Command="{Binding NavigateCommand}" CommandParameter="{x:Static shell:AppSection.Sound}" />
+                            Command="{Binding NavigateCommand}" CommandParameter="{x:Static shell:AppSection.Sound}" c:KeyHints.Keys="Ctrl+2" />
                     <Button Classes="tab page" Classes.selected="{Binding IsConnections}" Content="Links" AutomationProperties.Name="Links"
-                            Command="{Binding NavigateCommand}" CommandParameter="{x:Static shell:AppSection.Connections}" />
+                            Command="{Binding NavigateCommand}" CommandParameter="{x:Static shell:AppSection.Connections}" c:KeyHints.Keys="Ctrl+3" />
                     <Button Classes="tab page" Classes.selected="{Binding IsDetails}" Content="Details" AutomationProperties.Name="Details"
-                            Command="{Binding NavigateCommand}" CommandParameter="{x:Static shell:AppSection.Details}" />
+                            Command="{Binding NavigateCommand}" CommandParameter="{x:Static shell:AppSection.Details}" c:KeyHints.Keys="Ctrl+4" />
                     <Button Classes="tab page" Classes.selected="{Binding IsInfo}" Content="Diagnostics" AutomationProperties.Name="Diagnostics"
-                            Command="{Binding NavigateCommand}" CommandParameter="{x:Static shell:AppSection.Info}" />
+                            Command="{Binding NavigateCommand}" CommandParameter="{x:Static shell:AppSection.Info}" c:KeyHints.Keys="Ctrl+5" />
                   </StackPanel>
                 </c:SplitPanel>
 
@@ -300,25 +328,71 @@
           </StackPanel>
 
           <Panel IsVisible="{Binding IsSettings}"><settings:SettingsPage DataContext="{Binding Settings}" /></Panel>
+
+          <ContentControl x:Name="HelpHost" Content="{Binding Help}" IsVisible="{Binding IsHelp}" />
+
+          <!-- Looking for earbuds the first time: the shape of the page that is about to be here -->
+          <StackPanel x:Name="LookingState" IsVisible="{Binding IsLooking}" Spacing="20" AutomationProperties.Name="Looking for your earbuds">
+            <Panel Classes="stage" Margin="-24,-24,-24,0" Height="420">
+              <ui:LitStage Classes="away" ShieldTilt="0.46" Anchor="{Binding #LookingPair}" />
+              <StackPanel x:Name="LookingPair" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,96">
+                <Panel Classes="standing" Width="152" Height="60"><ui:BatteryRing Classes="floor" HasValue="False" Thickness="5" /></Panel>
+                <Panel Classes="standing" Width="152" Height="60"><ui:BatteryRing Classes="floor" HasValue="False" Thickness="5" /></Panel>
+              </StackPanel>
+              <StackPanel Classes="onStage" Spacing="12" Width="240" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,28">
+                <TextBlock Text="Looking for your earbuds…" HorizontalAlignment="Center" />
+                <ProgressBar Classes="busy" />
+              </StackPanel>
+            </Panel>
+            <Grid ColumnDefinitions="3*,16,2*">
+              <Border Classes="panel" Height="196" />
+              <Border Grid.Column="2" Classes="panel" Height="196" />
+            </Grid>
+          </StackPanel>
         </Panel>
       </ScrollViewer>
 
-      <!-- Toast: the newest battery alert or message; older ones wait behind it ("+2 more") -->
-      <Border Classes="toast" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,24,24" Width="340"
-              IsVisible="{Binding CurrentAlert, Converter={x:Static ObjectConverters.IsNotNull}}">
-        <Grid ColumnDefinitions="Auto,*,Auto">
-          <PathIcon Data="{StaticResource Icon.Warning}" Width="16" Height="16" Foreground="{DynamicResource Samaat.Warn}" VerticalAlignment="Center" />
-          <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
-            <TextBlock Text="{Binding CurrentAlert}" TextWrapping="Wrap" />
-            <TextBlock Classes="meta" Text="{Binding MoreAlertsText}"
-                       IsVisible="{Binding MoreAlertsText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-          </StackPanel>
-          <Button Grid.Column="2" Classes="ghost" MinWidth="32" MinHeight="32" ToolTip.Tip="Dismiss" AutomationProperties.Name="Dismiss alert"
-                  Command="{Binding DismissAlertCommand}" CommandParameter="{Binding CurrentAlert}">
-            <PathIcon Data="{StaticResource Icon.Dismiss}" Width="12" Height="12" Foreground="{DynamicResource Samaat.Muted}" />
-          </Button>
-        </Grid>
-      </Border>
+      <!-- Toasts: the newest in front with the edges of the others behind it. "+2 more" spreads the pile into a list. -->
+      <StackPanel x:Name="Toasts" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,24,24" Width="340" Spacing="8"
+                  IsVisible="{Binding CurrentAlert, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <ItemsControl Classes="older" ItemsSource="{Binding OlderAlerts}" AutomationProperties.Name="Earlier messages">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" ui:Settle.Rows="True" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <Border Classes="toast">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <PathIcon Data="{StaticResource Icon.Warning}" Width="16" Height="16" Foreground="{DynamicResource Samaat.Warn}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap" Margin="10,0" VerticalAlignment="Center" />
+                  <Button Grid.Column="2" Classes="ghost" MinWidth="32" MinHeight="32" ToolTip.Tip="Dismiss" AutomationProperties.Name="Dismiss alert"
+                          Command="{Binding $parent[Window].((shell:MainWindowViewModel)DataContext).DismissAlertCommand}" CommandParameter="{Binding}">
+                    <PathIcon Data="{StaticResource Icon.Dismiss}" Width="12" Height="12" Foreground="{DynamicResource Samaat.Muted}" />
+                  </Button>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Panel>
+          <Border Classes="pileEdge deep" IsVisible="{Binding HasDeepPile}" />
+          <Border Classes="pileEdge" IsVisible="{Binding HasPile}" />
+          <Border Classes="toast">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <PathIcon Data="{StaticResource Icon.Warning}" Width="16" Height="16" Foreground="{DynamicResource Samaat.Warn}" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
+                <TextBlock Text="{Binding CurrentAlert}" TextWrapping="Wrap" />
+                <Button x:Name="PileButton" Classes="pile" Content="{Binding MoreAlertsText}" Command="{Binding TogglePileCommand}"
+                        IsVisible="{Binding MoreAlertsText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              </StackPanel>
+              <Button Grid.Column="2" Classes="ghost" MinWidth="32" MinHeight="32" ToolTip.Tip="Dismiss" AutomationProperties.Name="Dismiss alert"
+                      Command="{Binding DismissAlertCommand}" CommandParameter="{Binding CurrentAlert}">
+                <PathIcon Data="{StaticResource Icon.Dismiss}" Width="12" Height="12" Foreground="{DynamicResource Samaat.Muted}" />
+              </Button>
+            </Grid>
+          </Border>
+        </Panel>
+      </StackPanel>
     </Grid>
+
+    <c:KeyHints x:Name="Hints" Grid.ColumnSpan="2" Fill="{DynamicResource Samaat.Choice}" Ink="{DynamicResource Samaat.OnChoice}" />
   </Grid>
 </Window>

@@ -39,7 +39,7 @@ public static class CommandRunner
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             SamaatLog.Warn("Commands", "A device command failed", ex);
-            return new CommandResult(CommandStatus.Failed, ex.Message);
+            return new CommandResult(CommandStatus.Failed, PlainReason.Of(ex));
         }
     }
 }

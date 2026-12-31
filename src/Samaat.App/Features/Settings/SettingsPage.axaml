@@ -5,6 +5,7 @@
              xmlns:phone="using:Samaat.App.Features.Phone"
              xmlns:c="using:Samaat.App.Shared.Controls"
              xmlns:parts="using:Samaat.App.Shared.Parts"
+             xmlns:legal="using:Samaat.UI.Legal"
              xmlns:ui="using:Samaat.UI.Controls"
              xmlns:uilogo="using:Samaat.UI"
              x:Class="Samaat.App.Features.Settings.SettingsPage"
@@ -25,7 +26,7 @@
     </Border>
 
     <DockPanel x:Name="Groups" Classes="settingsGroups">
-      <WrapPanel Classes="groupList" AutomationProperties.Name="Settings groups">
+      <WrapPanel Classes="groupList" Classes.hushed="{Binding PhoneLink.HasRequest, FallbackValue=False}" AutomationProperties.Name="Settings groups">
           <Button Classes="nav group" Classes.current="{Binding IsLook}" Command="{Binding ShowGroupCommand}" CommandParameter="{x:Static vm:SettingsGroup.Look}"
                   AutomationProperties.Name="Look settings">
             <StackPanel Orientation="Horizontal" Spacing="10">
@@ -77,11 +78,11 @@
   </StackPanel>
   <Border Grid.Column="2" Classes="tabWell" VerticalAlignment="Center">
     <StackPanel Orientation="Horizontal" Spacing="2">
-      <Button Classes="tab" Classes.selected="{Binding IsSystemTheme}" Content="System"
+      <Button Classes="tab" ui:Reveal.Spreads="True" Classes.selected="{Binding IsSystemTheme}" Content="System"
               Command="{Binding SetThemeCommand}" CommandParameter="{x:Static set:ThemeChoice.System}" />
-      <Button Classes="tab" Classes.selected="{Binding IsLightTheme}" Content="Light"
+      <Button Classes="tab" ui:Reveal.Spreads="True" Classes.selected="{Binding IsLightTheme}" Content="Light"
               Command="{Binding SetThemeCommand}" CommandParameter="{x:Static set:ThemeChoice.Light}" />
-      <Button Classes="tab" Classes.selected="{Binding IsDarkTheme}" Content="Dark"
+      <Button Classes="tab" ui:Reveal.Spreads="True" Classes.selected="{Binding IsDarkTheme}" Content="Dark"
               Command="{Binding SetThemeCommand}" CommandParameter="{x:Static set:ThemeChoice.Dark}" />
     </StackPanel>
   </Border>
@@ -493,6 +494,28 @@
       </HyperlinkButton>
       <HyperlinkButton Classes="quiet" NavigateUri="{Binding SourceUri}" AutomationProperties.Name="Open Samaat's source code">
         <TextBlock Text="Source code" TextDecorations="{x:Null}" Foreground="{DynamicResource Samaat.Text}" />
+      </HyperlinkButton>
+    </StackPanel>
+    <ToggleButton x:Name="CreditsToggle" Classes="disclosure" Margin="0,8,0,0" AutomationProperties.Name="Whose work is inside">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="Whose work is inside" FontWeight="SemiBold" VerticalAlignment="Center" />
+        <PathIcon Grid.Column="1" Classes="chevron" Data="{StaticResource Icon.Chevron}" />
+      </Grid>
+    </ToggleButton>
+    <StackPanel Classes="appear" Spacing="12" IsVisible="{Binding #CreditsToggle.IsChecked}">
+      <ItemsControl ItemsSource="{x:Static legal:Credits.All}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="legal:Credit">
+            <StackPanel>
+              <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding What}" Classes="meta" TextWrapping="Wrap" />
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <HyperlinkButton Classes="quiet" NavigateUri="{x:Static legal:Credits.NoticesUri}" AutomationProperties.Name="Read all licences">
+        <TextBlock Text="All licences" TextDecorations="{x:Null}" Foreground="{DynamicResource Samaat.Text}" />
       </HyperlinkButton>
     </StackPanel>
   </StackPanel>

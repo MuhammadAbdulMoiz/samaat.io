@@ -252,7 +252,7 @@ public class MainWindowTests
             foreach (var device in viewModel.Devices.ToList())
             {
                 viewModel.SelectDeviceCommand.Execute(device);
-                foreach (var section in Enum.GetValues<AppSection>().Where(s => s != AppSection.Settings))
+                foreach (var section in Enum.GetValues<AppSection>().Where(s => s is not (AppSection.Settings or AppSection.Help)))
                 {
                     viewModel.NavigateCommand.Execute(section);
                     var page = section == AppSection.Overview ? "" : $"-{section.ToString().ToLowerInvariant()}";

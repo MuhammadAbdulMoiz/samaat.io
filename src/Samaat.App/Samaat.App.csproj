@@ -18,6 +18,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Content Include="..\..\devices\**\*.json" LinkBase="devices" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\LICENSE;..\..\THIRD_PARTY_NOTICES.md;..\Samaat.UI\Assets\Fonts\Archivo-OFL.txt" LinkBase="licences" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\devices\**\*.png" LinkBase="devices" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>

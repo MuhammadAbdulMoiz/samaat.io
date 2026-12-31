@@ -40,11 +40,11 @@ public sealed record HandshakeFrame(string Kind)
         try
         {
             return JsonSerializer.Deserialize(payload, HandoffJson.Default.HandshakeFrame)
-                ?? throw new HandshakeException("The other device sent an empty message.");
+                ?? throw HandshakeException.NotUnderstood("The other device sent an empty message.");
         }
         catch (JsonException)
         {
-            throw new HandshakeException("The other device isn't speaking Samaat's protocol.");
+            throw HandshakeException.NotUnderstood("The other device isn't speaking Samaat's protocol.");
         }
     }
 
@@ -56,15 +56,22 @@ public sealed record HandshakeFrame(string Kind)
             throw new HandshakeException(PeerText.Message(Error) is { Length: > 0 } reason ? reason : "The other device refused.") { Refused = true };
         }
 
-        return Kind == kind ? this : throw new HandshakeException($"Expected '{kind}' but got '{Kind}'.");
+        return Kind == kind ? this : throw HandshakeException.NotUnderstood($"Expected '{kind}' but got '{Kind}'.");
     }
 }
 
 public sealed record PairConfirmFrame(bool Accepted);
 
-/// <summary>A handshake or pairing step failed. <see cref="Exception.Message"/> is fit for the screen.</summary>
+/// <summary>A handshake or pairing step failed. <see cref="Words"/> is written for the screen.</summary>
 public sealed class HandshakeException(string message, Exception? inner = null) : Exception(message, inner)
 {
+    /// <summary>What to show: always Samaat's own words, never the system's.</summary>
+    public string Words => Message;
+
+    /// <summary>The answer made no sense. The screen says what to do about it; <paramref name="detail"/> is for the log.</summary>
+    internal static HandshakeException NotUnderstood(string detail) =>
+        new("The other device's answer made no sense to Samaat. Check that both have the newest Samaat, then try again.", new InvalidDataException(detail));
+
     /// <summary>The other side said no on purpose (as opposed to a broken connection).</summary>
     public bool Refused { get; init; }
 }
@@ -288,13 +295,13 @@ public static class Handshake
         }
         catch (CryptographicException)
         {
-            throw new HandshakeException("The other device sent an invalid key.");
+            throw HandshakeException.NotUnderstood("The other device sent an invalid key.");
         }
     }
 
     private static T Required<T>(T? value, string what) where T : class =>
-        value ?? throw new HandshakeException($"The other device left out its {what}.");
+        value ?? throw HandshakeException.NotUnderstood($"The other device left out its {what}.");
 
     private static byte[] RequiredNonce(byte[]? nonce) =>
-        nonce is { Length: KeyDerivation.NonceLength } ? nonce : throw new HandshakeException("The other device sent a bad nonce.");
+        nonce is { Length: KeyDerivation.NonceLength } ? nonce : throw HandshakeException.NotUnderstood("The other device sent a bad nonce.");
 }

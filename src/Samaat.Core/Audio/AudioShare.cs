@@ -178,7 +178,7 @@ public sealed class AudioShare : IAudioShare
         {
             SamaatLog.Error("Audio share", "Starting failed", ex);
             RetirePipe();
-            Stop(AudioShareState.Stopped, $"Couldn't start: {ex.Message}");
+            Stop(AudioShareState.Stopped, PlainReason.Of(ex) is { } reason ? $"Couldn't start: {reason}" : "Couldn't start. Try again, or pick another output.");
         }
     }
 
@@ -279,7 +279,7 @@ public sealed class AudioShare : IAudioShare
                 }
 
                 RetirePipe();
-                Stop(AudioShareState.Stopped, error is null ? "Stopped." : $"Stopped: {error.Message}");
+                Stop(AudioShareState.Stopped, error is not null && PlainReason.Of(error) is { } reason ? $"Stopped: {reason}" : "Stopped.");
             }
             finally
             {

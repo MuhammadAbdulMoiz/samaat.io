@@ -15,15 +15,15 @@ public static class CapabilityText
         "noise.anc" => "Noise cancelling",
         "noise.transparency" => "Transparency",
         "noise.adaptive" => "Adaptive mode",
-        "noise.ancLevel" => "ANC strength",
+        "noise.ancLevel" => "Noise cancelling strength",
         "noise.ambientLevel" => "Ambient level",
         "noise.wind" => "Wind reduction",
         "noise.conversation" => "Conversation awareness",
-        "eq.presets" => "EQ presets",
+        "eq.presets" => "Sound presets",
         "connections.hosts" => "Connected devices",
         "connections.switch" => "Switch audio source",
         "connections.disconnect" => "Disconnect a device",
-        "connections.multipoint" => "Multipoint on/off",
+        "connections.multipoint" => "Two devices at once",
         var other => other,
     };
 

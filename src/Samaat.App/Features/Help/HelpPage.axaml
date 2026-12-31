@@ -1,0 +1,62 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:help="using:Samaat.UI.Help"
+             xmlns:page="using:Samaat.App.Features.Help"
+             x:Class="Samaat.App.Features.Help.HelpPage"
+             x:DataType="help:HelpViewModel">
+  <!-- Help: a search box, short answers one click away, and the keys beside them -->
+  <StackPanel Spacing="16" MaxWidth="1000">
+    <TextBlock Text="Help" Classes="title" />
+    <TextBox x:Name="SearchBox" Classes="search" Text="{Binding Search}" Watermark="Search, for example battery or phone" MaxLength="80"
+             AutomationProperties.Name="Search help">
+      <TextBox.InnerLeftContent>
+        <PathIcon Data="{StaticResource Icon.Search}" Width="16" Height="16" Margin="12,0,0,0" Foreground="{DynamicResource Samaat.Muted}" />
+      </TextBox.InnerLeftContent>
+    </TextBox>
+    <StackPanel Classes="stagger" Spacing="16">
+      <Border Classes="panel">
+        <Panel>
+          <ItemsControl ItemsSource="{Binding Topics}" AutomationProperties.Name="Answers">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="help:HelpTopic">
+                <StackPanel>
+                  <ToggleButton x:Name="Ask" Classes="disclosure question" AutomationProperties.Name="{Binding Question}">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Text="{Binding Question}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+                      <PathIcon Grid.Column="1" Classes="chevron" Data="{StaticResource Icon.Chevron}" Margin="12,0,0,0" />
+                    </Grid>
+                  </ToggleButton>
+                  <TextBlock Text="{Binding Answer}" Classes="muted appear" TextWrapping="Wrap" MaxWidth="680" HorizontalAlignment="Left" Margin="0,0,0,12"
+                             IsVisible="{Binding #Ask.IsChecked}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel IsVisible="{Binding HasNone}" Spacing="4" Margin="0,8">
+            <TextBlock Text="{Binding NoneText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Text="Try one word, such as battery, phone or noise" Classes="meta" />
+          </StackPanel>
+        </Panel>
+      </Border>
+
+      <Border x:Name="Keys" Classes="panel" IsVisible="{Binding !IsSearching}">
+        <StackPanel Spacing="12">
+          <StackPanel Spacing="2">
+            <TextBlock Text="Keyboard" Classes="panelTitle" />
+            <TextBlock Text="Hold Ctrl or Alt to see the keys on the page" Classes="meta" TextWrapping="Wrap" />
+          </StackPanel>
+          <ItemsControl ItemsSource="{x:Static page:Shortcuts.All}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="page:Shortcut">
+                <Grid ColumnDefinitions="168,*" MinHeight="36">
+                  <Border Classes="kbd" HorizontalAlignment="Left" VerticalAlignment="Center"><TextBlock Text="{Binding Keys}" /></Border>
+                  <TextBlock Grid.Column="1" Text="{Binding Does}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

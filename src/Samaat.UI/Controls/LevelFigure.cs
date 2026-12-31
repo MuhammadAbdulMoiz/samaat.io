@@ -5,10 +5,11 @@ using Avalonia.Controls;
 namespace Samaat.UI.Controls;
 
 /// <summary>
-/// The big number on the stage. It counts up when a device comes on and glides when its level changes, in step with the
-/// rings (<see cref="BatteryRing.Filled"/>). Without the transition from Motion.axaml it just shows the number.
+/// The big number on the stage. It counts up when a device comes on, in step with the rings
+/// (<see cref="BatteryRing.Filled"/>), and rolls the digits that changed when that device's level changes. Without the
+/// transition from Motion.axaml it just shows the number.
 /// </summary>
-public sealed class LevelFigure : TextBlock
+public sealed class LevelFigure : RollingDigits
 {
     /// <summary>What to show: a whole number to count to, or anything else ("–") as it is.</summary>
     public static readonly StyledProperty<string?> FigureProperty = AvaloniaProperty.Register<LevelFigure, string?>(nameof(Figure));
@@ -17,7 +18,10 @@ public sealed class LevelFigure : TextBlock
 
     private bool _switching;
 
-    protected override Type StyleKeyOverride => typeof(TextBlock);
+    private bool _following;
+
+    // Counting writes a number a frame; only a level that changes by itself rolls.
+    protected override bool CanRoll => base.CanRoll && _following;
 
     public string? Figure
     {
@@ -52,12 +56,29 @@ public sealed class LevelFigure : TextBlock
         base.OnPropertyChanged(change);
         if (change.Property == FigureProperty && !_switching)
         {
-            Follow();
+            FollowTheLevel(change.GetOldValue<string?>());
         }
-        else if (change.Property == CountProperty && Level is not null && !_switching)
+        else if (change.Property == CountProperty && Level is not null && !_switching && !_following)
         {
             Write();
         }
+    }
+
+    // Still counting up, or no number before this one: count to the new level. Otherwise be there, and let the digits roll.
+    private void FollowTheLevel(string? before)
+    {
+        if (Text != before || Level is not { } level)
+        {
+            Follow();
+            return;
+        }
+
+        _following = true;
+        SetValue(TransitionsProperty, null);
+        Count = level;
+        ClearValue(TransitionsProperty);
+        Write();
+        _following = false;
     }
 
     private int? Level => int.TryParse(Figure, NumberStyles.None, CultureInfo.InvariantCulture, out var level) ? level : null;

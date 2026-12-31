@@ -128,7 +128,7 @@ public sealed partial class AudioShareViewModel : ObservableObject, IAsyncDispos
         }
         catch (Exception e)
         {
-            Status = $"Couldn't switch: {e.Message}";
+            Status = PlainReason.Say("Couldn't switch", e);
             SamaatLog.Warn("Audio share", "Switching the default output failed", e);
         }
     }

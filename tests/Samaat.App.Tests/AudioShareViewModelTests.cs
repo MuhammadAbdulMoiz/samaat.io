@@ -294,7 +294,7 @@ public sealed class AudioShareViewModelTests : IDisposable
         var (vm, switcher, _) = Create();
         switcher.FailWith = new InvalidOperationException("nope");
         vm.Rows[0].SwitchHereCommand.Execute(null);
-        Assert.Equal("Couldn't switch: nope", vm.Status);
+        Assert.Equal("Couldn't switch: nope.", vm.Status);
     }
 
     [AvaloniaFact]
@@ -407,7 +407,7 @@ public sealed class AudioShareViewModelTests : IDisposable
         _created[1].State = AudioShareState.Stopped;
         _created[1].Raise();
         Settle();
-        Assert.Equal("Dispose boom", vm.Rows[0].Status);
+        Assert.Equal("Sharing failed: Dispose boom.", vm.Rows[0].Status);
         Assert.False(vm.Rows[0].IsSharing);
     }
 

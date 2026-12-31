@@ -51,6 +51,10 @@
     <Setter Property="MinHeight" Value="{StaticResource Samaat.Size.Control}" />
     <Setter Property="Padding" Value="0" />
   </Style>
+  <!-- Questions on the help page sit in a list, so each needs a little more room -->
+  <Style Selector="ToggleButton.disclosure.question">
+    <Setter Property="MinHeight" Value="{StaticResource Samaat.Size.Row}" />
+  </Style>
   <Style Selector="ToggleButton.disclosure /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.disclosure:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.disclosure:checked /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.disclosure:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />

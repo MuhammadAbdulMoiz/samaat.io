@@ -26,7 +26,7 @@
         <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:AdaptiveColumns MinColumnWidth="88" MaxColumns="4" Spacing="4" FillHeight="True" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="sound:NoiseModeOptionViewModel">
-            <Button Classes="key tall" Classes.selected="{Binding IsSelected}" Command="{Binding SelectCommand}" ToolTip.Tip="{Binding Description}"
+            <Button Classes="key tall" Classes.selected="{Binding IsSelected}" Command="{Binding SelectCommand}" ToolTip.Tip="{Binding Tip}" c:KeyHints.Keys="{Binding Keys}"
                     AutomationProperties.Name="{Binding Label}" AutomationProperties.HelpText="{Binding Description}">
               <StackPanel Spacing="8">
                 <ui:ModeGlyph Kind="{Binding Glyph}" Width="36" Height="36" />

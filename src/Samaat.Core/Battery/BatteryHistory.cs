@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Samaat.Core.Diagnostics;
+using Samaat.Core.Settings;
 
 namespace Samaat.Core.Battery;
 
@@ -144,7 +145,7 @@ public sealed class BatteryHistory(string? path, TimeProvider? time = null)
         try
         {
             if (path is not null && File.Exists(path)
-                && JsonSerializer.Deserialize<Dictionary<string, List<BatterySample>?>>(File.ReadAllText(path)) is { } read)
+                && JsonSerializer.Deserialize<Dictionary<string, List<BatterySample>?>>(SmallFile.ReadAllText(path)) is { } read)
             {
                 // The file can be edited or damaged: keep only what a battery could have said during the last day.
                 return read.Select(d => (d.Key, Samples: (d.Value ?? [])

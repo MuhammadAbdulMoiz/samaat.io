@@ -136,8 +136,11 @@ public sealed class PhoneLinkClient : IAsyncDisposable
     /// <summary>No connection is open, but a move can open one over Bluetooth.</summary>
     public bool IsBluetoothReady => Link is null && CanDial;
 
-    /// <summary>The computer could be reached over Bluetooth, were it not for this (Bluetooth is off, not allowed); or null.</summary>
-    public string? BluetoothBlocker => Computer?.Bluetooth is null ? null : _bluetooth.Blocker;
+    /// <summary>
+    /// The computer could be reached over Bluetooth, were it not for this (Bluetooth is off, not allowed); or null. On a phone
+    /// whose apps can never do it (the iPhone) there is nothing to put right, so nothing to say.
+    /// </summary>
+    public string? BluetoothBlocker => Computer?.Bluetooth is null || _bluetooth is NoBluetoothLink ? null : _bluetooth.Blocker;
 
     private bool CanDial => Computer?.Bluetooth is not null && _bluetooth.Blocker is null;
 
@@ -396,7 +399,7 @@ public sealed class PhoneLinkClient : IAsyncDisposable
         }
         catch (HandshakeException ex)
         {
-            LastError = ex.Message;
+            LastError = ex.Words;
             SamaatLog.Info("Phone link", "Connecting over Bluetooth failed", ex);
             Changed?.Invoke(this, EventArgs.Empty);
         }
@@ -656,7 +659,7 @@ public sealed class PhoneLinkClient : IAsyncDisposable
             catch (HandshakeException ex)
             {
                 // With Bluetooth to fall back on, no shared Wi-Fi is not a fault worth showing.
-                LastError = CanDial && !ex.Refused ? LastError : ex.Message;
+                LastError = CanDial && !ex.Refused ? LastError : ex.Words;
                 SamaatLog.Info("Phone link", "Connecting to the computer failed", ex);
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
