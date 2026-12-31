@@ -153,6 +153,16 @@
       <Transitions>
         <DoubleTransition Property="From" Duration="0:0:0.32" Easing="0.23,1,0.32,1" />
         <DoubleTransition Property="To" Duration="0:0:0.32" Easing="0.23,1,0.32,1" />
+        <DoubleTransition Property="Lit" Duration="0:0:0.2" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <!-- What you hear grows or dies down with the mode, in step with the rings on the stage -->
+  <Style Selector=":is(Control).motion ui|SoundField">
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Reach" Duration="0:0:0.7" Easing="0.23,1,0.32,1" />
+        <DoubleTransition Property="Swell" Duration="0:0:0.7" Easing="0.23,1,0.32,1" />
       </Transitions>
     </Setter>
   </Style>

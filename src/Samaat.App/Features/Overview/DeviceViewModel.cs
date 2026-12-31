@@ -486,7 +486,8 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
     public partial bool HasBatteryGap { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowConnect), nameof(ShowDisconnect), nameof(LinkAccessibleName), nameof(LinkStateText), nameof(LinkDetailText))]
+    [NotifyPropertyChangedFor(nameof(ShowConnect), nameof(ShowDisconnect), nameof(LinkAccessibleName), nameof(LinkStateText), nameof(LinkDetailText),
+        nameof(ShowLinkNote), nameof(LinkNoteText), nameof(ConnectText), nameof(DisconnectText), nameof(HasLinkMenu), nameof(LinkChipText), nameof(LinkMenuName))]
     [NotifyCanExecuteChangedFor(nameof(ConnectCommand), nameof(DisconnectCommand))]
     public partial bool IsConnected { get; set; }
 
@@ -502,6 +503,8 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
     {
         _justConnected?.Dispose();
         _justConnected = null;
+        _letGo = !newValue && (_lettingGo || HasLinkError); // a Disconnect that seemed to fail can still arrive late
+        LinkError = null;
         HasJustConnected = newValue && _seenBefore; // connected when Samaat started is not news
         if (HasJustConnected)
         {
@@ -535,13 +538,45 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
         IsLinkBusy ? "Waiting for the earbuds to respond"
         : !HasPcLink ? "Connect or disconnect in Windows Bluetooth settings"
         : IsConnected ? "Battery, sound and controls work from here"
+        : _letGo ? "They stay paired. Connect brings them back."
         : "Connect to see battery and change settings";
+
+    private bool _lettingGo; // Disconnect was pressed and is under way
+    private bool _letGo; // it was Disconnect that ended this link, not the case or the range
+
+    /// <summary>Why the last Connect or Disconnect didn't work; null once the state changes or the next try starts.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowLinkNote), nameof(LinkNoteText), nameof(HasLinkError))]
+    public partial string? LinkError { get; private set; }
+
+    public bool HasLinkError => LinkError is not null;
+
+    /// <summary>The line under the name (LinkNote): not connected, or a try that failed.</summary>
+    public bool ShowLinkNote => ShowConnect || HasLinkError;
+
+    public string LinkNoteText => LinkError ?? LinkDetailText;
+
+    /// <summary>The state under the name opens a small panel (LinkMenu): Disconnect is in there, or the way to Windows' settings.</summary>
+    public bool HasLinkMenu => IsConnected || !HasPcLink;
+
+    /// <summary>The state in one or two words, also while it is changing.</summary>
+    public string LinkChipText => IsLinkBusy ? LinkStateText : ConnectionText;
+
+    /// <summary>In the panel, before the button: what pressing it means.</summary>
+    public string LinkMenuText => HasPcLink ? "Sound and controls stop here. They stay paired, so you can connect again any time."
+        : "Windows doesn't let Samaat connect or disconnect this device. Its own Bluetooth settings can.";
+
+    public string LinkMenuName => $"{LinkChipText}. Open to {(HasPcLink ? "disconnect" : "see where to change it")}";
+
+    public string ConnectText => IsLinkBusy && !IsConnected ? "Connecting…" : "Connect";
+
+    public string DisconnectText => IsLinkBusy && IsConnected ? "Disconnecting…" : "Disconnect";
 
     /// <summary>Why Connect or Disconnect is unavailable right now; null when it isn't.</summary>
     public string? LinkDisabledReason => IsLinkBusy ? "Wait for the current request to finish" : null;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(LinkStateText), nameof(LinkDetailText), nameof(LinkDisabledReason))]
+    [NotifyPropertyChangedFor(nameof(LinkStateText), nameof(LinkDetailText), nameof(LinkDisabledReason), nameof(LinkNoteText), nameof(ConnectText), nameof(DisconnectText), nameof(LinkChipText), nameof(LinkMenuName))]
     [NotifyCanExecuteChangedFor(nameof(ConnectCommand), nameof(DisconnectCommand))]
     public partial bool IsLinkBusy { get; set; }
 
@@ -557,22 +592,29 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
 
     private async Task RunLinkAsync(Func<CancellationToken, Task<CommandResult>> command)
     {
+        var (verb, wasConnected) = (IsConnected ? "disconnect" : "connect", IsConnected);
         IsLinkBusy = true;
-        Connections.ErrorText = null;
+        _lettingGo = wasConnected;
+        LinkError = null;
+        string? failure = null;
         try
         {
             var result = await CommandRunner.RunAsync(_device.Identity.Id, "Connecting or disconnecting this computer", command, LinkTimeout, _time);
             if (!result.Succeeded)
             {
-                var text = result.UserMessage!;
-                Connections.ErrorText = text;
-                _onMessage?.Invoke(text);
+                failure = $"Couldn't {verb} {Name}. {result.UserMessage}";
             }
         }
         finally
         {
             IsLinkBusy = false;
             Update();
+            _lettingGo = false;
+            if (failure is not null && IsConnected == wasConnected)
+            {
+                LinkError = failure;
+                _onMessage?.Invoke(failure);
+            }
         }
     }
 
@@ -590,6 +632,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IDisposable
     }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LinkChipText), nameof(LinkMenuName))]
     public partial string ConnectionText { get; set; } = "";
 
     /// <summary>Short battery summary for the device switcher.</summary>

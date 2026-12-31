@@ -122,6 +122,28 @@ public class ConnectionsViewModelTests
     }
 
     [Fact]
+    public void ThisComputerDisconnected_IsNotSaidToPlayAudio()
+    {
+        var feature = new SimulatedMultipoint(new MultipointOptions(2, true, true, true), new MultipointState(true,
+        [
+            new HostLink("pc", "This PC", HostKind.Computer, HostLinkState.Active, IsThisHost: true),
+            new HostLink("phone", "Phone", HostKind.Phone, HostLinkState.Connected, IsThisHost: false),
+        ]), TimeSpan.Zero);
+        var device = new SimulatedEarbudDevice(new DeviceIdentity("d", "Buds"), SimulatedBatteryLayout.BudsAndCase, extraFeatures: [feature]);
+        var vm = new ConnectionsViewModel(device, post: a => a());
+        Assert.Equal("Disconnect phone", vm.Hosts[1].DisconnectText);
+
+        device.SetConnected(false);
+
+        Assert.Equal("Not connected", vm.Hosts.Single(h => h.IsThisHost).StateText);
+        Assert.Equal(["phone"], vm.ConnectedHosts.Select(h => h.Id));
+        Assert.Equal("1 of 2", vm.ConnectedSummary);
+
+        device.SetConnected(true);
+        Assert.Equal("Playing audio", vm.Hosts.Single(h => h.IsThisHost).StateText);
+    }
+
+    [Fact]
     public async Task Switch_UpdatesHosts()
     {
         var (vm, feature) = Create();

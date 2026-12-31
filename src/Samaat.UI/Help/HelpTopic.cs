@@ -49,6 +49,8 @@ public static class HelpTopics
             "anc grey disabled unavailable not supported"),
         new("What does \"Not tried on a real pair yet\" mean?", "Samaat has the commands for this model, but nobody has told us how it went on a real pair. It should work. If it doesn't, the button on the earbuds still does.",
             "unverified new model test"),
+        new("How do I disconnect my earbuds?", "On their page, press Connected under their name, then Disconnect. They stay paired, and a Connect button shows up in the same place. Where Windows has no switch for a device, you'll find a button to Bluetooth settings there.",
+            "disconnect connect unlink stop free release bluetooth", HelpFor.Computer),
         new("Can my earbuds play from two devices?", "Yes, if they have multipoint: a phone and a computer stay connected at once, and the one that plays is heard. Turn it on under Links when your earbuds let Samaat change it.",
             "multipoint two dual connect switch links", HelpFor.Computer),
         new("Can my earbuds play from two devices?", "Yes, if they have multipoint: this phone and a computer stay connected at once, and the one that plays is heard. You find it under Devices on their page when your earbuds let Samaat change it.",

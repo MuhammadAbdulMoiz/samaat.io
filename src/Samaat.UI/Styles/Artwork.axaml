@@ -96,6 +96,17 @@
   <Style Selector="ui|SlidingKeys">
     <Setter Property="Light" Value="{DynamicResource Samaat.Choice}" />
   </Style>
+  <Style Selector="ui|SlidingKeys.waiting">
+    <Setter Property="Lit" Value="0" />
+  </Style>
+  <!-- The sound around you and what reaches your ear -->
+  <Style Selector="ui|SoundField">
+    <Setter Property="Room" Value="{DynamicResource Samaat.Faint}" />
+    <Setter Property="Heard" Value="{DynamicResource Samaat.Level}" />
+  </Style>
+  <Style Selector="ui|SoundField.follows">
+    <Setter Property="Swell" Value="1" />
+  </Style>
   <Style Selector="Border.keyWell.off ui|SlidingKeys">
     <Setter Property="Opacity" Value="0.45" />
   </Style>

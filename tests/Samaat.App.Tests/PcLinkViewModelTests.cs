@@ -172,8 +172,11 @@ public class PcLinkViewModelTests
 
         await vm.ConnectCommand.ExecuteAsync(null);
 
-        Assert.Equal(["Windows refused the request (0x80070005)."], messages);
-        Assert.Equal("Windows refused the request (0x80070005).", vm.Connections.ErrorText);
+        const string Text = "Couldn't connect Quantum. Windows refused the request (0x80070005).";
+        Assert.Equal([Text], messages);
+        Assert.Equal(Text, vm.LinkError);
+        Assert.Equal(Text, vm.LinkNoteText);
+        Assert.True(vm.ShowLinkNote);
         Assert.False(vm.IsConnected);
         Assert.False(vm.IsLinkBusy);
     }
@@ -215,6 +218,75 @@ public class PcLinkViewModelTests
         Assert.Equal(1, link.DisconnectCalls);
     }
 
+    [AvaloniaFact]
+    public async Task FailedDisconnect_StaysOnTheirPage_UntilTheNextTry()
+    {
+        var (vm, link, _, _) = Create(ConnectionState.Connected);
+        Assert.False(vm.ShowLinkNote); // connected, and nothing to say
+        link.Result = new CommandResult(CommandStatus.TimedOut);
+
+        await vm.DisconnectCommand.ExecuteAsync(null);
+
+        Assert.True(vm.IsConnected);
+        Assert.True(vm.ShowLinkNote);
+        Assert.StartsWith("Couldn't disconnect Quantum.", vm.LinkNoteText);
+
+        link.Result = CommandResult.Confirmed;
+        await vm.DisconnectCommand.ExecuteAsync(null);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Null(vm.LinkError);
+    }
+
+    [AvaloniaFact]
+    public async Task ALateDisconnect_ClearsTheFailure()
+    {
+        var (vm, link, device, _) = Create(ConnectionState.Connected);
+        link.Result = new CommandResult(CommandStatus.TimedOut);
+        await vm.DisconnectCommand.ExecuteAsync(null);
+
+        device.Set(ConnectionState.Disconnected); // it did work, only late
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Null(vm.LinkError);
+        Assert.Equal("They stay paired. Connect brings them back.", vm.LinkNoteText);
+    }
+
+    [AvaloniaFact]
+    public async Task AfterDisconnecting_ItSaysHowToGetThemBack_UntilTheyConnect()
+    {
+        var (vm, _, device, _) = Create(ConnectionState.Connected);
+
+        await vm.DisconnectCommand.ExecuteAsync(null);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(vm.ShowLinkNote);
+        Assert.Equal("They stay paired. Connect brings them back.", vm.LinkNoteText);
+
+        device.Set(ConnectionState.Connected);
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(vm.ShowLinkNote);
+
+        device.Set(ConnectionState.Disconnected); // into their case, not by the button
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("Connect to see battery and change settings", vm.LinkNoteText);
+    }
+
+    [AvaloniaFact]
+    public async Task DisconnectButton_SaysWhatItIsDoing()
+    {
+        var (vm, link, _, _) = Create(ConnectionState.Connected);
+        Assert.Equal("Disconnect", vm.DisconnectText);
+        link.Gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        var run = vm.DisconnectCommand.ExecuteAsync(null);
+        Assert.Equal("Disconnecting…", vm.DisconnectText);
+
+        link.Gate.SetResult();
+        await run;
+        Assert.Equal("Disconnect", vm.DisconnectText);
+    }
+
     [Theory]
     [InlineData(true, true, "Disconnect Quantum")]
     [InlineData(false, true, "Connect Quantum")]
@@ -232,10 +304,11 @@ public class PcLinkViewModelTests
         var device = main.Devices.First();
         ((SimulatedPcLinkFeature)device.Device.GetFeature<IPcLinkFeature>()!).FailNextCommand = true;
         main.Alerts.Clear();
+        main.IsWindowHidden = () => true;
 
         await device.DisconnectCommand.ExecuteAsync(null); // what the tray item calls
 
-        Assert.Contains(main.Alerts, a => a == "The earbuds refused the change (simulated failure).");
+        Assert.Contains(main.Alerts, a => a == $"Couldn't disconnect {device.Name}. The earbuds refused the change (simulated failure).");
         await main.DisposeAsync();
     }
 }

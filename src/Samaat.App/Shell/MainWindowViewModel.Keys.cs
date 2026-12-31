@@ -116,7 +116,7 @@ public sealed partial class MainWindowViewModel
     }
 
     /// <summary>1 is the first mode in the row.</summary>
-    [RelayCommand]
+    [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task ChooseNoiseAsync(string number)
     {
         if (OnScreen?.NoiseControl is { CanControl: true } noise && noise.Modes.ElementAtOrDefault(int.Parse(number, System.Globalization.CultureInfo.InvariantCulture) - 1) is { IsSelected: false } mode)

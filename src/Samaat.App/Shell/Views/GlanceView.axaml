@@ -91,15 +91,15 @@
               <!-- Noise control without opening the device -->
               <StackPanel Spacing="8" DataContext="{Binding NoiseControl}" x:DataType="sound:NoiseControlViewModel" IsVisible="{Binding CanControl}">
                 <Border Classes="keyWell">
-                  <ui:SlidingKeys Chosen="{Binding SelectedMode}">
+                  <ui:SlidingKeys Chosen="{Binding SelectedMode}" Classes.waiting="{Binding !IsSure}">
                   <ItemsControl ItemsSource="{Binding Modes}" AutomationProperties.Name="Noise control">
                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:AdaptiveColumns MinColumnWidth="40" MaxColumns="4" Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="sound:NoiseModeOptionViewModel">
-                        <Button Classes="key" Classes.selected="{Binding IsSelected}" Command="{Binding SelectCommand}"
-                                AutomationProperties.Name="{Binding Label}" ToolTip.Tip="{Binding Label}">
+                        <c:ChoiceKey Classes="key" IsChosen="{Binding IsSelected}" Command="{Binding SelectCommand}"
+                                     AutomationProperties.Name="{Binding Label}" ToolTip.Tip="{Binding Label}">
                           <ui:ModeGlyph Kind="{Binding Glyph}" Width="24" Height="24" />
-                        </Button>
+                        </c:ChoiceKey>
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>

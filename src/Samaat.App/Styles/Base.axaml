@@ -163,6 +163,25 @@
   <Style Selector="Button.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.subtle:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource Samaat.Key}" />
   </Style>
+  <!-- The same button on a surface of its own colour (a strip, a chosen row, an alert), where it would look like a label -->
+  <Style Selector="Button.subtle.raised /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Samaat.Key}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Samaat.Faint}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Button.subtle.raised:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource Samaat.Muted}" />
+  </Style>
+  <Style Selector="Button.raised PathIcon, Button.linkAction PathIcon">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+  </Style>
+  <Style Selector="Button.raised PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.Text}" />
+  </Style>
+  <Style Selector="Button.primary.linkAction PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource Samaat.OnGo}" />
+  </Style>
   <Style Selector="Button.icon.quiet PathIcon">
     <Setter Property="Foreground" Value="{DynamicResource Samaat.Muted}" />
   </Style>

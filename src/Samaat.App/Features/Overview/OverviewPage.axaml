@@ -17,14 +17,7 @@
     <c:SplitPanel Classes="soundAndBattery" Classes.quiet="{Binding NoiseControl.IsUnavailable}" Spacing="16">
       <Border Classes="panel" DataContext="{Binding NoiseControl}" x:DataType="sound:NoiseControlViewModel">
         <Panel>
-          <DockPanel>
-            <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" ColumnSpacing="12" Margin="0,0,0,16">
-              <TextBlock Text="Noise control" Classes="panelTitle" />
-              <TextBlock Grid.Column="1" Text="{Binding CaptionText}" Classes="meta" IsVisible="{Binding !IsUnavailable}" VerticalAlignment="Center"
-                         HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding CaptionText}" />
-            </Grid>
-            <parts:NoiseModes />
-          </DockPanel>
+          <parts:NoiseModes />
           <ProgressBar Classes="busy" IsVisible="{Binding IsBusy}" VerticalAlignment="Top" Margin="-20,-20,-20,0" />
         </Panel>
       </Border>

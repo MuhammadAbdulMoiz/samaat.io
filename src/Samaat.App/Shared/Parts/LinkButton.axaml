@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:overview="using:Samaat.App.Features.Overview"
+             xmlns:c="using:Samaat.App.Shared.Controls"
+             xmlns:parts="using:Samaat.App.Shared.Parts"
+             x:Class="Samaat.App.Shared.Parts.LinkButton"
+             x:DataType="overview:DeviceViewModel">
+  <!-- Disconnect, wherever it is: in the panel behind "Connected" (LinkMenu, class wide) and on the Links page. One part, so
+       it looks and answers the same in both. Connect is here too where no LinkNote offers it (ShowsConnect).
+       A device Windows gives no switch for gets the way to Windows' own settings instead. -->
+  <Panel>
+    <Button Classes="primary linkAction" Classes.working="{Binding IsLinkBusy}" Command="{Binding ConnectCommand}" Click="OnPressed" c:KeyHints.Keys="Ctrl+K"
+            AutomationProperties.Name="{Binding LinkAccessibleName}" AutomationProperties.HelpText="{Binding LinkDisabledReason}">
+      <Button.IsVisible>
+        <MultiBinding Converter="{x:Static BoolConverters.And}">
+          <Binding Path="ShowConnect" />
+          <Binding Path="$parent[parts:LinkButton].ShowsConnect" />
+        </MultiBinding>
+      </Button.IsVisible>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <PathIcon Data="{StaticResource Icon.Link}" IsVisible="{Binding !IsLinkBusy}" />
+        <PathIcon Classes="turns" Data="{StaticResource Icon.Refresh}" IsVisible="{Binding IsLinkBusy}" />
+        <TextBlock Text="{Binding ConnectText}" />
+      </StackPanel>
+    </Button>
+    <Button Classes="subtle raised linkAction" Classes.working="{Binding IsLinkBusy}" Command="{Binding DisconnectCommand}" Click="OnPressed" IsVisible="{Binding ShowDisconnect}" c:KeyHints.Keys="Ctrl+K"
+            AutomationProperties.Name="{Binding LinkAccessibleName}" AutomationProperties.HelpText="{Binding LinkDisabledReason}">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <PathIcon Data="{StaticResource Icon.Disconnect}" IsVisible="{Binding !IsLinkBusy}" />
+        <PathIcon Classes="turns" Data="{StaticResource Icon.Refresh}" IsVisible="{Binding IsLinkBusy}" />
+        <TextBlock Text="{Binding DisconnectText}" />
+      </StackPanel>
+    </Button>
+    <Button Classes="subtle raised" Command="{Binding OpenBluetoothSettingsCommand}" IsVisible="{Binding ShowSettingsFallback}"
+            ToolTip.Tip="Windows doesn't let Samaat connect or disconnect this device" AutomationProperties.Name="Open Bluetooth settings"
+            AutomationProperties.HelpText="Windows doesn't let Samaat connect or disconnect this device">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <PathIcon Data="{StaticResource Icon.Settings}" />
+        <TextBlock Text="Bluetooth settings" />
+      </StackPanel>
+    </Button>
+  </Panel>
+</UserControl>

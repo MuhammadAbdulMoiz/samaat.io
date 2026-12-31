@@ -424,7 +424,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         var added = new List<DeviceViewModel>();
         foreach (var device in current.Where(d => Devices.All(vm => vm.Device != d)))
         {
-            var vm = new DeviceViewModel(device, _alerts, _time, OnAlert, _profiles.Match(device.Identity), _profiles.Profiles, Settings, ShowMessage, _history);
+            DeviceViewModel vm = null!;
+            vm = new DeviceViewModel(device, _alerts, _time, OnAlert, _profiles.Match(device.Identity), _profiles.Profiles, Settings, text => ShowDeviceMessage(vm, text), _history);
             vm.Share = AudioShare;
             vm.PickPicture = () => PickPicture?.Invoke() ?? Task.FromResult<Stream?>(null);
             vm.PhoneMove = PhoneLink?.CreateMove(device, OpenPhoneSettings);
@@ -470,6 +471,15 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         }
 
         PushToast(text);
+    }
+
+    // A failed connect or disconnect is already on the device's own page, so a toast there would say it twice.
+    private void ShowDeviceMessage(DeviceViewModel device, string text)
+    {
+        if (text != device.LinkError || OnScreen != device || IsWindowHidden?.Invoke() == true)
+        {
+            ShowMessage(text);
+        }
     }
 
     /// <summary>A short message from anywhere in the app (a failed connect, say), shown on the toast list.</summary>

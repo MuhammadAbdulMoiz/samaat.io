@@ -23,10 +23,13 @@ public sealed class SlidingKeys : Decorator
 
     public static readonly StyledProperty<double> ToProperty = AvaloniaProperty.Register<SlidingKeys, double>(nameof(To));
 
+    /// <summary>1 is a solid light. At 0 only its outline is there: chosen, but not known to be on.</summary>
+    public static readonly StyledProperty<double> LitProperty = AvaloniaProperty.Register<SlidingKeys, double>(nameof(Lit), 1);
+
     private Rect _key;
     private Size _size;
 
-    static SlidingKeys() => AffectsRender<SlidingKeys>(LightProperty, RoundProperty, FromProperty, ToProperty);
+    static SlidingKeys() => AffectsRender<SlidingKeys>(LightProperty, RoundProperty, FromProperty, ToProperty, LitProperty);
 
     public SlidingKeys() => LayoutUpdated += (_, _) => Look();
 
@@ -59,6 +62,12 @@ public sealed class SlidingKeys : Decorator
     {
         get => GetValue(ToProperty);
         set => SetValue(ToProperty, value);
+    }
+
+    public double Lit
+    {
+        get => GetValue(LitProperty);
+        set => SetValue(LitProperty, value);
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -104,7 +113,17 @@ public sealed class SlidingKeys : Decorator
         base.Render(context);
         if (_key.Width > 0 && Light is not null && To > From)
         {
-            context.DrawRectangle(Light, null, new RoundedRect(new Rect(From, _key.Y, To - From, _key.Height), Round));
+            var place = new Rect(From, _key.Y, To - From, _key.Height);
+            var lit = Math.Clamp(Lit, 0, 1);
+            if (lit < 1)
+            {
+                context.DrawRectangle(null, new Pen(Light, 1.5), new RoundedRect(place.Deflate(0.75), Round - 0.75));
+            }
+
+            using (context.PushOpacity(lit))
+            {
+                context.DrawRectangle(Light, null, new RoundedRect(place, Round));
+            }
         }
     }
 }

@@ -189,6 +189,11 @@
     <Setter Property="Opacity" Value="0.45" />
   </Style>
 
+  <!-- Busy is not the same as off: "Disconnecting…" has to be read -->
+  <Style Selector="Button.linkAction.working:disabled">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+
   <!-- Thin indeterminate bar while a command is waiting for the device -->
   <Style Selector="ProgressBar.busy">
     <Setter Property="IsIndeterminate" Value="True" />

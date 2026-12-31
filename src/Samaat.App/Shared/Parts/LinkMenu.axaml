@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:overview="using:Samaat.App.Features.Overview"
+             xmlns:parts="using:Samaat.App.Shared.Parts"
+             x:Class="Samaat.App.Shared.Parts.LinkMenu"
+             x:DataType="overview:DeviceViewModel">
+  <!-- The state under a device's name, and what can be done about it: "Connected" opens a small panel with Disconnect, so
+       ending the link takes a look first and is never one slip away. Once they're away it's plain text, and LinkNote
+       under it has Connect. -->
+  <Panel>
+    <Button x:Name="Chip" Classes="linkChip linkAction" IsVisible="{Binding HasLinkMenu}" AutomationProperties.Name="{Binding LinkMenuName}" ToolTip.Tip="{Binding TierDescription}">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Ellipse Classes="dot" Classes.on="{Binding IsConnected}" />
+        <TextBlock Text="{Binding LinkChipText}" />
+        <PathIcon Data="{StaticResource Icon.Chevron}" />
+      </StackPanel>
+      <Button.Flyout>
+        <Flyout Placement="BottomEdgeAlignedLeft" VerticalOffset="4" FlyoutPresenterClasses="linkPanel" Opening="OnOpening" Opened="OnOpened" Closed="OnClosed">
+          <StackPanel x:Name="Choices" Width="300" Spacing="12">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+              <Border Classes="hostTile" Classes.on="{Binding IsConnected}"><PathIcon Data="{StaticResource Icon.Laptop}" /></Border>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="This computer" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding LinkStateText}" Classes="meta" />
+              </StackPanel>
+            </Grid>
+            <TextBlock Text="{Binding LinkMenuText}" Classes="meta" TextWrapping="Wrap" />
+            <parts:LinkButton Classes="wide" />
+            <Border Classes="divider" />
+            <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="OnAllLinks">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="Phones and other devices" VerticalAlignment="Center" />
+                <PathIcon Grid.Column="1" Data="{StaticResource Icon.ChevronRight}" Width="12" Height="12" />
+              </Grid>
+            </Button>
+          </StackPanel>
+        </Flyout>
+      </Button.Flyout>
+    </Button>
+    <StackPanel Orientation="Horizontal" Spacing="8" MinHeight="32" IsVisible="{Binding !HasLinkMenu}" ToolTip.Tip="{Binding TierDescription}">
+      <Ellipse Classes="dot" VerticalAlignment="Center" />
+      <TextBlock Classes="soft" Text="{Binding LinkChipText}" VerticalAlignment="Center" />
+    </StackPanel>
+  </Panel>
+</UserControl>
