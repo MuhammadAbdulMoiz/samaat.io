@@ -11,5 +11,14 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency", "eq.presets"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "ear-3a.webp",
+  "images": { "left": "ear-3a-left.webp", "right": "ear-3a-right.webp", "case": "ear-3a-case.webp" },
+  "colours": [
+    { "name": "Pink", "swatch": "#efa9b6" },
+    { "name": "White", "swatch": "#f1f1ee", "image": "ear-3a.white.webp", "images": { "left": "ear-3a.white-left.webp", "right": "ear-3a.white-right.webp", "case": "ear-3a.white-case.webp" } },
+    { "name": "Black", "swatch": "#26272b", "image": "ear-3a.black.webp", "images": { "left": "ear-3a.black-left.webp", "right": "ear-3a.black-right.webp", "case": "ear-3a.black-case.webp" } },
+    { "name": "Yellow", "swatch": "#f2cf38", "image": "ear-3a.yellow.webp", "images": { "left": "ear-3a.yellow-left.webp", "right": "ear-3a.yellow-right.webp", "case": "ear-3a.yellow-case.webp" } }
+  ],
   "notes": "Works with Nothing Ear (3a) over Nothing's RFCOMM protocol, ported from BudsLink. The noise mode can be changed; battery and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
 }

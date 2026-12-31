@@ -15,11 +15,17 @@
       <Viewbox x:Name="Standing" Margin="8,0,20,0" ClipToBounds="False" Stretch="Uniform" MaxHeight="372" HorizontalAlignment="Center" VerticalAlignment="Bottom">
         <Panel x:Name="FloorPlan">
           <!-- Left bud, case, right bud: the model's own pictures, or Samaat's drawing -->
-          <ItemsControl x:Name="HeroPieces" ClipToBounds="False" ItemsSource="{Binding HeroPieces}" IsVisible="{Binding ArtworkShowsLevels}">
+          <ItemsControl x:Name="HeroPieces" ClipToBounds="False" ItemsSource="{Binding HeroPieces}" IsVisible="{Binding ArtworkShowsLevels}"
+                        Classes.liftOut="{Binding HasJustConnected}">
+            <ItemsControl.Styles>
+              <Style Selector="ItemsControl#HeroPieces > ContentPresenter" x:DataType="overview:BatteryFigureViewModel">
+                <Setter Property="ZIndex" Value="{Binding Depth}" />
+              </Style>
+            </ItemsControl.Styles>
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="16" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="overview:BatteryFigureViewModel">
-                <StackPanel Classes="heroPiece" Classes.missing="{Binding !HasLevel}" Classes.case="{Binding IsCase}"
+                <StackPanel Classes="heroPiece" Classes.missing="{Binding !HasLevel}" Classes.case="{Binding IsCase}" Classes.right="{Binding IsRightBud}"
                             AutomationProperties.Name="{Binding AccessibleText}" ToolTip.Tip="{Binding AccessibleText}">
                   <Panel Classes="standing">
                     <ui:BatteryRing Classes="floor" Value="{Binding Percent}" HasValue="{Binding HasLevel}" Thickness="5"
@@ -41,7 +47,7 @@
           </ItemsControl>
 
           <!-- One picture of the whole device in one ring, and the pieces' levels under it when it reports them -->
-          <StackPanel x:Name="HeroSingle" Classes="heroPiece whole" IsVisible="{Binding !ArtworkShowsLevels}">
+          <StackPanel x:Name="HeroSingle" Classes="heroPiece whole" Classes.liftOut="{Binding HasJustConnected}" IsVisible="{Binding !ArtworkShowsLevels}">
             <Panel Classes="standing">
               <ui:BatteryRing Classes="floor" Value="{Binding SummaryPercent}" HasValue="{Binding HasSummary}" Thickness="6"
                               Classes.low="{Binding SummaryIsLow}" Classes.critical="{Binding Figures[0].IsCritical}" />
@@ -115,16 +121,22 @@
         <Button Classes="icon stageKey" ToolTip.Tip="Change the picture of this device" AutomationProperties.Name="Change look">
           <PathIcon Data="{StaticResource Icon.Palette}" />
           <Button.Flyout>
-            <MenuFlyout Placement="TopEdgeAlignedRight" ItemsSource="{Binding LookOptions}">
+            <MenuFlyout Placement="TopEdgeAlignedRight" ItemsSource="{Binding LookOptions}" Opened="OnLooksOpened" Closed="OnLooksClosed">
               <MenuFlyout.ItemContainerTheme>
                 <ControlTheme x:DataType="overview:LookOptionViewModel" TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
                   <Setter Property="Header" Value="{Binding Label}" />
+                  <Setter Property="ItemsSource" Value="{Binding Entries}" />
                   <Setter Property="Command" Value="{Binding Select}" />
                   <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
                   <Setter Property="Icon">
                     <Template>
-                      <PathIcon Data="{StaticResource Icon.Check}" Width="12" Height="12" Foreground="{DynamicResource Samaat.Text}"
-                                IsVisible="{Binding IsSelected}" />
+                      <Panel>
+                        <PathIcon Data="{StaticResource Icon.Check}" Width="12" Height="12" Foreground="{DynamicResource Samaat.Text}"
+                                  IsVisible="{Binding ShowsTick}" />
+                        <!-- A colour is a dot; the one on show has a ring around it -->
+                        <Ellipse Width="17" Height="17" Stroke="{DynamicResource Samaat.Text}" StrokeThickness="1.5" IsVisible="{Binding ShowsRing}" />
+                        <Ellipse Width="11" Height="11" Fill="{Binding Swatch}" Stroke="{DynamicResource Samaat.Muted}" StrokeThickness="0.75" IsVisible="{Binding HasSwatch}" />
+                      </Panel>
                     </Template>
                   </Setter>
                 </ControlTheme>

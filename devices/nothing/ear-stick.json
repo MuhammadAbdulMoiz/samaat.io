@@ -11,5 +11,8 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "eq.presets"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "ear-stick.webp",
+  "images": { "left": "ear-stick-left.webp", "right": "ear-stick-right.webp", "case": "ear-stick-case.webp" },
   "notes": "Works with Nothing Ear (stick) over Nothing's RFCOMM protocol, ported from BudsLink. Battery and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
 }

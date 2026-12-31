@@ -11,5 +11,13 @@
   "verified": false,
   "features": ["battery.combined", "noise.anc", "noise.transparency"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "momentum-4.webp",
+  "colours": [
+    { "name": "White", "swatch": "#dfdcd5" },
+    { "name": "Black", "swatch": "#222327", "image": "momentum-4.black.webp" },
+    { "name": "Denim", "swatch": "#47597a", "image": "momentum-4.denim.webp" },
+    { "name": "Black Copper", "swatch": "#25262a", "image": "momentum-4.black-copper.webp" }
+  ],
   "notes": "Works with MOMENTUM 4 over the Bluetooth serial link, with the brand's own GAIA commands. The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
 }

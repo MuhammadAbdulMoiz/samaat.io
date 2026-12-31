@@ -11,5 +11,15 @@
   "verified": false,
   "features": ["battery.combined", "noise.anc", "noise.transparency"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "wh-1000xm6.webp",
+  "colours": [
+    { "name": "Midnight Blue", "swatch": "#2f3c55" },
+    { "name": "Black", "swatch": "#222327", "image": "wh-1000xm6.black.webp" },
+    { "name": "Platinum Silver", "swatch": "#d3cfc7", "image": "wh-1000xm6.platinum-silver.webp" },
+    { "name": "Sand Pink", "swatch": "#dcb8a8", "image": "wh-1000xm6.sand-pink.webp" },
+    { "name": "Sandstone", "swatch": "#b7a48b", "image": "wh-1000xm6.sandstone.webp" },
+    { "name": "Olive Gray", "swatch": "#74775f", "image": "wh-1000xm6.olive-gray.webp" }
+  ],
   "notes": "Works with WH-1000XM6 over Sony's RFCOMM protocol (v2). Battery and noise mode are read-only for now. The noise mode can't be changed: it reports the mode in a newer message that nobody has written to. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
 }

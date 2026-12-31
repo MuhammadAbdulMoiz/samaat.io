@@ -11,5 +11,8 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "freebuds-4i.webp",
+  "images": { "left": "freebuds-4i-left.webp", "right": "freebuds-4i-right.webp", "case": "freebuds-4i-case.webp" },
   "notes": "Works with HUAWEI FreeBuds 4i over the RFCOMM protocol HUAWEI and HONOR share, ported from OpenFreebuds. The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
 }

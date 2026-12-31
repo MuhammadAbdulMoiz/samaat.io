@@ -13,5 +13,14 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency", "eq.presets"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "galaxy-buds-pro.webp",
+  "images": { "left": "galaxy-buds-pro-left.webp", "right": "galaxy-buds-pro-right.webp", "case": "galaxy-buds-pro-case.webp" },
+  "colours": [
+    { "name": "Phantom Violet", "swatch": "#a892cc" },
+    { "name": "Phantom Black", "swatch": "#222327", "image": "galaxy-buds-pro.phantom-black.webp", "images": { "left": "galaxy-buds-pro.phantom-black-left.webp", "right": "galaxy-buds-pro.phantom-black-right.webp", "case": "galaxy-buds-pro.phantom-black-case.webp" } },
+    { "name": "Phantom Silver", "swatch": "#c3c6cb", "image": "galaxy-buds-pro.phantom-silver.webp", "images": { "left": "galaxy-buds-pro.phantom-silver-left.webp", "right": "galaxy-buds-pro.phantom-silver-right.webp", "case": "galaxy-buds-pro.phantom-silver-case.webp" } },
+    { "name": "Phantom White", "swatch": "#f1f1ee", "image": "galaxy-buds-pro.phantom-white.webp", "images": { "left": "galaxy-buds-pro.phantom-white-left.webp", "right": "galaxy-buds-pro.phantom-white-right.webp", "case": "galaxy-buds-pro.phantom-white-case.webp" } }
+  ],
   "notes": "Works with Galaxy Buds Pro over Samsung's RFCOMM protocol, ported from GalaxyBudsClient. The noise mode can be changed; battery and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-11-06-samsung-galaxy-buds-port.md and docs/decisions/2026-12-30-noise-switching.md."
 }

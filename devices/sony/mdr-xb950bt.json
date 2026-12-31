@@ -11,5 +11,7 @@
   "verified": false,
   "features": ["battery.combined"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "mdr-xb950bt.webp",
   "notes": "Works with MDR-XB950BT over Sony's RFCOMM protocol (v1). Battery read-only for now. Not yet verified on hardware; see docs/decisions/2026-11-06-sony-port.md."
 }

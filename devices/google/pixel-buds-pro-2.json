@@ -1,0 +1,26 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "google.pixel-buds-pro-2",
+  "displayName": "Pixel Buds Pro 2",
+  "manufacturer": "Google",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "Pixel Buds Pro 2"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "pixel-buds-pro-2.webp",
+  "images": { "left": "pixel-buds-pro-2-left.webp", "right": "pixel-buds-pro-2-right.webp", "case": "pixel-buds-pro-2-case.webp" },
+  "colours": [
+    { "name": "Hazel", "swatch": "#8d9286" },
+    { "name": "Porcelain", "swatch": "#efece5", "image": "pixel-buds-pro-2.porcelain.webp", "images": { "left": "pixel-buds-pro-2.porcelain-left.webp", "right": "pixel-buds-pro-2.porcelain-right.webp", "case": "pixel-buds-pro-2.porcelain-case.webp" } },
+    { "name": "Peony", "swatch": "#ee6f8a", "image": "pixel-buds-pro-2.peony.webp", "images": { "left": "pixel-buds-pro-2.peony-left.webp", "right": "pixel-buds-pro-2.peony-right.webp", "case": "pixel-buds-pro-2.peony-case.webp" } },
+    { "name": "Wintergreen", "swatch": "#b5d8bf", "image": "pixel-buds-pro-2.wintergreen.webp", "images": { "left": "pixel-buds-pro-2.wintergreen-left.webp", "right": "pixel-buds-pro-2.wintergreen-right.webp", "case": "pixel-buds-pro-2.wintergreen-case.webp" } },
+    { "name": "Moonstone", "swatch": "#77818f", "image": "pixel-buds-pro-2.moonstone.webp", "images": { "left": "pixel-buds-pro-2.moonstone-left.webp", "right": "pixel-buds-pro-2.moonstone-right.webp", "case": "pixel-buds-pro-2.moonstone-case.webp" } },
+    { "name": "Olive", "swatch": "#6a6f55", "image": "pixel-buds-pro-2.olive.webp", "images": { "left": "pixel-buds-pro-2.olive-left.webp", "right": "pixel-buds-pro-2.olive-right.webp", "case": "pixel-buds-pro-2.olive-case.webp" } }
+  ],
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

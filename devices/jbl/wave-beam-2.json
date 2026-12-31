@@ -11,5 +11,12 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "wave-beam-2.webp",
+  "images": { "left": "wave-beam-2-left.webp", "right": "wave-beam-2-right.webp", "case": "wave-beam-2-case.webp" },
+  "colours": [
+    { "name": "White", "swatch": "#f3f3f0" },
+    { "name": "Black", "swatch": "#222327", "image": "wave-beam-2.black.webp", "images": { "left": "wave-beam-2.black-left.webp", "right": "wave-beam-2.black-right.webp", "case": "wave-beam-2.black-case.webp" } }
+  ],
   "notes": "Works with JBL Wave Beam 2 over the control service of its Airoha chip. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
 }

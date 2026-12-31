@@ -13,5 +13,13 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency", "eq.presets"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "galaxy-buds4-pro.webp",
+  "images": { "left": "galaxy-buds4-pro-left.webp", "right": "galaxy-buds4-pro-right.webp", "case": "galaxy-buds4-pro-case.webp" },
+  "colours": [
+    { "name": "White", "swatch": "#f0efeb" },
+    { "name": "Black", "swatch": "#222327", "image": "galaxy-buds4-pro.black.webp", "images": { "left": "galaxy-buds4-pro.black-left.webp", "right": "galaxy-buds4-pro.black-right.webp", "case": "galaxy-buds4-pro.black-case.webp" } },
+    { "name": "Pink Gold", "swatch": "#dcb3a4", "image": "galaxy-buds4-pro.pink-gold.webp", "images": { "left": "galaxy-buds4-pro.pink-gold-left.webp", "right": "galaxy-buds4-pro.pink-gold-right.webp", "case": "galaxy-buds4-pro.pink-gold-case.webp" } }
+  ],
   "notes": "Works with Galaxy Buds4 Pro over Samsung's RFCOMM protocol, ported from GalaxyBudsClient. The noise mode can be changed; battery and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
 }

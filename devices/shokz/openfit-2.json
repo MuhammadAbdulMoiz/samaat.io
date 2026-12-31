@@ -1,0 +1,22 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "shokz.openfit-2",
+  "displayName": "Shokz OpenFit 2",
+  "manufacturer": "Shokz",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "(?i)^(Shokz )?OpenFit 2(?!\\+)"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "openfit-2.webp",
+  "images": { "left": "openfit-2-left.webp", "right": "openfit-2-right.webp", "case": "openfit-2-case.webp" },
+  "colours": [
+    { "name": "Black", "swatch": "#222327" },
+    { "name": "Silver", "swatch": "#c9ccd0", "image": "openfit-2.silver.webp", "images": { "left": "openfit-2.silver-left.webp", "right": "openfit-2.silver-right.webp", "case": "openfit-2.silver-case.webp" } }
+  ],
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

@@ -13,5 +13,14 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "eq.presets"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "galaxy-buds-live.webp",
+  "images": { "left": "galaxy-buds-live-left.webp", "right": "galaxy-buds-live-right.webp", "case": "galaxy-buds-live-case.webp" },
+  "colours": [
+    { "name": "Mystic Bronze", "swatch": "#b0745a" },
+    { "name": "Mystic White", "swatch": "#f1f1ee", "image": "galaxy-buds-live.mystic-white.webp", "images": { "left": "galaxy-buds-live.mystic-white-left.webp", "right": "galaxy-buds-live.mystic-white-right.webp", "case": "galaxy-buds-live.mystic-white-case.webp" } },
+    { "name": "Mystic Black", "swatch": "#222327", "image": "galaxy-buds-live.mystic-black.webp", "images": { "left": "galaxy-buds-live.mystic-black-left.webp", "right": "galaxy-buds-live.mystic-black-right.webp", "case": "galaxy-buds-live.mystic-black-case.webp" } },
+    { "name": "Mystic Blue", "swatch": "#3f5678", "image": "galaxy-buds-live.mystic-blue.webp", "images": { "left": "galaxy-buds-live.mystic-blue-left.webp", "right": "galaxy-buds-live.mystic-blue-right.webp", "case": "galaxy-buds-live.mystic-blue-case.webp" } }
+  ],
   "notes": "Works with Galaxy Buds Live over Samsung's RFCOMM protocol, ported from GalaxyBudsClient. Battery and EQ preset, read-only; noise cancelling isn't ported yet. Not yet verified on hardware; see docs/decisions/2026-11-06-samsung-galaxy-buds-port.md."
 }

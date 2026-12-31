@@ -11,5 +11,11 @@
   "verified": false,
   "features": ["battery.combined"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "accentum.webp",
+  "colours": [
+    { "name": "White", "swatch": "#ecebe7" },
+    { "name": "Black", "swatch": "#222327", "image": "accentum.black.webp" }
+  ],
   "notes": "Works with ACCENTUM over the Bluetooth serial link, with the brand's own GAIA commands. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
 }

@@ -77,6 +77,7 @@ public class RoundTwoTests
     {
         var (window, vm) = await ShowAsync();
         Select(vm, device);
+        vm.SelectedDevice!.ChangeLookCommand.Execute("unknown.single"); // drawn, not the picture of a model
         vm.NavigateCommand.Execute(AppSection.Connections);
         Pump();
 

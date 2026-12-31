@@ -1,0 +1,24 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "xiaomi.redmi-buds-6-active",
+  "displayName": "Redmi Buds 6 Active",
+  "manufacturer": "Xiaomi",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "(?i)Redmi Buds 6 Active"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "redmi-buds-6-active.webp",
+  "images": { "left": "redmi-buds-6-active-left.webp", "right": "redmi-buds-6-active-right.webp", "case": "redmi-buds-6-active-case.webp" },
+  "colours": [
+    { "name": "Black", "swatch": "#222327" },
+    { "name": "White", "swatch": "#f1f1ee", "image": "redmi-buds-6-active.white.webp", "images": { "left": "redmi-buds-6-active.white-left.webp", "right": "redmi-buds-6-active.white-right.webp", "case": "redmi-buds-6-active.white-case.webp" } },
+    { "name": "Blue", "swatch": "#8fb3da", "image": "redmi-buds-6-active.blue.webp", "images": { "left": "redmi-buds-6-active.blue-left.webp", "right": "redmi-buds-6-active.blue-right.webp", "case": "redmi-buds-6-active.blue-case.webp" } },
+    { "name": "Pink", "swatch": "#ecc3c8", "image": "redmi-buds-6-active.pink.webp", "images": { "left": "redmi-buds-6-active.pink-left.webp", "right": "redmi-buds-6-active.pink-right.webp", "case": "redmi-buds-6-active.pink-case.webp" } }
+  ],
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

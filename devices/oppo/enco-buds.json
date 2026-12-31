@@ -11,5 +11,8 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "enco-buds.webp",
+  "images": { "left": "enco-buds-left.webp", "right": "enco-buds-right.webp", "case": "enco-buds-case.webp" },
   "notes": "Works with OPPO Enco Buds over the RFCOMM protocol OnePlus, OPPO and realme share, ported from QuickBuds. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
 }

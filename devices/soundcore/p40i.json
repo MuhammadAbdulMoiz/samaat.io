@@ -11,5 +11,14 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency", "eq.presets"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "p40i.webp",
+  "images": { "left": "p40i-left.webp", "right": "p40i-right.webp", "case": "p40i-case.webp" },
+  "colours": [
+    { "name": "Purple", "swatch": "#9a86cf" },
+    { "name": "Black", "swatch": "#222327", "image": "p40i.black.webp", "images": { "left": "p40i.black-left.webp", "right": "p40i.black-right.webp", "case": "p40i.black-case.webp" } },
+    { "name": "Oat White", "swatch": "#ebe6da", "image": "p40i.oat-white.webp", "images": { "left": "p40i.oat-white-left.webp", "right": "p40i.oat-white-right.webp", "case": "p40i.oat-white-case.webp" } },
+    { "name": "Navy Blue", "swatch": "#2c3a59", "image": "p40i.navy-blue.webp", "images": { "left": "p40i.navy-blue-left.webp", "right": "p40i.navy-blue-right.webp", "case": "p40i.navy-blue-case.webp" } }
+  ],
   "notes": "Works with Soundcore P40i over Soundcore's RFCOMM protocol, ported from OpenSCQ30. The noise mode can be changed; battery and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
 }

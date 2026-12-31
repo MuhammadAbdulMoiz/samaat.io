@@ -1,0 +1,22 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "xiaomi.buds-5-pro",
+  "displayName": "Xiaomi Buds 5 Pro",
+  "manufacturer": "Xiaomi",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "(?i)Xiaomi Buds 5 Pro"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "buds-5-pro.webp",
+  "images": { "left": "buds-5-pro-left.webp", "right": "buds-5-pro-right.webp", "case": "buds-5-pro-case.webp" },
+  "colours": [
+    { "name": "Titan Gray", "swatch": "#8f9298" },
+    { "name": "Ceramic White", "swatch": "#f1f1ee", "image": "buds-5-pro.ceramic-white.webp", "images": { "left": "buds-5-pro.ceramic-white-left.webp", "right": "buds-5-pro.ceramic-white-right.webp", "case": "buds-5-pro.ceramic-white-case.webp" } }
+  ],
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

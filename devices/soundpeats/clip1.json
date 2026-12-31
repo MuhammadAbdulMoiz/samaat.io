@@ -11,5 +11,8 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "clip1.webp",
+  "images": { "left": "clip1-left.webp", "right": "clip1-right.webp", "case": "clip1-case.webp" },
   "notes": "Works with SOUNDPEATS Clip1 over the Bluetooth serial link, with the brand's own GAIA commands. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
 }

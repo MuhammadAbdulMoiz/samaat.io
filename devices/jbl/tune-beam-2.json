@@ -11,5 +11,8 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "tune-beam-2.webp",
+  "images": { "left": "tune-beam-2-left.webp", "right": "tune-beam-2-right.webp", "case": "tune-beam-2-case.webp" },
   "notes": "Works with JBL Tune Beam 2 over JBL's control service on Bluetooth LE, which Samaat looks for nearby. The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-noise-switching.md."
 }

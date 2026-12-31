@@ -11,5 +11,8 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "eq.presets"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "liberty-2-pro-plus.webp",
+  "images": { "left": "liberty-2-pro-plus-left.webp", "right": "liberty-2-pro-plus-right.webp", "case": "liberty-2-pro-plus-case.webp" },
   "notes": "Works with Liberty 2 Pro+ over Soundcore's RFCOMM protocol, ported from OpenSCQ30. Battery and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
 }

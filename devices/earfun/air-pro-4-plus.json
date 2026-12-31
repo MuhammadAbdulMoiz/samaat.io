@@ -11,5 +11,8 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "air-pro-4-plus.webp",
+  "images": { "left": "air-pro-4-plus-left.webp", "right": "air-pro-4-plus-right.webp", "case": "air-pro-4-plus-case.webp" },
   "notes": "Works with EarFun Air Pro 4+ over the Bluetooth serial link, with the brand's own GAIA commands. The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
 }

@@ -25,8 +25,12 @@ public sealed class DeviceProfileDb
     public IReadOnlyList<string> Errors { get; }
 
     /// <summary>Loads every .json file (except those starting with "_") under <paramref name="directory"/>. Never throws; bad files are skipped and listed in <see cref="Errors"/>.</summary>
-    public static DeviceProfileDb Load(string directory)
+    /// <param name="directory">The devices/ folder.</param>
+    /// <param name="hasPicture">Whether a picture is there, given the path it would have; for a phone app, whose pictures stay
+    /// packed in the app. The disk is asked without it.</param>
+    public static DeviceProfileDb Load(string directory, Func<string, bool>? hasPicture = null)
     {
+        hasPicture ??= File.Exists;
         var profiles = new List<DeviceProfile>();
         var errors = new List<string>();
         if (!Directory.Exists(directory))
@@ -62,8 +66,10 @@ public sealed class DeviceProfileDb
 
                 profiles.Add(Parse(root) with
                 {
-                    Image = ResolveImage(OptionalString(root, "image"), file),
-                    PartImages = ResolvePartImages(root, file),
+                    Image = ResolveImage(OptionalString(root, "image"), file, hasPicture),
+                    PartImages = ResolvePartImages(root, file, hasPicture),
+                    Maker = OptionalString(root, "manufacturer"),
+                    Colours = ResolveColours(root, file, hasPicture),
                 });
             }
             catch (Exception e)
@@ -176,21 +182,51 @@ public sealed class DeviceProfileDb
     }
 
     /// <summary>The profile's "images" (left, right, case), only when all three resolve like "image".</summary>
-    private static ProfilePartImages? ResolvePartImages(JsonElement root, string profileFile)
+    private static ProfilePartImages? ResolvePartImages(JsonElement root, string profileFile, Func<string, bool> hasPicture)
     {
         if (!root.TryGetProperty("images", out var images) || images.ValueKind != JsonValueKind.Object)
         {
             return null;
         }
 
-        return (ResolveImage(OptionalString(images, "left"), profileFile), ResolveImage(OptionalString(images, "right"), profileFile),
-                ResolveImage(OptionalString(images, "case"), profileFile)) is ({ } left, { } right, { } @case)
+        return (ResolveImage(OptionalString(images, "left"), profileFile, hasPicture), ResolveImage(OptionalString(images, "right"), profileFile, hasPicture),
+                ResolveImage(OptionalString(images, "case"), profileFile, hasPicture)) is ({ } left, { } right, { } @case)
             ? new ProfilePartImages(left, right, @case)
             : null;
     }
 
+    /// <summary>
+    /// The profile's "colours", those whose picture exists. The first has the profile's own "image" and "images"; the others
+    /// name theirs. Fewer than two are no choice, so then there are none.
+    /// </summary>
+    private static IReadOnlyList<ProfileColour>? ResolveColours(JsonElement root, string profileFile, Func<string, bool> hasPicture)
+    {
+        if (!root.TryGetProperty("colours", out var list) || list.ValueKind != JsonValueKind.Array)
+        {
+            return null;
+        }
+
+        var colours = new List<ProfileColour>();
+        foreach (var entry in list.EnumerateArray())
+        {
+            if (entry.ValueKind != JsonValueKind.Object || OptionalString(entry, "name") is not { Length: > 0 } name)
+            {
+                continue;
+            }
+
+            var files = entry.TryGetProperty("image", out _) ? entry : root;
+            var key = string.Concat(name.ToLowerInvariant().Select(c => char.IsAsciiLetterOrDigit(c) ? c : '-'));
+            if (ResolveImage(OptionalString(files, "image"), profileFile, hasPicture) is { } image && colours.All(c => c.Key != key))
+            {
+                colours.Add(new ProfileColour(key, name, OptionalString(entry, "swatch") ?? "", image, ResolvePartImages(files, profileFile, hasPicture)));
+            }
+        }
+
+        return colours.Count > 1 ? colours : null;
+    }
+
     /// <summary>An image path from the profile, as a full path, only if it exists inside the profile's own folder.</summary>
-    private static string? ResolveImage(string? image, string profileFile)
+    private static string? ResolveImage(string? image, string profileFile, Func<string, bool> hasPicture)
     {
         if (image is not { Length: > 0 })
         {
@@ -199,7 +235,7 @@ public sealed class DeviceProfileDb
 
         var folder = Path.GetDirectoryName(Path.GetFullPath(profileFile))! + Path.DirectorySeparatorChar;
         var path = Path.GetFullPath(Path.Combine(folder, image));
-        return path.StartsWith(folder, StringComparison.OrdinalIgnoreCase) && File.Exists(path) ? path : null;
+        return path.StartsWith(folder, StringComparison.OrdinalIgnoreCase) && hasPicture(path) ? path : null;
     }
 
     private static string RequiredString(JsonElement element, string name) =>

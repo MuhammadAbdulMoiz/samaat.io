@@ -160,6 +160,34 @@ public class MotionTests
     }
 
     // The scroll viewer is shared by every page: opening Diagnostics used to start halfway down if Sound was scrolled.
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Connecting_BringsTheBudsOutOfTheirCase_AndIntoTheirRings(bool reduceMotion)
+    {
+        var (window, vm) = await ShowAsync(reduceMotion);
+        var buds = vm.Devices[0];
+        var simulated = (Samaat.Simulator.SimulatedEarbudDevice)buds.Device;
+        buds.ChangeLookCommand.Execute("audionic.paradox-e");
+        simulated.SetConnected(false);
+        await FinishAsync(200);
+        List<StandingImage> Pieces() => All<ItemsControl>(window).First(i => i.Name == "HeroPieces" && i.IsEffectivelyVisible).GetVisualDescendants().OfType<StandingImage>().ToList();
+        Assert.Equal(3, Pieces().Count);
+
+        simulated.SetConnected(true);
+        Pump();
+        Assert.Equal(!reduceMotion, Pieces()[0].Opacity < 1 && Motion.GetSlide(Pieces()[0]) > 100 && Motion.GetSlide(Pieces()[2]) < -100);
+        Assert.Equal(0, Motion.GetSlide(Pieces()[1])); // the case stays where it is
+
+        await FinishAsync(1100);
+        Assert.All(Pieces(), p =>
+        {
+            Assert.Equal(1, p.Opacity);
+            Assert.Null(p.RenderTransform);
+        });
+        await CloseAsync(window, vm);
+    }
+
     [AvaloniaFact]
     public async Task EveryPageStartsAtItsTop()
     {

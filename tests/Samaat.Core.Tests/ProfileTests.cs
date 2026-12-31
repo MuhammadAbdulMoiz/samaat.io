@@ -111,6 +111,54 @@ public sealed class ProfileTests : IDisposable
         Assert.Equal("generic", db.Match(Identity("Quantum"))?.Id);
     }
 
+    [Fact]
+    public void Colours_KeepTheOrder_AndSkipWhatHasNoPicture()
+    {
+        foreach (var name in new[] { "buds", "buds.mint", "buds.mint-left", "buds.mint-right", "buds.mint-case" })
+        {
+            Write($"zero/{name}.webp", "x");
+        }
+
+        Write("zero/quantum-zbuds.json", Quantum.Replace("\"notes\"", """
+              "manufacturer": "Zero", "image": "buds.webp", "colours": [
+                { "name": "White", "swatch": "#ffffff" },
+                { "name": "Pale Mint", "swatch": "#bfe3d0", "image": "buds.mint.webp", "images": { "left": "buds.mint-left.webp", "right": "buds.mint-right.webp", "case": "buds.mint-case.webp" } },
+                { "name": "Pale mint", "swatch": "#000000", "image": "buds.webp" },
+                { "name": "Gone", "swatch": "#ff0000", "image": "gone.webp" },
+                { "name": "Outside", "image": "../outside.webp" },
+                { "swatch": "#ff0000" }, 7, null ],
+              "notes"
+            """));
+
+        var profile = DeviceProfileDb.Load(_dir).Profiles.Single();
+        var folder = Path.Combine(_dir, "zero");
+
+        Assert.Equal("Zero", profile.Maker);
+        Assert.Equal([("white", "White", "#ffffff"), ("pale-mint", "Pale Mint", "#bfe3d0")], profile.Colours!.Select(c => (c.Key, c.Name, c.Swatch)));
+        Assert.Equal(Path.Combine(folder, "buds.webp"), profile.Colours![0].Image);
+        Assert.Equal(Path.Combine(folder, "buds.mint-case.webp"), profile.Colours[1].PartImages!.Case);
+    }
+
+    [Theory]
+    [InlineData(""" "colours": "red" """)]
+    [InlineData(""" "colours": [] """)]
+    [InlineData(""" "colours": [{ "name": "White", "swatch": "#ffffff" }] """)] // one colour is no choice
+    public void Colours_ThatGiveNoChoice_AreNone(string line)
+    {
+        Write("zero/buds.webp", "x");
+        Write("zero/quantum-zbuds.json", Quantum.Replace("\"notes\"", $""" "image": "buds.webp", {line}, "notes" """));
+        Assert.Null(DeviceProfileDb.Load(_dir).Profiles.Single().Colours);
+    }
+
+    [Fact]
+    public void Pictures_CanBeSomewhereElseThanOnDisk()
+    {
+        Write("zero/quantum.json", Quantum.Replace("\"notes\"", "\"image\": \"packed.webp\", \"notes\""));
+        var packed = Path.Combine(_dir, "zero", "packed.webp");
+        Assert.Equal(packed, DeviceProfileDb.Load(_dir, path => path == packed).Profiles.Single().Image);
+        Assert.Null(DeviceProfileDb.Load(_dir).Profiles.Single().Image);
+    }
+
     [Theory]
     [InlineData("buds.png", true)]
     [InlineData("missing.png", false)]

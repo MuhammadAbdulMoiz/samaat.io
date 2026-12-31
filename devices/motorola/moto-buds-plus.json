@@ -1,0 +1,22 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "motorola.moto-buds-plus",
+  "displayName": "moto buds+",
+  "manufacturer": "Motorola",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "(?i)^moto buds ?(\\+|plus)"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "moto-buds-plus.webp",
+  "images": { "left": "moto-buds-plus-left.webp", "right": "moto-buds-plus-right.webp", "case": "moto-buds-plus-case.webp" },
+  "colours": [
+    { "name": "Forest Gray", "swatch": "#8b8e87" },
+    { "name": "Beach Sand", "swatch": "#d8c9b3", "image": "moto-buds-plus.beach-sand.webp", "images": { "left": "moto-buds-plus.beach-sand-left.webp", "right": "moto-buds-plus.beach-sand-right.webp", "case": "moto-buds-plus.beach-sand-case.webp" } }
+  ],
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

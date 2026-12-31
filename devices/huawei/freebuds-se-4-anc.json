@@ -11,5 +11,12 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "freebuds-se-4-anc.webp",
+  "images": { "left": "freebuds-se-4-anc-left.webp", "right": "freebuds-se-4-anc-right.webp", "case": "freebuds-se-4-anc-case.webp" },
+  "colours": [
+    { "name": "Black", "swatch": "#222327" },
+    { "name": "White", "swatch": "#f1f1ee", "image": "freebuds-se-4-anc.white.webp", "images": { "left": "freebuds-se-4-anc.white-left.webp", "right": "freebuds-se-4-anc.white-right.webp", "case": "freebuds-se-4-anc.white-case.webp" } }
+  ],
   "notes": "Works with HUAWEI FreeBuds SE 4 ANC over the RFCOMM protocol HUAWEI and HONOR share, ported from OpenFreebuds. The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
 }

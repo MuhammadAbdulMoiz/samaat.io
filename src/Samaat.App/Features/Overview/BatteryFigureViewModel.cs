@@ -15,6 +15,9 @@ public sealed partial class BatteryFigureViewModel(string label) : ObservableObj
 
     public bool IsCase => Label == "Case";
 
+    /// <summary>The case stands behind the buds, which come out of it.</summary>
+    public int Depth => IsCase ? -1 : 0;
+
     /// <summary>The drawing of this piece.</summary>
     public Samaat.UI.Controls.BudPiece Piece => IsCase ? Samaat.UI.Controls.BudPiece.Case
         : IsRightBud ? Samaat.UI.Controls.BudPiece.RightBud : Samaat.UI.Controls.BudPiece.LeftBud;

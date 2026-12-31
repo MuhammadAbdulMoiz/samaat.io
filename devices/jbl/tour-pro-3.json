@@ -1,0 +1,22 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "jbl.tour-pro-3",
+  "displayName": "JBL Tour Pro 3",
+  "manufacturer": "JBL",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "(?i)^JBL Tour Pro ?3"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "tour-pro-3.webp",
+  "images": { "left": "tour-pro-3-left.webp", "right": "tour-pro-3-right.webp", "case": "tour-pro-3-case.webp" },
+  "colours": [
+    { "name": "Black", "swatch": "#222327" },
+    { "name": "Latte", "swatch": "#cdb69c", "image": "tour-pro-3.latte.webp", "images": { "left": "tour-pro-3.latte-left.webp", "right": "tour-pro-3.latte-right.webp", "case": "tour-pro-3.latte-case.webp" } }
+  ],
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

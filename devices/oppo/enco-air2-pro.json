@@ -11,5 +11,8 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "enco-air2-pro.webp",
+  "images": { "left": "enco-air2-pro-left.webp", "right": "enco-air2-pro-right.webp", "case": "enco-air2-pro-case.webp" },
   "notes": "Works with OPPO Enco Air2 Pro over the RFCOMM protocol OnePlus, OPPO and realme share, ported from QuickBuds. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
 }

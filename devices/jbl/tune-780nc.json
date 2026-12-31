@@ -11,5 +11,12 @@
   "verified": false,
   "features": ["battery.combined", "noise.anc", "noise.transparency"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "tune-780nc.webp",
+  "colours": [
+    { "name": "Lavender", "swatch": "#b7a6d6" },
+    { "name": "Black", "swatch": "#222327", "image": "tune-780nc.black.webp" },
+    { "name": "White", "swatch": "#f1f1ee", "image": "tune-780nc.white.webp" }
+  ],
   "notes": "Works with JBL Tune 780NC over JBL's control service on Bluetooth LE, which Samaat looks for nearby. The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-noise-switching.md."
 }

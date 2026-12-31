@@ -11,5 +11,8 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "live-buds-3.webp",
+  "images": { "left": "live-buds-3-left.webp", "right": "live-buds-3-right.webp", "case": "live-buds-3-case.webp" },
   "notes": "Works with JBL Live Buds 3 over the control service of its Airoha chip. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
 }

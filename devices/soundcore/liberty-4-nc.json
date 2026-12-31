@@ -11,5 +11,15 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency", "eq.presets"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "liberty-4-nc.webp",
+  "images": { "left": "liberty-4-nc-left.webp", "right": "liberty-4-nc-right.webp", "case": "liberty-4-nc-case.webp" },
+  "colours": [
+    { "name": "Light Blue", "swatch": "#a9c8e4" },
+    { "name": "Velvet Black", "swatch": "#222327", "image": "liberty-4-nc.velvet-black.webp", "images": { "left": "liberty-4-nc.velvet-black-left.webp", "right": "liberty-4-nc.velvet-black-right.webp", "case": "liberty-4-nc.velvet-black-case.webp" } },
+    { "name": "Navy Blue", "swatch": "#2c3a59", "image": "liberty-4-nc.navy-blue.webp", "images": { "left": "liberty-4-nc.navy-blue-left.webp", "right": "liberty-4-nc.navy-blue-right.webp", "case": "liberty-4-nc.navy-blue-case.webp" } },
+    { "name": "Clear White", "swatch": "#f1f1ee", "image": "liberty-4-nc.clear-white.webp", "images": { "left": "liberty-4-nc.clear-white-left.webp", "right": "liberty-4-nc.clear-white-right.webp", "case": "liberty-4-nc.clear-white-case.webp" } },
+    { "name": "Pastel Pink", "swatch": "#edc4c9", "image": "liberty-4-nc.pastel-pink.webp", "images": { "left": "liberty-4-nc.pastel-pink-left.webp", "right": "liberty-4-nc.pastel-pink-right.webp", "case": "liberty-4-nc.pastel-pink-case.webp" } }
+  ],
   "notes": "Works with Liberty 4 NC over Soundcore's RFCOMM protocol, ported from OpenSCQ30. The noise mode can be changed; battery and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
 }

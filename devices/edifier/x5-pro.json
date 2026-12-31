@@ -11,5 +11,8 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "x5-pro.webp",
+  "images": { "left": "x5-pro-left.webp", "right": "x5-pro-right.webp", "case": "x5-pro-case.webp" },
   "notes": "Works with EDIFIER X5 Pro over Edifier's Bluetooth serial protocol. Battery and noise mode are read-only for now. The noise mode can't be changed: the only published command came from the maker's app. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
 }

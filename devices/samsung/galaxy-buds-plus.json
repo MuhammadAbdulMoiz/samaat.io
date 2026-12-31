@@ -12,5 +12,16 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.transparency", "eq.presets"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "galaxy-buds-plus.webp",
+  "images": { "left": "galaxy-buds-plus-left.webp", "right": "galaxy-buds-plus-right.webp", "case": "galaxy-buds-plus-case.webp" },
+  "colours": [
+    { "name": "Blue", "swatch": "#a3c1e4" },
+    { "name": "White", "swatch": "#f1f1ee", "image": "galaxy-buds-plus.white.webp", "images": { "left": "galaxy-buds-plus.white-left.webp", "right": "galaxy-buds-plus.white-right.webp", "case": "galaxy-buds-plus.white-case.webp" } },
+    { "name": "Black", "swatch": "#222327", "image": "galaxy-buds-plus.black.webp", "images": { "left": "galaxy-buds-plus.black-left.webp", "right": "galaxy-buds-plus.black-right.webp", "case": "galaxy-buds-plus.black-case.webp" } },
+    { "name": "Red", "swatch": "#b3303a", "image": "galaxy-buds-plus.red.webp", "images": { "left": "galaxy-buds-plus.red-left.webp", "right": "galaxy-buds-plus.red-right.webp", "case": "galaxy-buds-plus.red-case.webp" } },
+    { "name": "Deep Blue", "swatch": "#33466e", "image": "galaxy-buds-plus.deep-blue.webp", "images": { "left": "galaxy-buds-plus.deep-blue-left.webp", "right": "galaxy-buds-plus.deep-blue-right.webp", "case": "galaxy-buds-plus.deep-blue-case.webp" } },
+    { "name": "Pink", "swatch": "#e6b3bd", "image": "galaxy-buds-plus.pink.webp", "images": { "left": "galaxy-buds-plus.pink-left.webp", "right": "galaxy-buds-plus.pink-right.webp", "case": "galaxy-buds-plus.pink-case.webp" } }
+  ],
   "notes": "Works with Galaxy Buds+ over Samsung's RFCOMM protocol, ported from GalaxyBudsClient. Battery and EQ preset, read-only; ambient sound isn't ported yet. Not yet verified on hardware; see docs/decisions/2026-11-06-samsung-galaxy-buds-port.md."
 }

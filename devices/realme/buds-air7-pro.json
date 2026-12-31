@@ -11,5 +11,14 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "buds-air7-pro.webp",
+  "images": { "left": "buds-air7-pro-left.webp", "right": "buds-air7-pro-right.webp", "case": "buds-air7-pro-case.webp" },
+  "colours": [
+    { "name": "Fire Red", "swatch": "#b92d2f" },
+    { "name": "Sand White", "swatch": "#e9e3d6", "image": "buds-air7-pro.sand-white.webp", "images": { "left": "buds-air7-pro.sand-white-left.webp", "right": "buds-air7-pro.sand-white-right.webp", "case": "buds-air7-pro.sand-white-case.webp" } },
+    { "name": "Silver Lime", "swatch": "#cfd6bf", "image": "buds-air7-pro.silver-lime.webp", "images": { "left": "buds-air7-pro.silver-lime-left.webp", "right": "buds-air7-pro.silver-lime-right.webp", "case": "buds-air7-pro.silver-lime-case.webp" } },
+    { "name": "Wind Green", "swatch": "#6f9a86", "image": "buds-air7-pro.wind-green.webp", "images": { "left": "buds-air7-pro.wind-green-left.webp", "right": "buds-air7-pro.wind-green-right.webp", "case": "buds-air7-pro.wind-green-case.webp" } }
+  ],
   "notes": "Works with realme Buds Air7 Pro over the RFCOMM protocol OnePlus, OPPO and realme share, ported from QuickBuds. The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md and docs/decisions/2026-12-30-noise-switching.md."
 }

@@ -13,5 +13,12 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency", "eq.presets"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "galaxy-buds3-fe.webp",
+  "images": { "left": "galaxy-buds3-fe-left.webp", "right": "galaxy-buds3-fe-right.webp", "case": "galaxy-buds3-fe-case.webp" },
+  "colours": [
+    { "name": "Grey", "swatch": "#5c6066" },
+    { "name": "Black", "swatch": "#222327", "image": "galaxy-buds3-fe.black.webp", "images": { "left": "galaxy-buds3-fe.black-left.webp", "right": "galaxy-buds3-fe.black-right.webp", "case": "galaxy-buds3-fe.black-case.webp" } }
+  ],
   "notes": "Works with Galaxy Buds3 FE over Samsung's RFCOMM protocol, ported from GalaxyBudsClient. The noise mode can be changed; battery and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-11-06-samsung-galaxy-buds-port.md and docs/decisions/2026-12-30-noise-switching.md."
 }

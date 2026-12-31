@@ -11,5 +11,8 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "freebuds-3.webp",
+  "images": { "left": "freebuds-3-left.webp", "right": "freebuds-3-right.webp", "case": "freebuds-3-case.webp" },
   "notes": "Works with HUAWEI FreeBuds 3 over the RFCOMM protocol HUAWEI and HONOR share, ported from OpenFreebuds. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
 }

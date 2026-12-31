@@ -1,0 +1,24 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "bowers-wilkins.px7-s3",
+  "displayName": "Bowers & Wilkins Px7 S3",
+  "manufacturer": "Bowers & Wilkins",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "(?i)Px7 ?S3"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "px7-s3.webp",
+  "colours": [
+    { "name": "Anthracite Black", "swatch": "#33363b" },
+    { "name": "Canvas White", "swatch": "#e8e5de", "image": "px7-s3.canvas-white.webp" },
+    { "name": "Indigo Blue", "swatch": "#35456a", "image": "px7-s3.indigo-blue.webp" },
+    { "name": "Frost Blue", "swatch": "#b4c6d4", "image": "px7-s3.frost-blue.webp" },
+    { "name": "Vintage Maroon", "swatch": "#5d2a31", "image": "px7-s3.vintage-maroon.webp" }
+  ],
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

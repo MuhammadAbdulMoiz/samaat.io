@@ -1,0 +1,23 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "xiaomi.redmi-buds-6-pro",
+  "displayName": "Redmi Buds 6 Pro",
+  "manufacturer": "Xiaomi",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "(?i)Redmi Buds 6 Pro"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "redmi-buds-6-pro.webp",
+  "images": { "left": "redmi-buds-6-pro-left.webp", "right": "redmi-buds-6-pro-right.webp", "case": "redmi-buds-6-pro-case.webp" },
+  "colours": [
+    { "name": "Lavender Purple", "swatch": "#b3a2d6" },
+    { "name": "Glacier White", "swatch": "#f1f1ee", "image": "redmi-buds-6-pro.glacier-white.webp", "images": { "left": "redmi-buds-6-pro.glacier-white-left.webp", "right": "redmi-buds-6-pro.glacier-white-right.webp", "case": "redmi-buds-6-pro.glacier-white-case.webp" } },
+    { "name": "Space Black", "swatch": "#222327", "image": "redmi-buds-6-pro.space-black.webp", "images": { "left": "redmi-buds-6-pro.space-black-left.webp", "right": "redmi-buds-6-pro.space-black-right.webp", "case": "redmi-buds-6-pro.space-black-case.webp" } }
+  ],
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

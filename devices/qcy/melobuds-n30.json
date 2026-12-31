@@ -11,5 +11,8 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "melobuds-n30.webp",
+  "images": { "left": "melobuds-n30-left.webp", "right": "melobuds-n30-right.webp", "case": "melobuds-n30-case.webp" },
   "notes": "Works with QCY MeloBuds N30 over QCY's control service on Bluetooth LE, which Samaat looks for nearby. Battery and noise mode are read-only for now. The noise mode can't be changed: its numbers differ per model and nobody has published them for this one. Not yet verified on hardware; see docs/decisions/2026-12-30-noise-switching.md."
 }

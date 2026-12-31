@@ -1,0 +1,24 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "soundcore.aerofit-2",
+  "displayName": "Soundcore AeroFit 2",
+  "manufacturer": "Soundcore",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "(?i)^soundcore AeroFit 2"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "aerofit-2.webp",
+  "images": { "left": "aerofit-2-left.webp", "right": "aerofit-2-right.webp", "case": "aerofit-2-case.webp" },
+  "colours": [
+    { "name": "Black", "swatch": "#222327" },
+    { "name": "White", "swatch": "#f1f1ee", "image": "aerofit-2.white.webp", "images": { "left": "aerofit-2.white-left.webp", "right": "aerofit-2.white-right.webp", "case": "aerofit-2.white-case.webp" } },
+    { "name": "Minty Green", "swatch": "#b5d6c3", "image": "aerofit-2.minty-green.webp", "images": { "left": "aerofit-2.minty-green-left.webp", "right": "aerofit-2.minty-green-right.webp", "case": "aerofit-2.minty-green-case.webp" } },
+    { "name": "Midnight Blue", "swatch": "#2e3c5a", "image": "aerofit-2.midnight-blue.webp", "images": { "left": "aerofit-2.midnight-blue-left.webp", "right": "aerofit-2.midnight-blue-right.webp", "case": "aerofit-2.midnight-blue-case.webp" } }
+  ],
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

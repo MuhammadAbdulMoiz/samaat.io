@@ -11,5 +11,8 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "eq.presets"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "life-a2-nc.webp",
+  "images": { "left": "life-a2-nc-left.webp", "right": "life-a2-nc-right.webp", "case": "life-a2-nc-case.webp" },
   "notes": "Works with Life A2 NC over Soundcore's RFCOMM protocol, ported from OpenSCQ30. Battery and EQ preset are read-only for now. Not yet verified on hardware; see docs/decisions/2026-11-06-soundcore-port.md."
 }

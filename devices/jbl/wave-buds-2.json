@@ -11,5 +11,8 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case", "noise.anc", "noise.transparency"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "wave-buds-2.webp",
+  "images": { "left": "wave-buds-2-left.webp", "right": "wave-buds-2-right.webp", "case": "wave-buds-2-case.webp" },
   "notes": "Works with JBL Wave Buds 2 over JBL's control service on Bluetooth LE, which Samaat looks for nearby. The noise mode can be changed; battery is read-only. Not yet verified on hardware; see docs/decisions/2026-12-30-noise-switching.md."
 }

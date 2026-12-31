@@ -9,7 +9,7 @@
       <Border Classes="deviceThumb">
         <Panel>
           <ui:LitStage Classes.away="{Binding !IsConnected}" Tone="{Binding Tone}" />
-          <Image Source="{Binding ArtworkImage}" IsVisible="{Binding HasArtworkImage}" Width="38" Height="38"
+          <Image Source="{Binding ArtworkThumb}" IsVisible="{Binding HasArtworkImage}" Width="38" Height="38"
                  Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
           <StackPanel Orientation="Horizontal" Spacing="1" HorizontalAlignment="Center" VerticalAlignment="Center">
             <StackPanel.IsVisible>

@@ -1,0 +1,22 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "beats.solo-4",
+  "displayName": "Beats Solo 4",
+  "manufacturer": "Beats",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "Beats Solo ?4"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "solo-4.webp",
+  "colours": [
+    { "name": "Matte Black", "swatch": "#1f2023" },
+    { "name": "Slate Blue", "swatch": "#4a5b74", "image": "solo-4.slate-blue.webp" },
+    { "name": "Cloud Pink", "swatch": "#e6c5c1", "image": "solo-4.cloud-pink.webp" }
+  ],
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

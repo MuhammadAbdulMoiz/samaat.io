@@ -1,0 +1,24 @@
+{
+  // Picture only: Samaat has no driver for this model and nobody has reported one. It gets its name and its picture, and no features.
+  "id": "jabra.elite-4",
+  "displayName": "Jabra Elite 4",
+  "manufacturer": "Jabra",
+  "driver": "none",
+  "match": {
+    // The name it is sold under, not one we have seen on a real pair.
+    "namePattern": "(?i)^Jabra Elite 4(?! ?Active)"
+  },
+  "verified": false,
+  "features": [],
+  "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "elite-4.webp",
+  "images": { "left": "elite-4-left.webp", "right": "elite-4-right.webp", "case": "elite-4-case.webp" },
+  "colours": [
+    { "name": "Dark Gray", "swatch": "#4b4e54" },
+    { "name": "Navy", "swatch": "#2c3b57", "image": "elite-4.navy.webp", "images": { "left": "elite-4.navy-left.webp", "right": "elite-4.navy-right.webp", "case": "elite-4.navy-case.webp" } },
+    { "name": "Lilac", "swatch": "#c3b2d0", "image": "elite-4.lilac.webp", "images": { "left": "elite-4.lilac-left.webp", "right": "elite-4.lilac-right.webp", "case": "elite-4.lilac-case.webp" } },
+    { "name": "Light Beige", "swatch": "#ddd2c0", "image": "elite-4.light-beige.webp", "images": { "left": "elite-4.light-beige-left.webp", "right": "elite-4.light-beige-right.webp", "case": "elite-4.light-beige-case.webp" } }
+  ],
+  "notes": "Samaat shows its picture and what Windows itself reports, such as one combined battery level. Levels per earbud and noise control don't work for this model yet."
+}

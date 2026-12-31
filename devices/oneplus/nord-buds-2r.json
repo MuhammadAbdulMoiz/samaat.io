@@ -11,5 +11,8 @@
   "verified": false,
   "features": ["battery.left", "battery.right", "battery.case"],
   "verifiedFirmware": [],
+  // Samaat's own drawing, made by tools/pictures; not a photo.
+  "image": "nord-buds-2r.webp",
+  "images": { "left": "nord-buds-2r-left.webp", "right": "nord-buds-2r-right.webp", "case": "nord-buds-2r-case.webp" },
   "notes": "Works with OnePlus Nord Buds 2r over the RFCOMM protocol OnePlus, OPPO and realme share, ported from QuickBuds. Battery is read-only for now. Not yet verified on hardware; see docs/decisions/2026-12-30-more-earbuds.md."
 }

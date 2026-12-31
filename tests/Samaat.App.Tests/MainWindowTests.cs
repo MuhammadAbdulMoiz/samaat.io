@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.VisualTree;
 using Avalonia.Styling;
 using Avalonia.Headless.XUnit;
@@ -37,6 +38,56 @@ public class MainWindowTests
         await viewModel.RefreshDevicesAsync();
         Dispatcher.UIThread.RunJobs();
         return (window, viewModel);
+    }
+
+    [AvaloniaFact]
+    public async Task ChangeLook_OpensMakersAndModels_AndAClickPicksOneAndCloses()
+    {
+        var (window, viewModel) = await ShowAsync(DeviceProfileDb.Load(Path.Combine(AppContext.BaseDirectory, "devices")));
+        var device = viewModel.Devices[0];
+        viewModel.SelectDeviceCommand.Execute(device);
+        Pump();
+        var key = window.GetVisualDescendants().OfType<Button>().First(b => AutomationProperties.GetName(b) == "Change look" && b.IsEffectivelyVisible);
+        MenuItem Item(string label) => window.GetVisualDescendants().OfType<MenuItem>().Single(m => m.DataContext is LookOptionViewModel o && o.Label == label);
+        static void Pump()
+        {
+            for (var i = 0; i < 5; i++)
+            {
+                Dispatcher.UIThread.RunJobs();
+                AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            }
+        }
+
+        void Open()
+        {
+            key.Flyout!.ShowAt(key);
+            Pump();
+        }
+
+        void Click(string label)
+        {
+            var item = Item(label);
+            var at = item.TranslatePoint(new Point(item.Bounds.Width / 2, item.Bounds.Height / 2), window)!.Value;
+            window.MouseMove(at);
+            window.MouseDown(at, MouseButton.Left);
+            window.MouseUp(at, MouseButton.Left);
+            Pump();
+        }
+
+        Open();
+        Click("Another model");
+        Click("HUAWEI");
+        Click("HUAWEI FreeBuds 7");
+        Assert.False(key.Flyout!.IsOpen);
+        Assert.True(device.ShowArtworkParts);
+
+        Open();
+        Click("Purple");
+        Assert.False(key.Flyout.IsOpen);
+        Open();
+        Assert.True(((LookOptionViewModel)Item("Purple").DataContext!).ShowsRing);
+        window.Close();
+        await viewModel.DisposeAsync();
     }
 
     [AvaloniaFact]
