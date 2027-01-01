@@ -660,10 +660,21 @@ for id, made, more in (
     ("apple.airpods-max", "max", dict(yaw=-40)),
     ("samsung.galaxy-buds2", "egg", dict(stand=(13, -1, 30, 6, -8), seat=5)),
     ("samsung.galaxy-buds2-pro", "egg", dict(stand=(13, -1, 30, 6, -8), seat=5, pro=True)),
+    ("apple.airpods", "airfour", dict(stand=(12, -1, 28, 6, -8), seat=10)),
+    ("apple.airpods-5", "airfour", dict(stand=(12, -1, 28, 6, -8), seat=10)),
+    ("samsung.galaxy-buds3", "blade", dict(stand=(13, -1, 28, 6, -8), seat=10, open_=True)),
+    ("samsung.galaxy-buds4-pro", "slab", dict(stand=(13, -1, 32, 6, -8), seat=13, foil="#9ea3a8", case=dict(flat=(25.6, 25.6, 14.2, -1.0, 13.0, 7.0), smoke="#9aa1a8", rough=0.42))),
+    ("soundcore.p20i", "slab", dict(stand=(14, -1, 33, 6, -8), seat=13, case=dict(flat=(30.5, 24.5, 14.6, 1.0, 17.0, 10.0), rough=0.46))),
+    ("soundcore.r50i", "slab", dict(stand=(14, -1, 33, 6, -8), seat=13, case=dict(flat=(30.5, 25.0, 14.6, 1.0, 14.0, 8.0), rough=0.46, bar=True))),
+    ("oneplus.buds-3", "leaf", dict(stand=(13, -1, 33, 6, -8), seat=13, case=dict(flat=(29.4, 25.0, 12.9, 1.0, 14.0, 8.5), rough=0.46, name="ONEPLUS", high=3.6, wide=22.0))),
+    ("realme.buds-t300", "leaf", dict(stand=(14, -1, 30, 6, -8), seat=9, case=dict(made="front", size=(31.5, 23.0, 13.4), cut=(6.5, 17.5, 9.5), name="realme", high=5.4, wide=16.5, at=-5.0))),
+    ("sony.wf-1000xm4", "disc", dict(stand=(14, -1, 26, 6, -8), seat=7)),
+    ("nothing.cmf-buds-pro-2", "cmf", dict(stand=(15, -1, 48, 3, -10))),
 ):
+    its = more.pop("case", {})
     M[id].update(made=made, **more)
     if M[id]["case"]:
-        M[id]["case"]["made"] = made
+        M[id]["case"].update({"made": made} | its)
 
 
 def looks(id):

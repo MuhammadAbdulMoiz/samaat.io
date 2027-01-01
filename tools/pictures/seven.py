@@ -236,7 +236,7 @@ def cmf_case(k):
     grid = [rod(13.4 + i * 1.45, z + j * 1.45, 0.42) for i in (-1.5, -0.5, 0.5, 1.5) for j in (-1.5, -0.5, 0.5, 1.5)]
     return [(front, shell_, [on("+", cut(rod(5.6, z, 3.1), rod(5.6, z, 2.75)), shade), on("~", union(*grid), shade), on("+", rod(21.0, z, 2.9), mat(tone(c, 0.62), rough=0.35, coat=0.3))]),
             (back, shell_, []), (grow(s, -0.9), shade, []),
-            (dial, mat(k["dial"], rough=0.40, metal=0.8, skin="spun", axis=tuple(float(v) for v in at)), [])]
+            (dial, mat(k.get("dial") or "#aeb3ba", rough=0.40, metal=0.8, skin="spun", axis=tuple(float(v) for v in at)), [])]
 
 
 # ---- Zero Lifestyle Nebula -----------------------------------------------------------------------------------------
@@ -322,7 +322,7 @@ def realme_case(k):
 
 # ---- a case with a hinged lid, for the models below ----------------------------------------------------------------
 
-def clam(s, size, zs, shell_, inside, painted=(), angle=82, bed=(11.8, 10.0, 8.8, 12.0), wall=2.2, rise=0.0, marks=(), ceiling=3.6, lid_=None):
+def clam(s, size, zs, shell_, inside, painted=(), angle=82, bed=(11.8, 10.0, 8.8, 12.0), wall=2.2, rise=0.0, marks=(), ceiling=3.6, lid_=None, lid_marks=()):
     """Cut open at the height zs. rise: how far a lining of its own stands over the rim; without one the shell itself is hollowed out."""
     w, d, h = size
     wells = union(*[ellipsoid((x * bed[0], -0.3, zs + 0.5 + rise * 0.6), bed[1:]) for x in (-1, 1)])
@@ -337,7 +337,7 @@ def clam(s, size, zs, shell_, inside, painted=(), angle=82, bed=(11.8, 10.0, 8.8
         parts.append((soft_cut(0.8, body, wells), shell_, [("~", both(grow(s, -wall + 0.2), half((0, 0, -1), -(zs - 14))), inside), *painted]))
     lid = soft_both(0.6, s, half((0, 0, -1), -(zs + 0.3)))
     hollow = soft_cut(1.2, lid, soft_both(3, grow(s, -wall - 0.3), half((0, 0, 1), h - ceiling)))
-    parts.append((hinge_lid(hollow, zs, d, angle), lid_ or shell_, [("~", hinge_lid(grow(s, -1.2), zs, d, angle), inside)]))
+    parts.append((hinge_lid(hollow, zs, d, angle), lid_ or shell_, [("~", hinge_lid(grow(s, -1.2), zs, d, angle), inside), *[("~", hinge_lid(f, zs, d, angle), q) for f, q in lid_marks]]))
     return parts
 
 
@@ -414,7 +414,7 @@ def blade_bud(m, right=False):
     metal = _silver(c)
     hole = mat("#050506", rough=0.8)
     return [(blend(1.1, dome_, stem), metal, [on("~", ink([[(x - 0.5, 8.4), (x + 0.5, 8.4)]], 0.8), hole, 0), ("+", half((0, 0, 1), -19.0), mat(tone(c, 0.7), rough=0.35, metal=0.6))]),
-            (back, mat(dark, rough=0.34, coat=0.4), [])] + tip(at + axis * 5.8, axis, m.get("tip") or dark, 1.05)
+            (back, mat(dark, rough=0.34, coat=0.4), [("+", cylinder(at, at + axis * 30, 3.5, 0.05), mat("#101113", rough=0.5, grain=0.5, skin="fabric"))] if m.get("open_") else [])] + tip(at + axis * 5.8, axis, m.get("tip") or dark, 1.05)[:0 if m.get("open_") else None]
 
 
 def blade_case(k):
@@ -465,14 +465,37 @@ def egg_bud(m, right=False):
 
 
 def square_case(k):
-    """A soft square lying flat, opened like a shell around its middle."""
+    """A soft square lying flat, opened like a shell around its middle. flat: its own half sizes, and how round its corners and edges are."""
     c = k["color"]
-    w, d, h, zs = 25, 25, 13.9, 1.0
-    s = turn(plate((0, 0, 0), (w, 0, d), h, 15.5, 11.0), (1, 0, 0), 90)
+    w, d, h, zs, corner, edge = k.get("flat", (25, 25, 13.9, 1.0, 15.5, 11.0))
+    s = turn(plate((0, 0, 0), (w, 0, d), h, corner, edge), (1, 0, 0), 90)
     dark = luminance(c) < 0.4
-    shell_ = mat(tone(c, 1.2) if dark else c, rough=0.36, coat=0.25, grain=0.03)
-    inside = mat("#1b1c1e" if dark else tone(c, 0.90), rough=0.42, coat=0.15)
-    return clam(s, (w, d, h), zs, shell_, inside, [on("~", rod(0, zs - 4.2, 0.55), glow("#ff5a4a", 0.7), -15)], 72, (10.8, 9.2, 12.5, 9.5), 2.0, 0.8)
+    shell_ = mat(tone(c, 1.2) if dark else c, rough=k.get("rough", 0.36), coat=0.25 if k.get("rough", 0.36) < 0.4 else 0.05, grain=0.03 if k.get("rough", 0.36) < 0.4 else 0.10)
+    inside = mat(k.get("lining") or (("#1b1c1e" if dark else tone(c, 0.90))), rough=0.42, coat=0.15)
+    lamp = on("~", rod(0, zs - 4.2, 0.55), glow("#ff5a4a", 0.7), -15)
+    if k.get("bar"):  # a lit bar in a dark badge under the lid
+        lamp = on("+", ink([[(-5.0, zs - 5.0), (5.0, zs - 5.0)]], 3.0), mat("#151618", rough=0.3, coat=0.4), -12)
+    places = [lamp] + ([on("~", ink([[(-4.4, zs - 5.0), (4.4, zs - 5.0)]], 0.9), glow("#eef6ff", 1.0), -12)] if k.get("bar") else [])
+    name = [(turn(both(word(k["name"], (0, 0), k["high"], width=k["wide"], weight=0.2), half((0, 1, 0), -zs)), (1, 0, 0), -90), mat(k.get("print") or (tone(c, 0.55)), rough=0.35, coat=0.3))] if k.get("name") else []
+    smoke = mat(k["smoke"], rough=0.14, coat=0.9) if k.get("smoke") else None
+    return clam(s, (w, d, h), zs, shell_, inside, places, k.get("open", 72), (w * 0.43, w * 0.37, d * 0.5, 9.5), 2.0, 0.8, lid_=smoke, lid_marks=name)
+
+
+def front_case(k):
+    """A standing case with round ends, the maker's name on its front. round_: how round its corners and edges are."""
+    c = k["color"]
+    w, h, d = k["size"]
+    zs, corner, edge = k.get("cut", (h * 0.3, h * 0.8, d * 0.8))
+    s = plate((0, 0, 0), (w, 0, h), d, corner, edge) if corner else superbox((0, 0, 0), (w, d, h), edge)
+    dark = luminance(c) < 0.4
+    gloss = k.get("finish") in ("gloss", "pearl")
+    shell_ = mat(tone(c, 1.2) if dark else c, **(dict(rough=0.25, coat=0.7) if gloss else dict(rough=0.44, coat=0.06, grain=0.08)))
+    inside = mat(k.get("lining") or ("#1b1c1e" if dark else tone(c, 0.93)), rough=0.38, coat=0.2)
+    places = [on("~", rod(k.get("lamp", (0, 0))[0], zs - k.get("lamp", (0, 5.5))[1], 0.55), glow(k.get("light", "#e8f2ff"), 0.9), -3)]
+    if k.get("name"):
+        ink_ = mat(k.get("print") or (tone(c, 0.5) if not dark else "#d6d9dc"), rough=0.35, metal=0.3)
+        places.append(on("~", word(k["name"], (0, k.get("at", -5.0)), k["high"], width=k.get("wide"), weight=k.get("weight", 0.16)), ink_, -3))
+    return clam(s, (w, d, h), zs, shell_, inside, places, 82, (w * 0.46, w * 0.36, d * 0.64, h * 0.52), 2.0, k.get("rise", 0.7))
 
 
 # ---- Sony ----------------------------------------------------------------------------------------------------------
@@ -522,7 +545,44 @@ def slab_bud(m, right=False):
     back = blend(2.0, head, capsule(at, at + axis * 6.6, 5.4, 4.0))
     shine = mat(tone(c, 0.9), rough=0.24, coat=0.85)
     hole = mat("#020203", rough=0.9)
+    if m.get("foil"):  # a strip of bright metal let into the bar
+        strip = plate((x, -4.8, -8.0), (3.6, 0, 16.0), 9, 3.0, 0.1)
+        return [(blend(0.5, back, bar), mat(c, rough=0.40, coat=0.1, grain=0.05), [on("+", strip, mat(m["foil"], rough=0.26, metal=0.9, grain=0.03), -5.4), on("~", rod(x, 6.0, 0.5), hole, -5)])] + tip(at + axis * 5.8, axis, m.get("tip") or tone(c, 0.96), 1.02)
     return [(blend(0.5, back, bar), shine, [("~", half((0, 1, 0), -5.0), mat(tone(c, 1.12) if dark else c, rough=0.42, metal=0.25, grain=0.05)), on("~", rod(x, 6.6, 0.5), hole, -5)])] + tip(at + axis * 5.8, axis, m.get("tip") or (tone(c, 0.8) if dark else tone(c, 0.96)), 1.02)
+
+
+# ---- a dull head under a bright stem ---------------------------------------------------------------------------------
+
+def leaf_bud(m, right=False):
+    """A dull round head; over its front lies a polished leaf that runs out into the round stem. cap: what the stem ends in."""
+    c = m["color"]
+    dark = luminance(c) < 0.4
+    c = tone(c, 1.2) if dark else c
+    axis = unit((-0.84, 0.46, -0.26))
+    at = np.array((-1.4, 2.8, -0.6))
+    head = blend(2.2, ellipsoid((1.0, 1.6, 0.6), (8.5, 7.0, 8.4)), capsule(at, at + axis * 6.6, 5.4, 4.0))
+    leaf = blend(2.6, turn(ellipsoid((2.4, -3.4, 1.0), (6.6, 3.9, 7.4)), (0, 1, 0), 20), cylinder((4.6, -3.6, 2), (6.2, -3.6, -21.6), 3.25, 1.5))
+    shine = mat(m.get("leaf") or tone(c, 1.1), rough=0.22, coat=0.8, metal=m.get("steel", 0.4))
+    hole = mat("#050506", rough=0.9)
+    places = [on("~", ink([[(2.6, 5.4), (4.4, 5.8)]], 0.9), hole, 0)]
+    if m.get("cap"):
+        places.append(("+", half((0, 0, 1), -20.2), mat(m["cap"], rough=0.32, metal=0.55)))
+    return [(head, mat(c, rough=0.44, grain=0.08, coat=0.05), []), (leaf, shine, places)] + tip(at + axis * 5.8, axis, m.get("tip") or (tone(c, 0.8) if dark else tone(c, 0.96)), 1.04)
+
+
+def disc_bud(m, right=False):
+    """A big round touch face on a small body, with a copper vent standing out of its upper edge."""
+    c = m["color"]
+    dark = luminance(c) < 0.4
+    c = tone(c, 1.15) if dark else c
+    axis = unit((-0.72, 0.56, -0.40))
+    at = np.array((-2.0, 3.0, -2.0))
+    back = blend(2.5, ellipsoid((0, 1.8, 0), (9.0, 6.4, 9.2)), capsule(at, at + axis * 7.0, 5.8, 4.4))
+    face = cylinder((0.8, -7.4, 0.6), (0.4, 0.5, 0.4), 9.3, 2.0)
+    gold = mat(m.get("mic") or "#c08a63", rough=0.30, metal=0.7)
+    horn = blend(1.2, cylinder((6.8, -3.4, 6.2), (8.2, -4.4, 7.6), 2.5, 0.6), sphere((6.0, -2.6, 5.4), 2.6))
+    dull = mat(c, rough=0.46, grain=0.10)
+    return [(blend(0.9, back, face), dull, [on("~", rod(-6.0, -4.2, 0.45), mat("#050506", rough=0.9), -4)]), (horn, gold, [])] + tip(at + axis * 6.0, axis, m.get("tip") or "#1a1b1d", 1.1)
 
 
 # ---- headsets ------------------------------------------------------------------------------------------------------
@@ -761,8 +821,8 @@ def max_headset(m):
 
 
 BUD = {"paradox": paradox_bud, "quantum": quantum_bud, "cmf": cmf_bud, "nebula": nebula_bud, "realme": realme_bud,
-       "airpro": airpro_bud, "airfour": airfour_bud, "blade": blade_bud, "egg": egg_bud, "xm": xm_bud, "slab": slab_bud}
+       "airpro": airpro_bud, "airfour": airfour_bud, "blade": blade_bud, "egg": egg_bud, "xm": xm_bud, "slab": slab_bud, "leaf": leaf_bud, "disc": disc_bud}
 CASE = {"paradox": paradox_case, "quantum": quantum_case, "cmf": cmf_case, "nebula": nebula_case, "realme": realme_case,
-        "airpro": airpro_case, "airfour": airfour_case, "blade": blade_case, "egg": square_case, "xm": xm_case}
+        "airpro": airpro_case, "airfour": airfour_case, "blade": blade_case, "egg": square_case, "xm": xm_case, "disc": xm_case, "slab": square_case, "leaf": square_case, "front": front_case}
 WORN = {"bose": bose_headset, "modern": modern_headset, "xm": xm_headset, "fork": fork_headset,
         "tongue": tongue_headset, "disc": disc_headset, "max": max_headset}
