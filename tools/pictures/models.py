@@ -349,7 +349,7 @@ pebble("technics.eah-az100", "#b9b7b1", dict(size=(34, 19, 14), power=3.4, finis
 
 # Audionic, Zero Lifestyle, Microsoft
 stem("audionic.paradox-e", "#d9812e", dict(size=(31, 24, 14.5), power=3.0, color="#1c1b1a", finish="satin", inside="#d9812e", lip="#d9812e", ribs=True, hump=(-10, 13, 4.5), led="#dff1ff", led_x=-10, led_z=0.10), head=((8.6, 6.6, 8.8), (-3.0, 1.4, 0.4)), neck=3, stem="paddle", length=22, width=3.6, top=6, out=4.2, lean=8, finish="satin", ribs=0.16, slot=False, light="#e9f4ff", tip="#17181a")
-stem("zero-lifestyle.nebula", "#1f3350", dict(size=(28.5, 27, 14.5), power=2.6, split=0.40, finish="leather", band=SILVER, led_z=0.55), head=((8.0, 6.2, 8.0), (-3.0, 1.4, -0.4)), neck=2, stem="round", length=23, width=3.4, top=5, out=3.2, lean=5, finish="satin", slot=False, cap=SILVER, tip="#22344e")
+stem("zero-lifestyle.nebula", "#1d3b57", dict(size=(28.5, 27, 14.5), power=2.6, split=0.40, finish="leather", band=SILVER, led_z=0.55), head=((8.0, 6.2, 8.0), (-3.0, 1.4, -0.4)), neck=2, stem="round", length=23, width=3.4, top=5, out=3.2, lean=5, finish="satin", slot=False, cap=SILVER, tip="#22344e")
 stem("zero-lifestyle.quantum-zbuds", "#17181b", dict(form="box", size=(30.5, 24, 12.5), power=5, edge=6, split=0.58, jaw=0.3, bib=0.74, lid_in=0.88, led=None, finish="gloss"), head=((8.2, 6.4, 7.0), (-3.2, 1.6, 0.6)), neck=2.5, stem="facet", length=24, width=4.1, top=8.5, out=4.4, lean=8, offset=3.4, finish="gloss", slot=False, mark="#b9bdc2", mark_at=(2.1, 1.6), mic=-10.5, aside=-0.9)
 over("microsoft.modern-wireless-headset", "#2b2c2f", cup="small", arm="stick", armc="#3a3c40", band="frame", cushion=0.84, deep=15, cups=-38, finish="matte", boom="#2f3134")
 
@@ -638,12 +638,12 @@ def repainted(m, body, changes):
 # Measured one by one from pictures of the real thing (seven.py), not put together from a few words
 for id, made, more in (
     ("audionic.paradox-e", "paradox", dict(stand=(13.5, -1, 27, 6, -8), seat=11.5)),
-    ("zero-lifestyle.quantum-zbuds", "quantum", dict(stand=(13.5, -1, 34, 6, -6), seat=17)),
+    ("zero-lifestyle.quantum-zbuds", "quantum", dict(stand=(13.0, -1, 39, 8, -4), seat=17)),
     ("nothing.cmf-buds", "cmf", dict(stand=(15, -1, 48, 3, -10))),
-    ("zero-lifestyle.nebula", "nebula", dict(stand=(13, -1, 29, 6, -8), seat=12)),
+    ("zero-lifestyle.nebula", "nebula", dict(stand=(13, -1, 31, 7, -8), seat=12)),
     ("realme.buds-t200-lite", "realme", dict(stand=(14, -1, 28, 7, -8), seat=10)),
     ("bose.qc-headphones", "bose", dict(yaw=-50)),
-    ("microsoft.modern-wireless-headset", "modern", dict(yaw=-46)),
+    ("microsoft.modern-wireless-headset", "modern", dict(yaw=-46, fill=0.85)),
 ):
     M[id].update(made=made, **more)
     if M[id]["case"]:

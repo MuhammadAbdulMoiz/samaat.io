@@ -56,6 +56,26 @@ public class SolidTests
     private static Func<int, int, uint> Frame((uint[] Pixels, int Width, int Height, int Left, int Top) drawn) =>
         (x, y) => drawn.Pixels[((y + drawn.Top) * drawn.Width) + x + drawn.Left];
 
+    /// <summary>A name on a model: on its lines, beside them and far off, and a broken one is refused instead of read past its end.</summary>
+    [Fact]
+    public void Lettering_IsWhereItsLinesAre()
+    {
+        static ShapeRecipe Read(string ink) => ShapeRecipe.Read(new StringReader($"samaat-shape 1\nview bud 0 0 1\nstudio 2\ncells 100\n{ink}\nmaterials\n#ffffff plastic .4 0 0 0 0 0 0\npieces\nlook - 1 1\nleft 0/0\n"));
+        // An L of lines 0.4 wide: down from (0, 4) to the corner at (0, 0), and on to (3, 0)
+        var recipe = Read("ink .2 0 0 3 4 3 0 4 0 0 3 0");
+        Assert.Equal((2, 100), (recipe.Studio, recipe.Cells));
+        var field = new ShapeField(recipe.Steps, 0);
+        var scratch = field.NewScratch();
+        float At(float x, float z) => field.At(new Vector3(x, -7, z), scratch);
+        Assert.Equal(-0.2f, At(0, 2), 0.03f);
+        Assert.Equal(0.8f, At(1, 2), 0.03f);
+        Assert.Equal(0, At(2, 0.2f), 0.03f);
+        Assert.InRange(At(30, 2), 20, 30);
+
+        Assert.Throws<FormatException>(() => Read("ink .2 0 0 3 4 9 0 4 0 0 3 0"));
+        Assert.Throws<FormatException>(() => Read("ink .2 0 0 3 4"));
+    }
+
     [Fact]
     public void EveryModel_HasAShape_WithEveryColourAndPieceOfItsPictures()
     {

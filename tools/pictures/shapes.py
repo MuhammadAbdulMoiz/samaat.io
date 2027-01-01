@@ -1,6 +1,7 @@
 """Samaat's own earbuds, cases, headsets and neckbands, described by a few words and measures per model.
 
 These are drawings of a kind of earbud, not copies of a product: no logos, no lettering, no traced outlines.
+The models that were measured one by one, with the maker's name on them, are in seven.py.
 Every function returns a list of parts: (shape, material). The left piece is modelled; the right one is its mirror image.
 """
 import numpy as np
