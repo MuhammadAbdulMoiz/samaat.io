@@ -160,17 +160,20 @@ public class SolidTests
         }
     }
 
-    /// <summary>What a slow phone has to work out for every drawing: a third of the corners or less, and nothing of the shape gone.</summary>
-    [Fact]
-    public void Simpler_ItHasFarFewerCorners_InTheSamePlace()
+    /// <summary>What a slow phone has to work out for every drawing: a third of the corners or less, and nothing of the shape gone.
+    /// A model with small works behind clear plastic keeps more of them, or they would be gone: less than half.</summary>
+    [Theory]
+    [InlineData("nothing.ear-stick", 3)]
+    [InlineData("nothing.ear-3", 2)]
+    public void Simpler_ItHasFarFewerCorners_InTheSamePlace(string model, int fewer)
     {
-        var recipe = Read(Db.Profiles.Single(p => p.Id == "nothing.ear-3").Shape!);
+        var recipe = Read(Db.Profiles.Single(p => p.Id == model).Shape!);
         var mesh = ShapeMesh.Build(recipe, recipe.Looks[""].Pieces[ShapeRecipe.Left], 72)!;
         var cell = mesh.Size / 72;
 
         var simpler = mesh.Simpler(cell);
 
-        Assert.True(simpler.Points.Length * 3 < mesh.Points.Length, $"{simpler.Points.Length} of {mesh.Points.Length}");
+        Assert.True(simpler.Points.Length * fewer < mesh.Points.Length, $"{simpler.Points.Length} of {mesh.Points.Length}");
         Assert.InRange(simpler.Size, mesh.Size - cell, mesh.Size);
         Assert.Equal(mesh.PartOf.Distinct(), simpler.PartOf.Distinct());
         Assert.Equal(mesh.PartOf[mesh.ClearFrom..].Distinct(), simpler.PartOf[simpler.ClearFrom..].Distinct()); // clear parts still come last
