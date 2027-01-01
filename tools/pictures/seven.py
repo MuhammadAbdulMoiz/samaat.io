@@ -68,8 +68,9 @@ def glow(color, strength=0.9):
     return mat(color, rough=0.3) | {"glow": strength}
 
 
-def on(how, place, m):
-    return (how, both(place, FRONT), m)
+def on(how, place, m, before=0.0):
+    """Painted on the front: only what lies before this y, so that nothing prints through to the back of a stem or a thin wall."""
+    return (how, both(place, half((0, 1, 0), before)), m)
 
 
 def tip(at, axis, color, size=1.0, oval=1.0):
@@ -97,8 +98,8 @@ def paradox_bud(m, right=False):
     white = mat("#fffaf2", rough=0.45)
     lamp = ink([[(x - 0.95, 5.55), (x - 0.5, 5.72), (x + 0.5, 5.72), (x + 0.95, 5.55)]], 0.95)
     return [(body, mat(c, rough=0.34, coat=0.35, grain=0.05), [
-        on("+", lamp, glow("#eef6ff", 0.9)),
-        on("~", word("Audionic", (x + 1.9, -6.6), 1.9, width=10.8, weight=0.14, down=True, mirrored=right), white),
+        on("+", lamp, glow("#eef6ff", 0.9), -5.6),
+        on("~", word("Audionic", (x + 1.9, -6.6), 1.9, width=10.8, weight=0.14, down=True, mirrored=right), white, -5.6),
     ])] + tip(at + axis * 5.8, axis, m.get("tip") or "#141416", 1.05)
 
 
@@ -129,7 +130,7 @@ def paradox_case(k):
     skin = mat(orange, rough=0.36, coat=0.22, grain=0.05)
     white = mat("#fffaf2", rough=0.45)
     lamp = ink([[(-1.35, zs - 5.75), (-0.6, zs - 5.95), (0.6, zs - 5.95), (1.35, zs - 5.75)]], 1.05)
-    parts = [(cup, skin, [on("~", word("Audionic", (0, zs - 0.3), 2.75, width=12.2, weight=0.13), white), on("+", lamp, glow("#eef6ff", 0.9))]),
+    parts = [(cup, skin, [on("~", word("Audionic", (0, zs - 0.3), 2.75, width=12.2, weight=0.13), white, -13.2), on("+", lamp, glow("#eef6ff", 0.9), -13.2)]),
              (jacket, shade, [])]
     lid = soft_both(0.8, wave, cut(half((0, 0, -1), -(zs + 0.3)), grow(hump(zs, 15.5, 7.0), 0.4)))
     hollow = soft_cut(1.2, lid, soft_both(3, grow(s, -3.0), half((0, 0, 1), h - 4.2)))
@@ -156,7 +157,7 @@ def quantum_bud(m, right=False):
     ring = cut(rod(4.9, -2.7, 2.0), rod(4.9, -2.7, 1.66))
     hole = mat("#020203", rough=0.9)
     return [(body, mat(c, rough=0.25, coat=0.75, grain=0.0), [
-        on("~", ring, mark), on("+", rod(5.9, -14.6, 0.55), hole), on("~", rod(5.6, 5.0, 0.28), hole),
+        on("~", ring, mark, -5.2), on("+", rod(5.9, -14.6, 0.55), hole, -5.2), on("~", rod(5.6, 5.0, 0.28), hole, -5.2),
     ])] + tip(at + axis * 5.6, axis, m.get("tip") or (tone(c, 0.9) if luminance(c) > 0.1 else "#101113"), 1.06)
 
 
@@ -200,7 +201,7 @@ def cmf_bud(m, right=False):
     dark, pale = mat(tone(c, 0.45), rough=0.5), mat(m.get("dot", "#85898f") if luminance(c) < 0.3 else tone(c, 0.72), rough=0.45)
     hole = mat("#060607", rough=0.9)
     return [(body, mat(c, rough=0.40, grain=0.09, coat=0.05), [
-        on("~", cut(rod(x, -10.6, 1.5), rod(x, -10.6, 1.2)), dark), on("+", rod(x, -16.2, 1.45), pale), on("~", rod(x, 6.0, 0.5), hole),
+        on("~", cut(rod(x, -10.6, 1.5), rod(x, -10.6, 1.2)), dark, -5.4), on("+", rod(x, -16.2, 1.45), pale, -5.4), on("~", rod(x, 6.0, 0.5), hole, -5.4),
     ])] + tip(at + axis * 5.8, axis, m.get("tip") or (tone(c, 1.0) if luminance(c) > 0.3 else "#18191b"), 1.0)
 
 
@@ -239,7 +240,7 @@ def nebula_bud(m, right=False):
     hole = mat("#020203", rough=0.9)
     ring = cut(rod(4.45, -14.6, 1.7), rod(4.45, -14.6, 1.42))
     return [(body, mat(c, rough=0.24, coat=0.9), [
-        on("~", rod(4.0, 4.4, 0.45), hole), on("~", ring, steel), ("+", half((0, 0, 1), -20.6), steel),
+        on("~", rod(4.0, 4.4, 0.45), hole, -4.6), on("~", ring, steel, -4.6), ("+", half((0, 0, 1), -20.6), steel),
     ])] + tip(at + axis * 5.8, axis, m.get("tip") or tone(c, 0.9), 1.02)
 
 
@@ -282,7 +283,7 @@ def realme_bud(m, right=False):
     face = mat("#84888e" if dark else tone(c, 1.1), rough=0.28, metal=0.8, skin="spun", axis=(x, -7.6, z))
     hole = mat("#020203", rough=0.9)
     return [(body, mat(c, rough=0.42, grain=0.10, coat=0.05), [
-        on("+", rod(x, z, 4.5), face), on("~", ink([[(x + 1.1, -8.2), (x + 1.25, -9.9)]], 0.85), hole),
+        on("+", rod(x, z, 4.5), face, -4.0), on("~", ink([[(x + 1.1, -8.2), (x + 1.25, -9.9)]], 0.85), hole, -4.0),
     ])] + tip(at + axis * 5.8, axis, m.get("tip") or ("#141416" if dark else tone(c, 0.95)), 1.02)
 
 
