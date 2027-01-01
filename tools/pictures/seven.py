@@ -297,7 +297,7 @@ def realme_bud(m, right=False):
     face = mat("#84888e" if dark else tone(c, 1.1), rough=0.28, metal=0.8, skin="spun", axis=(x, -7.6, z))
     hole = mat("#020203", rough=0.9)
     return [(body, mat(c, rough=0.42, grain=0.10, coat=0.05), [
-        on("+", rod(x, z, 4.5), face, -4.0), on("~", ink([[(x + 1.1, -8.2), (x + 1.25, -9.9)]], 0.85), hole, -4.0),
+        on("+", rod(x, z, 4.5), face, -4.0) if not m.get("plain") else ("~", half((0, 1, 0), -7.0), mat(tone(c, 1.12), rough=0.34, coat=0.3)), on("~", ink([[(x + 1.1, -8.2), (x + 1.25, -9.9)]], 0.85), hole, -4.0),
     ])] + tip(at + axis * 5.8, axis, m.get("tip") or ("#141416" if dark else tone(c, 0.95)), 1.02)
 
 
@@ -410,11 +410,13 @@ def blade_bud(m, right=False):
     at = np.array((-1.2, 2.8, 0.4))
     dome_ = soft_both(1.6, ellipsoid((2.4, 1.0, 2.0), (8.6, 8.2, 8.4)), both(fold((0.62, -0.78, 0.10), 8.0), fold((-0.50, -0.85, 0.12), 4.6)))
     back = blend(1.5, ellipsoid((1.0, 3.2, 1.4), (7.6, 5.8, 7.6)), capsule(at, at + axis * 6.6, 5.4, 4.1))
-    dark = tone(c, 0.96) if luminance(c) > 0.8 else "#2b2d30"
+    if m.get("open_"):
+        back = blend(2.0, ellipsoid((1.0, 3.2, 1.4), (7.6, 5.8, 7.6)), ellipsoid((-3.4, 3.4, 0.2), (6.6, 5.4, 6.2)))
+    dark = tone(c, 0.96) if luminance(c) > 0.8 or m.get("open_") else "#2b2d30"
     metal = _silver(c)
     hole = mat("#050506", rough=0.8)
     return [(blend(1.1, dome_, stem), metal, [on("~", ink([[(x - 0.5, 8.4), (x + 0.5, 8.4)]], 0.8), hole, 0), ("+", half((0, 0, 1), -19.0), mat(tone(c, 0.7), rough=0.35, metal=0.6))]),
-            (back, mat(dark, rough=0.34, coat=0.4), [("+", cylinder(at, at + axis * 30, 3.5, 0.05), mat("#101113", rough=0.5, grain=0.5, skin="fabric"))] if m.get("open_") else [])] + tip(at + axis * 5.8, axis, m.get("tip") or dark, 1.05)[:0 if m.get("open_") else None]
+            (back, mat(dark, rough=0.34, coat=0.4), [("+", cylinder((-3.4, 3.4, 0.2), np.array((-3.4, 3.4, 0.2)) + unit((-0.92, -0.10, -0.34)) * 30, 3.2, 0.05), mat("#101113", rough=0.5, grain=0.5, skin="fabric"))] if m.get("open_") else [])] + tip(at + axis * 5.8, axis, m.get("tip") or dark, 1.05)[:0 if m.get("open_") else None]
 
 
 def blade_case(k):
@@ -491,10 +493,11 @@ def front_case(k):
     gloss = k.get("finish") in ("gloss", "pearl")
     shell_ = mat(tone(c, 1.2) if dark else c, **(dict(rough=0.25, coat=0.7) if gloss else dict(rough=0.44, coat=0.06, grain=0.08)))
     inside = mat(k.get("lining") or ("#1b1c1e" if dark else tone(c, 0.93)), rough=0.38, coat=0.2)
-    places = [on("~", rod(k.get("lamp", (0, 0))[0], zs - k.get("lamp", (0, 5.5))[1], 0.55), glow(k.get("light", "#e8f2ff"), 0.9), -3)]
+    bars = k.get("bars")  # three slanting bars of light
+    places = [on("~", ink([[(x - 0.7, zs - 5.4), (x + 0.3, zs - 3.4)] for x in (-3.2, 0.2, 3.6)], 1.3), glow("#f4f8ff", 1.0), -3)] if bars else [on("~", rod(k.get("lamp", (0, 0))[0], zs - k.get("lamp", (0, 5.5))[1], 0.55), glow(k.get("light", "#e8f2ff"), 0.9), -3)]
     if k.get("name"):
         ink_ = mat(k.get("print") or (tone(c, 0.5) if not dark else "#d6d9dc"), rough=0.35, metal=0.3)
-        places.append(on("~", word(k["name"], (0, k.get("at", -5.0)), k["high"], width=k.get("wide"), weight=k.get("weight", 0.16)), ink_, -3))
+        places.append(on("~", word(k["name"], (k.get("aside", 0), k.get("at", -5.0)), k["high"], width=k.get("wide"), weight=k.get("weight", 0.16)), ink_, -3))
     return clam(s, (w, d, h), zs, shell_, inside, places, 82, (w * 0.46, w * 0.36, d * 0.64, h * 0.52), 2.0, k.get("rise", 0.7))
 
 
@@ -547,8 +550,9 @@ def slab_bud(m, right=False):
     hole = mat("#020203", rough=0.9)
     if m.get("foil"):  # a strip of bright metal let into the bar
         strip = plate((x, -4.8, -8.0), (3.6, 0, 16.0), 9, 3.0, 0.1)
-        return [(blend(0.5, back, bar), mat(c, rough=0.40, coat=0.1, grain=0.05), [on("+", strip, mat(m["foil"], rough=0.26, metal=0.9, grain=0.03), -5.4), on("~", rod(x, 6.0, 0.5), hole, -5)])] + tip(at + axis * 5.8, axis, m.get("tip") or tone(c, 0.96), 1.02)
-    return [(blend(0.5, back, bar), shine, [("~", half((0, 1, 0), -5.0), mat(tone(c, 1.12) if dark else c, rough=0.42, metal=0.25, grain=0.05)), on("~", rod(x, 6.6, 0.5), hole, -5)])] + tip(at + axis * 5.8, axis, m.get("tip") or (tone(c, 0.8) if dark else tone(c, 0.96)), 1.02)
+        return [(blend(0.5, back, bar), mat(c, rough=0.40, coat=0.1, grain=0.05), [on("+", strip, mat(m["foil"], rough=0.30, metal=0.5, grain=0.03), -5.4), on("~", rod(x, 6.0, 0.5), hole, -5)])] + tip(at + axis * 5.8, axis, m.get("tip") or tone(c, 0.96), 1.02)
+    return [(blend(0.5, back, bar), shine, [("~", half((0, 1, 0), -5.0), mat(tone(c, 1.12) if dark else c, **(dict(rough=0.24, coat=0.8, metal=0.3) if m.get("gloss") else dict(rough=0.42, metal=0.25, grain=0.05)))), on("~", rod(x, 6.6, 0.5), hole, -5),
+        *([on("~", word(m["name"], (x, -7.0), 2.3, width=11.5, weight=0.16, down=True, mirrored=right), mat(tone(c, 0.62) if not dark else "#a9adb2", rough=0.3, metal=0.3), -5)] if m.get("name") else [])])] + tip(at + axis * 5.8, axis, m.get("tip") or (tone(c, 0.8) if dark else tone(c, 0.96)), 1.02)
 
 
 # ---- a dull head under a bright stem ---------------------------------------------------------------------------------
@@ -582,7 +586,42 @@ def disc_bud(m, right=False):
     gold = mat(m.get("mic") or "#c08a63", rough=0.30, metal=0.7)
     horn = blend(1.2, cylinder((6.8, -3.4, 6.2), (8.2, -4.4, 7.6), 2.5, 0.6), sphere((6.0, -2.6, 5.4), 2.6))
     dull = mat(c, rough=0.46, grain=0.10)
+    if m.get("small"):  # a low button of a bud, with a slot over the face
+        face = soft_both(1.5, cylinder((0.8, -6.4, 0.6), (0.4, 0.5, 0.4), 8.6, 2.6), sphere((0.6, 11.5, 0.5), 18.4))
+        return [(blend(2.0, back, face), dull, [on("~", ink([[(-1.4, 7.0), (1.6, 7.4)]], 0.8), mat("#050506", rough=0.9), -3)])] + tip(at + axis * 6.0, axis, m.get("tip") or tone(c, 0.95), 1.06)
     return [(blend(0.9, back, face), dull, [on("~", rod(-6.0, -4.2, 0.45), mat("#050506", rough=0.9), -4)]), (horn, gold, [])] + tip(at + axis * 6.0, axis, m.get("tip") or "#1a1b1d", 1.1)
+
+
+# ---- buds with the name on a face of their own ------------------------------------------------------------------------
+
+def oval_bud(m, right=False):
+    """A pebble with an oval face standing a little out of it, and the maker's letters on the face."""
+    c = m["color"]
+    dark = luminance(c) < 0.3
+    c = tone(c, 1.2) if dark else c
+    axis = unit((-0.70, 0.60, -0.38))
+    at = np.array((-2.6, 3.0, -1.8))
+    lean = lambda f: turn(f, (0, 1, 0), 18)
+    back = blend(2.4, lean(ellipsoid((0, 1.4, 0), (8.6, 6.8, 10.0))), capsule(at, at + axis * 6.8, 5.7, 4.3))
+    face = lean(soft_both(1.0, plate((0, -4.0, 0), (6.9, 0, 9.4), 2.8, 6.9, 1.4), sphere((0, 24, 0), 30.6)))
+    shine = mat("#b5b8bc" if dark else tone(c, 0.60), rough=0.28, metal=0.6)
+    name = word(m.get("name", "JBL"), (0, 0.4), 4.3, width=9.2, weight=0.22, mirrored=right)
+    return [(blend(0.5, back, face), mat(c, rough=0.40, grain=0.07, coat=0.08), [on("~", name, shine, -4), on("~", ink([[(4.0, 6.6), (5.2, 5.9)]], 0.8), mat("#050506", rough=0.9), -3)])] + tip(
+        at + axis * 6.0, axis, m.get("tip") or tone(c, 0.9), 1.06)
+
+
+def bar_bud(m, right=False):
+    """A dull ball with a polished bar lying slantwise over its face, which is its button; the maker's letter stands at the bar's end."""
+    c = m["color"]
+    dark = luminance(c) < 0.3
+    c = tone(c, 1.15) if dark else c
+    axis = unit((-0.74, 0.56, -0.38))
+    at = np.array((-2.2, 3.0, -1.6))
+    back = blend(2.4, ellipsoid((0, 1.6, 0), (8.6, 7.0, 8.8)), capsule(at, at + axis * 6.8, 5.7, 4.3))
+    bar = turn(plate((0.6, -4.4, 0), (4.1, 0, 10.0), 3.4, 4.1, 1.3), (0, 1, 0), 34)
+    shine = mat(m.get("print") or ("#c9a25e" if dark else tone(c, 0.5)), rough=0.28, metal=0.6)
+    return [(blend(0.7, back, bar), mat(c, rough=0.42, grain=0.08), [("~", both(grow(bar, 0.08), half((0, 1, 0), -4.0)), mat(c, rough=0.24, coat=0.8)),
+        on("~", word("b", (3.9, 4.2), 3.6, weight=0.17, mirrored=right), shine, -4)])] + tip(at + axis * 6.0, axis, m.get("tip") or tone(c, 0.9), 1.06)
 
 
 # ---- headsets ------------------------------------------------------------------------------------------------------
@@ -671,7 +710,8 @@ def xm_headset(m):
     hole = mat("#050506" if dark else tone(c, 0.4), rough=0.8)
     bow = _arch(67, 78, 14, 0.90)
     bow = np.vstack([bow[0] + (0, 0, -9), bow, bow[-1] + (0, 0, -9)])
-    parts = [(strap(bow, 9.5, 4.6), dull, []), (strap(_arch(62.6, 73.6, 14, 0.90), 8.6, 4.6), soft, [])]
+    broad = m.get("broad", 9.5)
+    parts = [(strap(bow, broad, 4.6), dull, []), (strap(_arch(62.6, 73.6, 14, 0.90), broad - 0.9, 4.6), soft, [])]
     for s in (-1, 1):
         x = s * X
         tilt = lambda f: turn(f, (0, 1, 0), s * 5, (x, 0, Z + 24))
@@ -775,10 +815,10 @@ def disc_headset(m):
         shoulder = soft_both(6, box((x + s * 9.5, 0, Z + gz + 2), (5.6, 15.5, 11), 3.5), both(half(unit((0, 0.62, 0.78)), 0.78 * (Z + gz + 7.0) + 4.4), half(unit((0, -0.62, 0.78)), 0.78 * (Z + gz + 7.0) + 4.4)))
         body = soft_cut(0.6, blend(3, ring, shoulder), put(13.4, 40, gy * 0.845, gz * 0.845, 0.3))
         face = soft_both(0.9, put(8, 17.5, gy * 0.825, gz * 0.825, 1.2), sphere((x - s * 83.0, 0, Z), 100))
-        arm = strap([(s * 67.0, 0, 20), (s * 66.4, 0, 4), (x + s * 11, 0, Z + gz + 3)], 7.0, 2.6)
-        name = _sided(s, both(word(m.get("name", "JBL"), (0, 0), 12.5, width=m.get("wide", 24), weight=0.235), half((0, 1, 0), -62)), 0, 0, Z)
+        arm = strap([(s * 67.0, 0, 20), (s * 66.4, 0, 4), (x + s * 11, 0, Z + gz + 3)], m.get("arm_", 7.0), 2.6)
+        name = _sided(s, both(word(m.get("name", "JBL").replace("none", "o"), (0, 0), m.get("high", 12.5), width=m.get("wide", 24), weight=0.235), half((0, 1, 0), -62)), 0, 0, Z)
         parts.append((tilt(body), dull, [("~", tilt(put(4.0, 4.5, 90, 90, 0.1)), hole)]))
-        parts.append((tilt(face), mat(tone(c, 1.06), rough=0.42, grain=0.10), [("~", tilt(name), shine)]))
+        parts.append((tilt(face), mat(tone(c, 1.06), rough=0.42, grain=0.10), [("~", tilt(name), shine)] if m.get("name", "JBL") != "none" else []))
         parts.append((arm, mat(tone(c, 0.9), rough=0.40, coat=0.1, grain=0.05), []))
         _cups(parts, s, tilt, put, soft, inner, gy - 1, gz - 1, n)
     return parts
@@ -821,8 +861,8 @@ def max_headset(m):
 
 
 BUD = {"paradox": paradox_bud, "quantum": quantum_bud, "cmf": cmf_bud, "nebula": nebula_bud, "realme": realme_bud,
-       "airpro": airpro_bud, "airfour": airfour_bud, "blade": blade_bud, "egg": egg_bud, "xm": xm_bud, "slab": slab_bud, "leaf": leaf_bud, "disc": disc_bud}
+       "airpro": airpro_bud, "airfour": airfour_bud, "blade": blade_bud, "egg": egg_bud, "xm": xm_bud, "slab": slab_bud, "leaf": leaf_bud, "disc": disc_bud, "oval": oval_bud, "bar": bar_bud}
 CASE = {"paradox": paradox_case, "quantum": quantum_case, "cmf": cmf_case, "nebula": nebula_case, "realme": realme_case,
-        "airpro": airpro_case, "airfour": airfour_case, "blade": blade_case, "egg": square_case, "xm": xm_case, "disc": xm_case, "slab": square_case, "leaf": square_case, "front": front_case}
+        "airpro": airpro_case, "airfour": airfour_case, "blade": blade_case, "egg": square_case, "xm": xm_case, "disc": xm_case, "slab": square_case, "leaf": square_case, "front": front_case, "oval": front_case, "bar": front_case}
 WORN = {"bose": bose_headset, "modern": modern_headset, "xm": xm_headset, "fork": fork_headset,
         "tongue": tongue_headset, "disc": disc_headset, "max": max_headset}

@@ -56,7 +56,7 @@ grow -1.2 #24
 turn 1 0 0 -72 0 22.016 -1 #46
 materials
 #f0efeb plastic .4 0 .1 0 0 .05 0
-#9ea3a8 plastic .26 .9 0 0 0 .03 0
+#9ea3a8 plastic .3 .5 0 0 0 .03 0
 #020203 plastic .9 0 0 0 0 0 0
 #e6e5e1 rubber .46 0 0 .55 0 .05 0
 #3a3e43 mesh .42 .8 0 0 0 .1 0 -.846 .464 -.262

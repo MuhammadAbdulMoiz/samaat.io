@@ -670,6 +670,17 @@ for id, made, more in (
     ("realme.buds-t300", "leaf", dict(stand=(14, -1, 30, 6, -8), seat=9, case=dict(made="front", size=(31.5, 23.0, 13.4), cut=(6.5, 17.5, 9.5), name="realme", high=5.4, wide=16.5, at=-5.0))),
     ("sony.wf-1000xm4", "disc", dict(stand=(14, -1, 26, 6, -8), seat=7)),
     ("nothing.cmf-buds-pro-2", "cmf", dict(stand=(15, -1, 48, 3, -10))),
+    ("realme.buds-t110", "realme", dict(stand=(14, -1, 30, 7, -8), seat=10, plain=True, case=dict(made="front", size=(32.0, 24.5, 14.6), cut=(7.6, 0, 2.5), name="realme", high=4.0, wide=13.0, at=0.5, lamp=(0, 20), light="#58ff5a", rise=0.9))),
+    ("oneplus.nord-buds-3-pro", "leaf", dict(stand=(14, -1, 30, 6, -8), seat=10, steel=0.1, case=dict(made="front", size=(32.0, 24.0, 14.0), cut=(7.0, 0, 2.6), name="ONEPLUS", high=3.2, wide=17.5, weight=0.2, at=0.5, lamp=(0, 15), light="#58ff5a"))),
+    ("jbl.tune-buds", "oval", dict(stand=(14, -1, 30, 6, -8), seat=9, case=dict(size=(32.0, 24.0, 15.0), cut=(7.0, 17.0, 11.0), name="JBL", high=7.0, wide=14.5, weight=0.22, at=-9.0, bars=True))),
+    ("jbl.wave-buds-2", "oval", dict(stand=(14, -1, 30, 6, -8), seat=7, case=dict(size=(31.0, 20.0, 15.0), cut=(6.0, 19.0, 11.0), name="JBL", high=7.0, wide=14.0, weight=0.22, at=-7.0))),
+    ("google.pixel-buds-pro-2", "disc", dict(stand=(14, -1, 32, 6, -8), seat=12, small=True, case=dict(made="front", size=(31.6, 25.0, 12.5), cut=(9.5, 0, 2.35), lining="#1c1d1f", rise=0.5))),
+    ("beats.studio-buds-plus", "bar", dict(stand=(15, -1, 31, 6, -8), seat=9, case=dict(size=(36.0, 25.5, 12.8), cut=(7.5, 0, 2.6), name="b", high=7.6, weight=0.17, at=-3.5, lamp=(0, 20.5)))),
+    ("huawei.freebuds-6i", "slab", dict(stand=(14, -1, 30, 6, -8), seat=10, name="HUAWEI", gloss=True, case=dict(made="front", size=(31.0, 24.0, 13.3), cut=(7.0, 0, 2.5)))),
+    ("sony.wh-1000xm6", "xm", dict(yaw=-46, broad=12.0)),
+    ("soundcore.space-one", "disc", dict(yaw=-50, cups=(37, 41, 2.15), name="none", arm_=9.0)),
+    ("beats.studio-pro", "disc", dict(yaw=-50, cups=(37, 42, 2.15), name="b", high=17.0, wide=10.0, arm_=11.5)),
+    ("beats.solo-4", "disc", dict(yaw=-50, cups=(33, 35, 2.05), name="b", high=15.0, wide=9.0, arm_=11.0)),
 ):
     its = more.pop("case", {})
     M[id].update(made=made, **more)
