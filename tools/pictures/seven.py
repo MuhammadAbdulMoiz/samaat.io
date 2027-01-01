@@ -634,8 +634,8 @@ def oval_bud(m, right=False):
     back = blend(2.4, lean(ellipsoid((0, 1.4, 0), (8.6, 6.8, 10.0))), capsule(at, at + axis * 6.8, 5.7, 4.3))
     face = lean(soft_both(1.0, plate((0, -4.0, 0), (6.9, 0, 9.4), 2.8, 6.9, 1.4), sphere((0, 24, 0), 30.6)))
     shine = mat("#b5b8bc" if dark else tone(c, 0.60), rough=0.28, metal=0.6)
-    name = word(m.get("name", "JBL"), (0, 0.4), 4.3, width=9.2, weight=0.22, mirrored=right)
-    return [(blend(0.5, back, face), mat(c, rough=0.40, grain=0.07, coat=0.08), [on("~", name, shine, -4), on("~", ink([[(4.0, 6.6), (5.2, 5.9)]], 0.8), mat("#050506", rough=0.9), -3)])] + tip(
+    name = word(m.get("name", "JBL"), (0, 0.4), m.get("high", 4.3), width=m.get("wide", 9.2), weight=0.22, mirrored=right)
+    return [(blend(0.5, back, face), mat(c, rough=0.40, grain=0.07, coat=0.08), [*([] if m.get("name") == "none" else [on("~", name, shine, -4)]), on("~", ink([[(4.0, 6.6), (5.2, 5.9)]], 0.8), mat("#050506", rough=0.9), -3)])] + tip(
         at + axis * 6.0, axis, m.get("tip") or tone(c, 0.9), 1.06)
 
 
