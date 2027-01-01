@@ -326,6 +326,23 @@ public sealed class ShapeField
                 break;
             }
 
+            case ShapeKind.Ink: // half a line's width, the box around all of them, and the lines: seen from the front, as deep as one likes
+            {
+                var map = InkMap.Of(k);
+                Span<float> far = stackalloc float[Vector<float>.Count];
+                for (var i = 0; i < count; i++)
+                {
+                    for (var lane = 0; lane < far.Length; lane++)
+                    {
+                        far[lane] = map.At(x[i][lane], z[i][lane]);
+                    }
+
+                    to[i] = new Vector<float>(far);
+                }
+
+                break;
+            }
+
             case ShapeKind.Cylinder: // a, b, radius, edge
             {
                 var (a, b) = (new Vector3(k[0], k[1], k[2]), new Vector3(k[3], k[4], k[5]));

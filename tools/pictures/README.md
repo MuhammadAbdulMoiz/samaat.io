@@ -31,3 +31,12 @@ It needs Python 3.13 with `bpy` (Blender as a module, 5.3), `scikit-image` and `
 | `reference.py` | Distances the app must work out as well, for `SolidTests` |
 
 The app's files are WebP: 336 px for a bud or a case, 512 px for the whole.
+
+## The models measured one by one
+
+`seven.py` holds the models that were measured from pictures of the real thing, each with functions of its own; `models.py` says which (`made`). The app draws their still pictures too, without Blender:
+
+    python recipes.py nothing.cmf-buds
+    python stills.py nothing.cmf-buds
+
+Why, and what was used: [docs/decisions/2027-01-01-seven-models.md](../../docs/decisions/2027-01-01-seven-models.md).

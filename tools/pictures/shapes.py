@@ -1,6 +1,7 @@
 """Samaat's own earbuds, cases, headsets and neckbands, described by a few words and measures per model.
 
 These are drawings of a kind of earbud, not copies of a product: no logos, no lettering, no traced outlines.
+The models that were measured one by one, with the maker's name on them, are in seven.py.
 Every function returns a list of parts: (shape, material). The left piece is modelled; the right one is its mirror image.
 """
 import numpy as np
@@ -356,6 +357,9 @@ def wells_of(w, h, d, z):
 
 def case_parts(k, opened=False):
     """A charging case, closed or with its lid up. form: pebble, box, tall, disc, tube."""
+    if k.get("made"):
+        import seven
+        return seven.CASE[k["made"]](k)
     if k.get("opening") == "book":
         return book_case(k)
     form, c, fin = k.get("form", "pebble"), k["color"], k.get("finish", "satin")
@@ -490,6 +494,9 @@ def book_case(k):
 
 def headset(m):
     """Over the ears. cup: oval, round, tall, square; band: slim, wide, frame."""
+    if m.get("made"):
+        import seven
+        return seven.WORN[m["made"]](m)
     c, fin = m["color"], m.get("finish", "matte")
     cup = m.get("cup", "oval")
     ry, rz, n = {"oval": (32, 39, 2.3), "round": (36, 36, 2.0), "tall": (29, 42, 2.8), "square": (32, 38, 3.8), "small": (27, 27, 2.0), "smalloval": (26, 31, 2.4)}[cup]
@@ -628,4 +635,7 @@ def bone(m):
 
 def bud(m, right=False):
     """The parts of the left bud; with right, the same shapes with the right one's marks (the studio mirrors them)."""
+    if m.get("made"):
+        import seven
+        return seven.BUD[m["made"]](m, right)
     return joined(BUDS[m["kind"]](m, right))

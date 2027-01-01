@@ -19,7 +19,7 @@ SHAPES = [
     sdf.capsule((-3, 0, 4), (2, 1, -7), 3, 2), sdf.capsule((-3, 0, 4), (2, 1, -7), 3), sdf.cylinder((-4, 0, 0), (5, 1, 2), 4, 0.8),
     sdf.torus((0, 0, 0), (0, 0.6, 0.8), 7, 1.5), sdf.path([(-6, 0, 0), (0, 3, 2), (6, 0, 5)], 1.4), sdf.path([(-6, 0, 0), (0, 3, 2), (6, 0, 5)], 1, [1, 2, 1.5]),
     sdf.half((0.6, 0, 0.8), 2), sdf.dome((-2, 0, 0), (0.6, 0.8, 0), 1.1, 0.9),
-    sdf.strap([(-8, 0, 0), (-4, 0, 7), (4, 0, 7), (8, 0, 0)], 3, 1), sdf.earcup((0, 0, 0), 4, 7, 9, 1.5, 2.6),
+    sdf.strap([(-8, 0, 0), (-4, 0, 7), (4, 0, 7), (8, 0, 0)], 3, 1), sdf.earcup((0, 0, 0), 4, 7, 9, 1.5, 2.6), sdf.ink([[(-5, 0), (0, 6), (5, 0)], [(-3, 2), (3, 2)]], 1.2),
     sdf.union(BALL, BOX), sdf.blend(3, BALL, BOX), sdf.both(BALL, BOX), sdf.cut(BOX, BALL), sdf.soft_cut(1.2, BOX, BALL), sdf.soft_both(1.2, BOX, BALL),
     sdf.grow(BOX, 1.5), sdf.shell(BOX, 1), sdf.outside(BALL, 0.5), sdf.ribs(BOX, (0.8, 0, -0.6), 6.2, 0.75, (0, -3, 0), 6),
     sdf.move(BOX, (3, -2, 1)), sdf.turn(BOX, (1, 0.2, 0), 35, (0, 2, 1)), sdf.flip(BALL), sdf.squash(BALL, 0.7),

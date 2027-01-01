@@ -56,6 +56,26 @@ public class SolidTests
     private static Func<int, int, uint> Frame((uint[] Pixels, int Width, int Height, int Left, int Top) drawn) =>
         (x, y) => drawn.Pixels[((y + drawn.Top) * drawn.Width) + x + drawn.Left];
 
+    /// <summary>A name on a model: on its lines, beside them and far off, and a broken one is refused instead of read past its end.</summary>
+    [Fact]
+    public void Lettering_IsWhereItsLinesAre()
+    {
+        static ShapeRecipe Read(string ink) => ShapeRecipe.Read(new StringReader($"samaat-shape 1\nview bud 0 0 1\nstudio 2\ncells 100\n{ink}\nmaterials\n#ffffff plastic .4 0 0 0 0 0 0\npieces\nlook - 1 1\nleft 0/0\n"));
+        // An L of lines 0.4 wide: down from (0, 4) to the corner at (0, 0), and on to (3, 0)
+        var recipe = Read("ink .2 0 0 3 4 3 0 4 0 0 3 0");
+        Assert.Equal((2, 100), (recipe.Studio, recipe.Cells));
+        var field = new ShapeField(recipe.Steps, 0);
+        var scratch = field.NewScratch();
+        float At(float x, float z) => field.At(new Vector3(x, -7, z), scratch);
+        Assert.Equal(-0.2f, At(0, 2), 0.03f);
+        Assert.Equal(0.8f, At(1, 2), 0.03f);
+        Assert.Equal(0, At(2, 0.2f), 0.03f);
+        Assert.InRange(At(30, 2), 20, 30);
+
+        Assert.Throws<FormatException>(() => Read("ink .2 0 0 3 4 9 0 4 0 0 3 0"));
+        Assert.Throws<FormatException>(() => Read("ink .2 0 0 3 4"));
+    }
+
     [Fact]
     public void EveryModel_HasAShape_WithEveryColourAndPieceOfItsPictures()
     {
@@ -140,17 +160,20 @@ public class SolidTests
         }
     }
 
-    /// <summary>What a slow phone has to work out for every drawing: a third of the corners or less, and nothing of the shape gone.</summary>
-    [Fact]
-    public void Simpler_ItHasFarFewerCorners_InTheSamePlace()
+    /// <summary>What a slow phone has to work out for every drawing: a third of the corners or less, and nothing of the shape gone.
+    /// A model with small works behind clear plastic keeps more of them, or they would be gone: less than half.</summary>
+    [Theory]
+    [InlineData("nothing.ear-stick", 3)]
+    [InlineData("nothing.ear-3", 2)]
+    public void Simpler_ItHasFarFewerCorners_InTheSamePlace(string model, int fewer)
     {
-        var recipe = Read(Db.Profiles.Single(p => p.Id == "nothing.ear-3").Shape!);
+        var recipe = Read(Db.Profiles.Single(p => p.Id == model).Shape!);
         var mesh = ShapeMesh.Build(recipe, recipe.Looks[""].Pieces[ShapeRecipe.Left], 72)!;
         var cell = mesh.Size / 72;
 
         var simpler = mesh.Simpler(cell);
 
-        Assert.True(simpler.Points.Length * 3 < mesh.Points.Length, $"{simpler.Points.Length} of {mesh.Points.Length}");
+        Assert.True(simpler.Points.Length * fewer < mesh.Points.Length, $"{simpler.Points.Length} of {mesh.Points.Length}");
         Assert.InRange(simpler.Size, mesh.Size - cell, mesh.Size);
         Assert.Equal(mesh.PartOf.Distinct(), simpler.PartOf.Distinct());
         Assert.Equal(mesh.PartOf[mesh.ClearFrom..].Distinct(), simpler.PartOf[simpler.ClearFrom..].Distinct()); // clear parts still come last

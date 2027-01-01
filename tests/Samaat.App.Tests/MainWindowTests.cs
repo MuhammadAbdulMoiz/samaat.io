@@ -251,6 +251,13 @@ public class MainWindowTests
             SettleAnimations();
             SettleAnimations(); // the stage's own movements at the start take up to 0.9 s
             var before = Png(window);
+            for (var (tries, still) = (0, false); tries < 20 && !still; tries++) // until the 3D models are built and in place
+            {
+                await Task.Delay(TimeSpan.FromSeconds(0.5));
+                SettleAnimations();
+                var now = Png(window);
+                (still, before) = (now.AsSpan().SequenceEqual(before), now);
+            }
 
             await Task.Delay(TimeSpan.FromSeconds(2.5)); // longer than the simulator's 2 s battery tick
             Dispatcher.UIThread.RunJobs();

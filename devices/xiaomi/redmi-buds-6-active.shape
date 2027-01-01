@@ -2,68 +2,81 @@ samaat-shape 1
 view bud -20 9 .94
 view case -24 20 .94
 view whole -20 14 .92
-stand 14 -1 19.68 7 -9
-seat 9.68
-ellipsoid -10.4 -3.4 2.2 4.4 3.6 3.9
-ellipsoid -.6 .6 0 8.4 7.4 8.8
-ellipsoid -6.2 -1.6 1 6.4 5.8 6.2
-box 4.2 -.6 -6.25 3.5 2.838 12.75 2.7
-blend 5 #1 #2 #3
-grow .35 #4
-both #0 #5
-box 4.2 -6 3.8 .7 6 2 .65
-slab2 0 0 0 24.5 0 24 11.5 3.4 6
-half 0 0 1 7.4
-soft_both .9 #8 #9
-grow -2 #8
-half 0 0 -1 -6.68
-both #11 #12
-soft_cut .5 #10 #13
-ellipsoid -10.29 0 8.68 8.085 7.13 10.08
-ellipsoid 10.29 0 8.68 8.085 7.13 10.08
-union #15 #16
-soft_cut .8 #14 #17
-box 0 -11.5 .48 1.3 11.5 .42 .4
-grow -2.15 #8
-half 0 0 -1 -7.96
-soft_both .9 #8 #21
-grow -2.9 #8
-half 0 0 1 19
-soft_both 3 #23 #24
-soft_cut .5 #22 #25
-turn 1 0 0 -78 0 9.89 7.68 #26
-grow -1.85 #8
-turn 1 0 0 -78 0 9.89 7.68 #28
-cylinder -11.89 0 -1.92 -11.89 0 -.48 .7 .1
-cylinder -8.69 0 -1.92 -8.69 0 -.48 .7 .1
-cylinder 8.69 0 -1.92 8.69 0 -.48 .7 .1
-cylinder 11.89 0 -1.92 11.89 0 -.48 .7 .1
+stand 13 -1 31 6 -8
+seat 13
+studio 2
+cells 100
+ellipsoid 1.8 1.8 .8 8.4 7.2 8.4
+ellipsoid -2.6 2.2 -.2 7 6 6.6
+blend 2.4 #0 #1
+plate 4 -4.8 -8 4.7 0 15.6 3 4.7 1.5
+sphere 4 18 -8 29.8
+soft_both .9 #3 #4
+blend .5 #2 #5
+plate 4 -4.8 -8 3.6 0 16 9 3 .1
+half 0 1 0 -5.4
+both #7 #8
+cylinder 4 -40 6 4 40 6 .5 .02
+half 0 1 0 -5
+both #10 #11
+cylinder -2.6 2.2 -.2 -30.595 -.843 -10.546 3.5 .05
+plate 0 0 0 25.5 0 25.5 11.8 9 4
+turn 1 0 0 90 0 0 0 #14
+grow -2.05 #15
+half 0 0 1 1.8
+soft_both .7 #16 #17
+ellipsoid -10.965 -.3 1.98 9.435 12.75 9.5
+ellipsoid 10.965 -.3 1.98 9.435 12.75 9.5
+union #19 #20
+soft_cut .9 #18 #21
+half 0 0 1 1
+soft_both .6 #15 #23
+grow -2 #15
+cut #24 #25
+cylinder 0 -40 -3.2 0 40 -3.2 .55 .02
+half 0 1 0 -15
+both #27 #28
+half 0 0 -1 -1.3
+soft_both .6 #15 #30
+grow -2.3 #15
+half 0 0 1 8.2
+soft_both 3 #32 #33
+soft_cut 1.2 #31 #34
+turn 1 0 0 -72 0 21.93 1 #35
+grow -1.2 #15
+turn 1 0 0 -72 0 21.93 1 #37
 materials
-#3a3e43 mesh .42 .8 0 0 0 .1 0 -.846 -.453 .282
-#222327 plastic .3 0 1 0 0 .012 0
-#34383d mesh .42 .8 0 0 0 .1 0 0 -1 0
-#222327 plastic .52 0 0 0 0 .24 0
-#dfe8d8 plastic .3 0 0 0 0 0 1
-#1c1e21 plastic .4 0 .14 0 0 .13 0
-#c9a869 metal .3 1 0 0 0 .05 0
-#f1f1ee plastic .3 0 1 0 0 .012 0
-#5b6066 mesh .42 .8 0 0 0 .1 0 0 -1 0
-#f1f1ee plastic .52 0 0 0 0 .24 0
-#e6e7e4 plastic .4 0 .14 0 0 .13 0
-#8fb3da plastic .3 0 1 0 0 .012 0
-#8fb3da plastic .52 0 0 0 0 .24 0
-#ecc3c8 plastic .3 0 1 0 0 .012 0
-#ecc3c8 plastic .52 0 0 0 0 .24 0
+#2c2d32 plastic .4 0 .1 0 0 .05 0
+#aeb3b8 plastic .3 .5 0 0 0 .03 0
+#020203 plastic .9 0 0 0 0 0 0
+#101113 fabric .5 0 0 0 0 .5 0
+#1b1c1e plastic .42 0 .15 0 0 0 0
+#282a2e plastic .3 0 .25 0 0 .03 0
+#ff5a4a plastic .3 0 0 0 0 0 .7
+#c5cacf plastic .14 0 .9 0 0 0 0
+#f1f1ee plastic .4 0 .1 0 0 .05 0
+#d8d8d6 plastic .42 0 .15 0 0 0 0
+#f1f1ee plastic .3 0 .25 0 0 .03 0
+#8fb3da plastic .4 0 .1 0 0 .05 0
+#80a1c4 plastic .42 0 .15 0 0 0 0
+#8fb3da plastic .3 0 .25 0 0 .03 0
+#ecc3c8 plastic .4 0 .1 0 0 .05 0
+#d4afb4 plastic .42 0 .15 0 0 0 0
+#ecc3c8 plastic .3 0 .25 0 0 .03 0
 pieces
 look - .138 .138
-left 6/0 4/1+7/2
-case 18/3+19/4~20/5 27/3~29/5 30/6 31/6 32/6 33/6
+left 6/0+9/1~12/2+13/3
+right 6/0+9/1~12/2+13/3
+case 22/4 26/5~29/6 36/7~38/4
 look white .944 .944
-left 6/0 4/7+7/8
-case 18/9+19/4~20/10 27/9~29/10 30/6 31/6 32/6 33/6
+left 6/8+9/1~12/2+13/3
+right 6/8+9/1~12/2+13/3
+case 22/9 26/10~29/6 36/7~38/9
 look blue .683 .683
-left 6/0 4/11+7/8
-case 18/12+19/4~20/10 27/12~29/10 30/6 31/6 32/6 33/6
+left 6/11+9/1~12/2+13/3
+right 6/11+9/1~12/2+13/3
+case 22/12 26/13~29/6 36/7~38/12
 look pink .8 .8
-left 6/0 4/13+7/8
-case 18/14+19/4~20/10 27/14~29/10 30/6 31/6 32/6 33/6
+left 6/14+9/1~12/2+13/3
+right 6/14+9/1~12/2+13/3
+case 22/15 26/16~29/6 36/7~38/15

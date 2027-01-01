@@ -75,7 +75,7 @@ GPL-3.0 makes the phone app eligible for F-Droid (not pursued here).
 - Contributions are accepted under GPL-3.0-or-later (inbound = outbound; no CLA).
 - Code from GPL-3.0, MIT, BSD and Apache-2.0 projects may be ported, with the provenance header and a notices entry; the build checks both.
 - AGPL-3.0 and GPL-2.0-only code is read for behaviour only. Vendor code never.
-- No names, logos, fonts or icons from other projects or vendors; "works with <model>" wording.
+- No names, logos, fonts or icons from other projects or vendors; "works with <model>" wording. One exception since 2027-01-01: [the maker's name on the model drawings](2027-01-01-seven-models.md), in plain lettering.
 
 ## What's left
 
