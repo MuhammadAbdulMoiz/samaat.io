@@ -123,7 +123,7 @@ materials
 #d1cfca leather .5 0 0 0 0 .13 0
 #51504e plastic .8 0 0 0 0 0 0
 #686765 plastic .4 .2 0 0 0 0 0
-#d6d4cf plastic .32 .7 .2 0 0 0 0
+#d6d4cf plastic .38 .45 .1 0 0 0 0
 #8b8a87 fabric .9 0 0 0 0 .4 0
 #748979 plastic .32 0 .14 0 0 .06 0
 #4d5b51 leather .5 0 0 0 0 .13 0
@@ -135,25 +135,25 @@ materials
 #b1a6c2 leather .5 0 0 0 0 .13 0
 #44404b plastic .8 0 0 0 0 0 0
 #585361 plastic .4 .2 0 0 0 0 0
-#b5aac6 plastic .32 .7 .2 0 0 0 0
+#b5aac6 plastic .38 .45 .1 0 0 0 0
 #766f81 fabric .9 0 0 0 0 .4 0
 #cdbba3 plastic .32 0 .14 0 0 .06 0
 #b8a892 leather .5 0 0 0 0 .13 0
 #474139 plastic .8 0 0 0 0 0 0
 #5c5449 plastic .4 .2 0 0 0 0 0
-#bcac95 plastic .32 .7 .2 0 0 0 0
+#bcac95 plastic .38 .45 .1 0 0 0 0
 #7b7061 fabric .9 0 0 0 0 .4 0
 #e2b9bd plastic .32 0 .14 0 0 .06 0
 #cba6aa leather .5 0 0 0 0 .13 0
 #4f4042 plastic .8 0 0 0 0 0 0
 #655355 plastic .4 .2 0 0 0 0 0
-#cfaaad plastic .32 .7 .2 0 0 0 0
+#cfaaad plastic .38 .45 .1 0 0 0 0
 #876f71 fabric .9 0 0 0 0 .4 0
 #8c9096 plastic .32 0 .14 0 0 .06 0
 #7e8187 leather .5 0 0 0 0 .13 0
 #313234 plastic .8 0 0 0 0 0 0
 #3f4043 plastic .4 .2 0 0 0 0 0
-#80848a plastic .32 .7 .2 0 0 0 0
+#80848a plastic .38 .45 .1 0 0 0 0
 #54565a fabric .9 0 0 0 0 .4 0
 pieces
 look - .138 .138

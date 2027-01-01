@@ -499,6 +499,10 @@ def front_case(k):
     inside = mat(k.get("lining") or ("#1b1c1e" if dark else tone(c, 0.93)), rough=0.38, coat=0.2)
     bars = k.get("bars")  # three slanting bars of light
     places = [on("~", ink([[(x - 0.7, zs - 5.4), (x + 0.3, zs - 3.4)] for x in (-3.2, 0.2, 3.6)], 1.3), glow("#f4f8ff", 1.0), -3)] if bars else [on("~", rod(k.get("lamp", (0, 0))[0], zs - k.get("lamp", (0, 5.5))[1], 0.55), glow(k.get("light", "#e8f2ff"), 0.9), -3)]
+    if k.get("screen"):  # a dark touch screen with three round keys
+        lit = mat("#f2f4f6", rough=0.4) | {"glow": 0.5}
+        places = [on("+", plate((0, 0, -0.5), (16.5, 0, 9.0), 40, 2.6, 0.1), mat("#060708", rough=0.14, coat=0.9), -3),
+                  on("~", union(rod(-9.0, -3.0, 3.1), *[cut(rod(a, -3.0, 3.1), rod(a, -3.0, 2.75)) for a in (0, 9.0)], ink([[(-13.5, 5.6), (-5.0, 5.6)], [(9, 5.6), (13.0, 5.6)]], 0.55)), lit, -3)]
     if k.get("badge"):  # a pill under the lid with a line of light in it
         places = [on("+", ink([[(-4.6, zs - 4.6), (4.6, zs - 4.6)]], 4.4), mat(tone(c, 1.08), rough=0.3, coat=0.4), -3), on("~", ink([[(-3.9, zs - 4.6), (3.9, zs - 4.6)]], 1.0), glow("#f4f8ff", 1.0), -3)]
     if k.get("line"):
@@ -667,6 +671,26 @@ def window_bud(m, right=False):
         at + axis * 5.8, axis, m.get("tip") or tone(c, 0.94), 1.04)
 
 
+def tablet_bud(m, right=False):
+    """A rounded body under a tall glossy tablet that narrows downwards, the maker's name up its middle, and a soft band round the back."""
+    c = m["color"]
+    dark = luminance(c) < 0.3
+    c = tone(c, 1.2) if dark else c
+    axis = unit((-0.80, 0.50, -0.20))
+    at = np.array((-1.8, 2.8, 1.6))
+    lean = lambda f: turn(f, (0, 1, 0), 10, (1.5, 0, 0))
+    back = blend(2.6, ellipsoid((0.6, 1.6, 2.4), (8.4, 6.8, 8.6)), capsule(at, at + axis * 6.8, 5.6, 4.2))
+    slab_ = plate((1.8, -4.2, -2.4), (6.0, 0, 13.0), 3.0, 5.6, 1.7)
+    slab_ = soft_both(1.4, slab_, both(half(unit((1, 0, -0.10)), 1.8 + 5.7), half(unit((-1, 0, -0.10)), -1.8 + 5.7)))
+    slab_ = lean(soft_both(1.0, slab_, sphere((1.8, 30, -2.0), 37.0)))
+    pale = mat("#a9adb2" if dark else tone(c, 0.70), rough=0.35, metal=0.4)
+    wing_ = blend(1.0, torus((0.4, 3.4, 2.4), (0, 1, 0), 7.6, 1.5), capsule((1.0, 3.4, 10.0), (3.0, 3.6, 12.4), 2.2, 1.5))
+    return [(blend(1.4, back, slab_), mat(c, rough=0.36, coat=0.3, grain=0.03), [
+        ("~", both(grow(slab_, 0.06), half((0, 1, 0), -5.6)), mat(tone(c, 0.94), rough=0.20, coat=0.9, metal=0.2)),
+        on("~", lean(word("BOSE", (1.8, -2.6), 2.7, width=11.0, weight=0.18, down=True, mirrored=right, slant=0.2)), pale, -5)]),
+        (wing_, silicone(tone(c, 0.95)), [])] + tip(at + axis * 6.0, axis, m.get("tip") or tone(c, 0.9), 1.08)
+
+
 def bar_bud(m, right=False):
     """A dull ball with a polished bar lying slantwise over its face, which is its button; the maker's letter stands at the bar's end."""
     c = m["color"]
@@ -701,7 +725,7 @@ def bose_headset(m):
         c = "#262325"  # its black is a warm one
     X, Z = 51, -50
     satin, soft = mat(tone(c, 1.35) if dark else c, rough=0.32, coat=0.14, grain=0.06), mat(tone(c, 0.9), rough=0.5, grain=0.13, skin="leather")
-    shine = mat(tone(c, 2.1) if dark else tone(c, 0.92), rough=0.32, metal=0.7, coat=0.2)
+    shine = mat(tone(c, 2.1) if dark else tone(c, 0.92), rough=0.32 if dark else 0.38, metal=0.7 if dark else 0.45, coat=0.2 if dark else 0.1)
     hole = mat("#050506" if dark else tone(c, 0.35), rough=0.8)
     name = mat("#d5d8dc" if dark else tone(c, 0.45), rough=0.4, metal=0.2)
     parts = [(strap(_arch(69, 76, 18, 0.97), 14.0, 3.9), satin, []),
@@ -776,10 +800,10 @@ def xm_headset(m):
         cup = blend(5, put(1, 9, 36.5, 43.5, 4), put(1, 22.5, 34, 40.5, 13))
         stalk = union(capsule((s * 66.4, 0, 16), (s * 69.4, 0, -6), 3.9), capsule((s * 69.4, 0, -6), (s * 71.4, 0, Z + 19), 3.9))
         stalk = blend(1.0, stalk, squash(capsule((s * 66.2, 0, 20), (s * 67.0, 0, 10), 5.6, 5.2), 1.0))
-        name = _sided(s, both(word("SONY", (0, 0), 3.4, width=13.5, weight=0.19, down=True), half((0, 1, 0), -70)), x, 0, Z + 27)
+        name = _sided(s, both(word(m.get("name", "SONY").replace("none", "o"), (0, 0), 3.4, width=13.5, weight=0.19, down=True), half((0, 1, 0), -70)), x, 0, Z + 27)
         vents = tilt(union(*[sphere((x + s * 10, y, Z - 41), 1.2) for y in (-7, 7)]))
         parts.append((tilt(cup), dull, [("~", tilt(put(4.2, 4.7, 60, 60, 0.1)), hole), ("~", vents, gold)]))
-        parts.append((stalk, mat(tone(m.get("armc") or c, 1.0), rough=0.40, coat=0.1, grain=0.05), [("~", name, gold)]))
+        parts.append((stalk, mat(tone(m.get("armc") or c, 1.0), rough=0.40, coat=0.1, grain=0.05), [("~", name, gold)] if m.get("name") != "none" else []))
         pad = soft_cut(4, put(-15, 1.6, 37.5, 44.5, 8, 2.3), put(-30, 0.5, 18, 26, 5, 2.4))
         parts.append((tilt(pad), soft, []))
         parts.append((tilt(put(-7, 0.4, 21, 29, 1, 2.3)), mat("#0d0e10" if dark else tone(c, 0.6), rough=0.9, grain=0.4, skin="fabric"), []))
@@ -970,8 +994,8 @@ def puck_headset(m):
 
 
 BUD = {"paradox": paradox_bud, "quantum": quantum_bud, "cmf": cmf_bud, "nebula": nebula_bud, "realme": realme_bud,
-       "airpro": airpro_bud, "airfour": airfour_bud, "blade": blade_bud, "egg": egg_bud, "xm": xm_bud, "slab": slab_bud, "leaf": leaf_bud, "disc": disc_bud, "oval": oval_bud, "bar": bar_bud, "button": button_bud, "window": window_bud}
+       "airpro": airpro_bud, "airfour": airfour_bud, "blade": blade_bud, "egg": egg_bud, "xm": xm_bud, "slab": slab_bud, "leaf": leaf_bud, "disc": disc_bud, "oval": oval_bud, "bar": bar_bud, "button": button_bud, "window": window_bud, "tablet": tablet_bud}
 CASE = {"paradox": paradox_case, "quantum": quantum_case, "cmf": cmf_case, "nebula": nebula_case, "realme": realme_case,
-        "airpro": airpro_case, "airfour": airfour_case, "blade": blade_case, "egg": square_case, "xm": xm_case, "disc": xm_case, "slab": square_case, "leaf": square_case, "front": front_case, "oval": front_case, "bar": front_case, "button": xm_case, "window": square_case}
+        "airpro": airpro_case, "airfour": airfour_case, "blade": blade_case, "egg": square_case, "xm": xm_case, "disc": xm_case, "slab": square_case, "leaf": square_case, "front": front_case, "oval": front_case, "bar": front_case, "button": xm_case, "window": square_case, "tablet": front_case}
 WORN = {"bose": bose_headset, "modern": modern_headset, "xm": xm_headset, "fork": fork_headset,
         "tongue": tongue_headset, "disc": disc_headset, "max": max_headset, "plate": plate_headset, "puck": puck_headset}
