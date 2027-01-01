@@ -4,12 +4,12 @@ using System.Numerics;
 namespace Samaat.UI.Solids;
 
 /// <summary>What the surface of a part is made of, as tools/pictures/shapes.py says it.</summary>
-public enum Skin { Plastic, Metal, Rubber, Leather, Fabric, Mesh }
+public enum Skin { Plastic, Metal, Rubber, Leather, Fabric, Mesh, Spun }
 
 /// <summary>One way to make a shape. The names are those of tools/pictures/sdf.py, which explains each.</summary>
 public enum ShapeKind
 {
-    Ellipsoid, Sphere, Box, Superbox, Slab2, Plate, Capsule, Cylinder, Torus, Path, Half, Dome, Strap, Earcup,
+    Ellipsoid, Sphere, Box, Superbox, Slab2, Plate, Capsule, Cylinder, Torus, Path, Half, Dome, Strap, Earcup, Ink,
     Union, Blend, Both, Cut, Soft_cut, Soft_both, Grow, Shell, Outside, Ribs,
     Move, Turn, Flip, Squash,
 }
@@ -65,6 +65,11 @@ public sealed class ShapeRecipe
     /// <summary>Where a bud stands out of its open case: aside, back, up, and how far it leans and turns; null without a case.</summary>
     public IReadOnlyList<float>? Stand { get; }
 
+    /// <summary>Which studio it's drawn in (<see cref="StudioLight"/>), and how finely it's cut: its longest side in this many cells.</summary>
+    public int Studio { get; private init; } = 1;
+
+    public int Cells { get; private init; } = 72;
+
     /// <summary>How high a bud sits in the open case, or null for a case that hides what is in it.</summary>
     public float? Seat { get; }
 
@@ -77,6 +82,7 @@ public sealed class ShapeRecipe
         var views = new Dictionary<string, ShapeView>();
         float[]? stand = null;
         float? seat = null;
+        var (studio, cells) = (1, 72);
         Dictionary<string, ShapePart[]>? pieces = null;
         if (file.ReadLine() != "samaat-shape 1")
         {
@@ -112,6 +118,12 @@ public sealed class ShapeRecipe
                 case ["seat", ..] when part == 0:
                     seat = Numbers(words, 1, 1)[0];
                     break;
+                case ["studio", ..] when part == 0:
+                    studio = (int)Math.Clamp(Numbers(words, 1, 1)[0], 1, 2);
+                    break;
+                case ["cells", ..] when part == 0:
+                    cells = (int)Math.Clamp(Numbers(words, 1, 1)[0], 24, 128);
+                    break;
                 case ["look", var name, ..]:
                     var light = Numbers(words, 2, 2);
                     looks[name == "-" ? "" : name] = new ShapeLook(light[0], light[1], pieces = []);
@@ -135,7 +147,7 @@ public sealed class ShapeRecipe
         }
 
         return looks.ContainsKey("") && views.Count > 0
-            ? new ShapeRecipe([.. steps], [.. materials], looks, views, stand, seat)
+            ? new ShapeRecipe([.. steps], [.. materials], looks, views, stand, seat) { Studio = studio, Cells = cells }
             : throw new FormatException("The shape file has no pieces");
     }
 
@@ -175,6 +187,7 @@ public sealed class ShapeRecipe
             ShapeKind.Capsule or ShapeKind.Cylinder or ShapeKind.Dome or ShapeKind.Earcup => (8, 0),
             ShapeKind.Path => (numbers is [>= 2 and var n, ..] ? 1 + (4 * (int)n) : int.MaxValue, 0),
             ShapeKind.Strap => (numbers is [>= 2 and var n, ..] ? 3 + (3 * (int)n) : int.MaxValue, 0),
+            ShapeKind.Ink => (InkIsWhole(numbers) ? 5 : int.MaxValue, 0),
             ShapeKind.Union or ShapeKind.Both or ShapeKind.Cut => (0, 1),
             ShapeKind.Blend or ShapeKind.Grow or ShapeKind.Shell or ShapeKind.Outside or ShapeKind.Squash => (1, 1),
             ShapeKind.Soft_cut or ShapeKind.Soft_both => (1, 2),
@@ -184,6 +197,18 @@ public sealed class ShapeRecipe
             _ => (0, 1), // Flip
         };
         return numbers.Length >= needs && of.Length >= shapes ? new ShapeStep(kind, numbers, of) : throw new FormatException($"\"{words[0]}\" says too little");
+    }
+
+    /// <summary>Half a line's width, the box around all lines (4), then every line: how many points, and x and z of each.</summary>
+    private static bool InkIsWhole(float[] numbers)
+    {
+        var at = 5;
+        while (at < numbers.Length && numbers[at] >= 2 && at + 1 + (2 * (int)numbers[at]) is var next && next <= numbers.Length)
+        {
+            at = next;
+        }
+
+        return at > 5 && at == numbers.Length;
     }
 
     private static ShapePart Part(string word, int steps, int materials)

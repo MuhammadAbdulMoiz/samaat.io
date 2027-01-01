@@ -41,11 +41,11 @@ public sealed class ModelPainter
     private float[] _depth = [], _frontDepth = [], _backDepth = [];
 
     /// <param name="framed">What the still picture shows, when the mesh holds more than that: it fills the frame, and the rest comes on top.</param>
-    public ModelPainter(ShapeMesh mesh, IReadOnlyList<ShapeMaterial> materials, float light, ShapeView view, ShapeMesh? framed = null)
+    public ModelPainter(ShapeMesh mesh, IReadOnlyList<ShapeMaterial> materials, float light, ShapeView view, ShapeMesh? framed = null, int studio = 1)
     {
         _coats = [.. materials.Select(m => new Coat(m))];
         _eye = new Vector3(0, -5 / view.Fill * Lens, 0);
-        _light = StudioLight.For(light);
+        _light = StudioLight.For(light, studio);
         _view = view;
         _still = new Body(mesh, 1.2f); // more than a corner's cell
         var cell = mesh.Size / Across;
@@ -554,7 +554,7 @@ public sealed class ModelPainter
 
         // The film works on the light itself, and only then is the edge mixed with what is behind it
         var share = alpha / (fine * fine);
-        var film = sum / alpha;
+        var film = _light.Deepen(sum / alpha);
         var a = (uint)((share * 255) + 0.5f);
         return (a << 24) | (Film.Of(film.X, share) << 16) | (Film.Of(film.Y, share) << 8) | Film.Of(film.Z, share);
     }
@@ -644,13 +644,14 @@ public sealed class ModelPainter
             Rough = Math.Max(m.Rough, 0.06f);
             (Skin, Grain, Clear, Soft, Lacquer, Metal, Color) = (m.Skin, m.Grain, m.Clear, m.Soft, m.Coat, m.Metal, m.Color);
             Glow = m.Color * m.Glow;
+            Middle = m.HoleAxis;
             // The fine texture tilts the surface a little, never finer than the picture can show
             (Size, Fine) = m.Skin switch
             {
-                Skin.Rubber => (0.35f, 1.4f), Skin.Leather => (0.42f, 1.7f), Skin.Fabric => (0.30f, 1.2f), Skin.Metal => (0.16f, 1.2f), _ => (0.24f, 1.35f),
+                Skin.Rubber => (0.35f, 1.4f), Skin.Leather => (0.42f, 1.7f), Skin.Fabric => (0.30f, 1.2f), Skin.Metal => (0.16f, 1.2f), Skin.Spun => (0.16f, 1.2f), _ => (0.24f, 1.35f),
             };
             Stretch = m.Skin == Skin.Metal ? new Vector3(0.10f, 0.10f, 2.4f) : Vector3.One;
-            Texture = m.Skin == Skin.Mesh || m.Grain <= 0.02f ? null : m.Skin == Skin.Leather ? Solids.Grain.Cells : Solids.Grain.Noise;
+            Texture = m.Skin is Skin.Mesh or Skin.Spun || m.Grain <= 0.02f ? null : m.Skin == Skin.Leather ? Solids.Grain.Cells : Solids.Grain.Noise;
             HoleU = m.Skin == Skin.Mesh ? Vector3.Normalize(Vector3.Cross(Math.Abs(m.HoleAxis.Z) < 0.9f ? Vector3.UnitZ : Vector3.UnitX, m.HoleAxis)) : default;
             HoleV = Vector3.Cross(m.HoleAxis, HoleU);
             // How much a surface throws back by itself, and how much more at its edge (Karis' fit for rough surfaces)
@@ -662,7 +663,7 @@ public sealed class ModelPainter
         }
 
         public readonly Skin Skin;
-        public readonly Vector3 Color, Glow, Stretch, HoleU, HoleV;
+        public readonly Vector3 Color, Glow, Stretch, HoleU, HoleV, Middle;
         public readonly Vector4[]? Texture;
         public readonly float Rough, Grain, Clear, Soft, Lacquer, Metal, Size, Fine, R0, R1, R2, R3;
         public readonly (int Level, float Share) Mirror;
@@ -704,7 +705,7 @@ public sealed class ModelPainter
 
         facing = Math.Clamp(facing, 0.02f, 1);
         var free = spot.Free;
-        var shine = _light.Mirror(Mirrored(look, n), m.Mirror);
+        var shine = m.Skin == Skin.Spun ? Spun(m, spot, turn, n, look) : _light.Mirror(Mirrored(look, n), m.Mirror);
         if (m.Clear > 0)
         {
             var edge = 0.04f + (0.96f * Pow5(1 - facing));
@@ -742,6 +743,33 @@ public sealed class ModelPainter
 
         return result + m.Glow;
     }
+
+    /// <summary>
+    /// Metal turned on a lathe, its middle at <see cref="Coat.Middle"/> and its face to the front. Every groove runs round the
+    /// middle and throws the light to both sides of itself, so the lamps show as rays that go round with the eye.
+    /// </summary>
+    private Vector3 Spun(Coat m, in Spot spot, in Turned turn, Vector3 n, Vector3 look)
+    {
+        var (x, z) = (spot.Own.X - m.Middle.X, spot.Own.Z - m.Middle.Z);
+        var far = MathF.Sqrt((x * x) + (z * z));
+        if (far < 1e-3f)
+        {
+            return _light.Mirror(Mirrored(look, n), m.Mirror);
+        }
+
+        var across = turn.Out(new Vector3(x / far, 0, z / far));
+        var sum = Vector3.Zero;
+        for (var i = -3; i <= 3; i++)
+        {
+            sum += _light.Mirror(Mirrored(look, Vector3.Normalize(n + (across * (i * 0.13f)))), m.Mirror) * SpunShare[i + 3];
+        }
+
+        // Fine rings, as far as the picture can show them
+        var ring = MathF.Sin(far * 9) * Math.Clamp((spot.PerMillimetre - 3) / 8, 0, 1);
+        return sum * (1 + (0.05f * ring));
+    }
+
+    private static readonly float[] SpunShare = [0.07f, 0.13f, 0.19f, 0.22f, 0.19f, 0.13f, 0.07f];
 
     /// <summary>Where the light comes from that a surface facing <paramref name="n"/> sends to the camera.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

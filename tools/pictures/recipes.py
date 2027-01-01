@@ -51,12 +51,18 @@ class Steps:
         for a in args:
             if callable(a):
                 steps.append(f"#{self.add(a)}")
-            elif a is not None:
+            elif a is not None and name != "ink":
                 numbers += np.asarray(a, float).ravel().tolist()
         if name == "path":  # a radius for every point; `flat` isn't used by any shape
             points, radius, radii, flat = args
             assert flat is None
             numbers = [len(points), *np.asarray(points, float).ravel(), *(radii if radii is not None else [radius])]
+        if name == "ink":  # half a line's width, the box around them all, then every line with how many points it has
+            lines, width = args
+            every = np.concatenate([np.asarray(a, float) for a in lines])
+            numbers = [width / 2, *every.min(0), *every.max(0)]
+            for a in lines:
+                numbers += [len(a), *np.asarray(a, float).ravel()]
         line = " ".join([name, *map(number, numbers), *steps])
         if line not in self.known:
             self.known[line] = len(self.lines)
@@ -71,6 +77,8 @@ def material(m):
 
 def painted(parts):
     """[(shape, material, [(how, place, material), …])]: what is let into a body, or lies on it like a skin, is only painted on it."""
+    if all(len(p) == 3 for p in parts):  # seven.py says itself what is painted on what
+        return parts
     out = []
     linings = {}  # what lines another part, by its shape: that part's list
     for f, m in parts:
@@ -116,7 +124,7 @@ def recipe(id):
         else:
             piece("left", shapes.bud(m))
             right = shapes.bud(m, True)
-            if [material(a) for _, a in right] != [material(a) for _, a in shapes.bud(m)]:
+            if m.get("made") or [material(p[1]) for p in right] != [material(p[1]) for p in shapes.bud(m)]:
                 piece("right", right)
             piece("case", shapes.case_parts(m["case"], can_open(m["case"])))
     if seen["case"] is None:
@@ -128,6 +136,10 @@ def recipe(id):
         views.append(f"stand {number(x)} -1 {number(up)} 7 -9")
         if seat(seen) is not None:  # and where it sits while it isn't in use
             views.append(f"seat {number(seat(seen))}")
+    if seen.get("made"):  # its own measures of how it stands, a finer cut, and the second studio
+        views = [v if not v.startswith("stand") or "stand" not in seen else "stand " + " ".join(map(number, seen["stand"])) for v in views]
+        views = [v if not v.startswith("seat") or "seat" not in seen else f"seat {number(seen['seat'])}" for v in views]
+        views += ["studio 2", f"cells {seen.get('cells', 100)}"]
     return "\n".join([f"samaat-shape {VERSION}", *views, *steps.lines, "materials", *materials, "pieces", *pieces]) + "\n"
 
 

@@ -12,9 +12,6 @@ public enum HeldBuds { None = 0, Left = 1, Right = 2, Both = Left | Right }
 /// </summary>
 public sealed record SolidPiece(string File, string Look, string Piece, HeldBuds Holds = HeldBuds.None)
 {
-    /// <summary>How finely a piece is cut: its longest side in this many cells.</summary>
-    private const int Cells = 72;
-
     /// <summary>The pieces of this device and the one before it, so going back and forth builds nothing twice.</summary>
     private const int Kept = 8;
 
@@ -58,7 +55,7 @@ public sealed record SolidPiece(string File, string Look, string Piece, HeldBuds
     private ModelPainter? Painter(Part part, ShapeMesh mesh, string view, float light, ShapeMesh? framed = null) =>
         !part.Recipe.Views.TryGetValue(view, out var seen) ? null
             // The right bud is seen from the other side
-            : new ModelPainter(mesh, part.Recipe.Materials, light, Piece == ShapeRecipe.Right ? seen with { Yaw = -seen.Yaw } : seen, framed);
+            : new ModelPainter(mesh, part.Recipe.Materials, light, Piece == ShapeRecipe.Right ? seen with { Yaw = -seen.Yaw } : seen, framed, part.Recipe.Studio);
 
     /// <summary>The case with buds in it, each at the same place, <paramref name="up"/> high.</summary>
     private ShapeMesh? WithBuds(Part box, HeldBuds buds, float up, CancellationToken cancel)
@@ -114,7 +111,7 @@ public sealed record SolidPiece(string File, string Look, string Piece, HeldBuds
 
             // A right bud has a line of its own only when something on it differs
             var (from, mirrored) = piece == ShapeRecipe.Right ? (look.Pieces.ContainsKey(piece) ? piece : ShapeRecipe.Left, true) : (piece, false);
-            return look.Pieces.TryGetValue(from, out var parts) && ShapeMesh.Build(recipe, parts, Cells, cancel) is { } mesh
+            return look.Pieces.TryGetValue(from, out var parts) && ShapeMesh.Build(recipe, parts, recipe.Cells, cancel) is { } mesh
                 ? new Part(recipe, look, mirrored ? mesh.Mirrored() : mesh)
                 : null;
         }

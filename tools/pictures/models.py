@@ -148,7 +148,7 @@ stem("baseus.bass-bp1-ultra", BLACK, dict(size=(29, 23, 13), power=2.8, finish="
 
 # Nothing, CMF
 CUBE = dict(form="box", size=(27, 27, 12), split=0.34, edge=3.4)
-stem("nothing.cmf-buds", "#3b3d42", dict(size=(27.3, 27.3, 11.4), opening="book", dial="#6d7179", finish="matte"), head=((8.2, 6.2, 8.2), (-3.4, 1.8, 0.4)), neck=2, stem="bar", length=22, width=3.0, top=8.4, out=5.0, offset=4.0, finish="matte", slot=False, mark="#24262a", mark_at=(1.7, -10.0), dot="#85898f", mic=-14.6)
+stem("nothing.cmf-buds", "#3b3d42", dict(size=(27.3, 27.3, 11.4), opening="book", dial="#9a9fa8", finish="matte"), head=((8.2, 6.2, 8.2), (-3.4, 1.8, 0.4)), neck=2, stem="bar", length=22, width=3.0, top=8.4, out=5.0, offset=4.0, finish="matte", slot=False, mark="#24262a", mark_at=(1.7, -10.0), dot="#85898f", mic=-14.6)
 stem("nothing.cmf-buds-2", "#c5d8ad", dict(CUBE, finish="matte"), stem="paddle", disc="#dbe7ca", length=21, finish="gloss", face=("#b7cb9d", "matte"))
 stem("nothing.cmf-buds-2-plus", "#39405f", dict(CUBE, finish="matte"), stem="paddle", disc="#6470a0", length=21, finish="gloss", face=("#4a527a", "matte"))
 stem("nothing.cmf-buds-2a", "#e2622b", dict(CUBE, finish="matte"), stem="paddle", disc="#f0895c", length=20, finish="matte")
@@ -633,6 +633,21 @@ def repainted(m, body, changes):
         new["case"].update(changes.pop("case", {}))
     new.update(changes)
     return new
+
+
+# Measured one by one from pictures of the real thing (seven.py), not put together from a few words
+for id, made, more in (
+    ("audionic.paradox-e", "paradox", dict(stand=(13.5, -1, 27, 6, -8), seat=11.5)),
+    ("zero-lifestyle.quantum-zbuds", "quantum", dict(stand=(13.5, -1, 34, 6, -6), seat=17)),
+    ("nothing.cmf-buds", "cmf", dict(stand=(15, -1, 48, 3, -10))),
+    ("zero-lifestyle.nebula", "nebula", dict(stand=(13, -1, 29, 6, -8), seat=12)),
+    ("realme.buds-t200-lite", "realme", dict(stand=(14, -1, 28, 7, -8), seat=10)),
+    ("bose.qc-headphones", "bose", {}),
+    ("microsoft.modern-wireless-headset", "modern", {}),
+):
+    M[id].update(made=made, **more)
+    if M[id]["case"]:
+        M[id]["case"]["made"] = made
 
 
 def looks(id):

@@ -326,6 +326,38 @@ public sealed class ShapeField
                 break;
             }
 
+            case ShapeKind.Ink: // half a line's width, the box around all of them, and the lines: seen from the front, as deep as one likes
+            {
+                var (mx, mz, hx, hz) = (V((k[1] + k[3]) / 2), V((k[2] + k[4]) / 2), V((k[3] - k[1]) / 2), V((k[4] - k[2]) / 2));
+                for (var i = 0; i < count; i++)
+                {
+                    var (ox, oz) = (Positive(Vector.Abs(x[i] - mx) - hx), Positive(Vector.Abs(z[i] - mz) - hz));
+                    var out2 = (ox * ox) + (oz * oz);
+                    if (Vector.GreaterThanAll(out2, V(1.5f * 1.5f)))
+                    {
+                        to[i] = Vector.SquareRoot(out2); // too far off to ask every line
+                        continue;
+                    }
+
+                    var best = V(1e9f);
+                    for (var at = 5; at < k.Length; at += 1 + (2 * (int)k[at]))
+                    {
+                        for (var j = at + 1; j < at + (2 * (int)k[at]) - 2; j += 2)
+                        {
+                            var (abx, abz) = (k[j + 2] - k[j], k[j + 3] - k[j + 1]);
+                            var (px, pz) = (x[i] - V(k[j]), z[i] - V(k[j + 1]));
+                            var t = Vector.Max(V(0), Vector.Min(V(1), ((px * abx) + (pz * abz)) / Math.Max((abx * abx) + (abz * abz), 1e-9f)));
+                            var (dx, dz) = (px - (t * abx), pz - (t * abz));
+                            best = Vector.Min(best, (dx * dx) + (dz * dz));
+                        }
+                    }
+
+                    to[i] = Vector.SquareRoot(best) - V(k[0]);
+                }
+
+                break;
+            }
+
             case ShapeKind.Cylinder: // a, b, radius, edge
             {
                 var (a, b) = (new Vector3(k[0], k[1], k[2]), new Vector3(k[3], k[4], k[5]));

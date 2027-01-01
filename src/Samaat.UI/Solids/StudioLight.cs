@@ -12,7 +12,7 @@ namespace Samaat.UI.Solids;
 [ExcludeFromCodeCoverage(Justification = "Counting every line makes this many times slower. SolidTests checks what comes out.")]
 public sealed class StudioLight
 {
-    private static readonly ConcurrentDictionary<int, StudioLight> Made = new();
+    private static readonly ConcurrentDictionary<(int Step, int Studio), StudioLight> Made = new();
 
     /// <summary>How rough a surface each mirrored room in <see cref="_rooms"/> is for, and how many pixels high it is.</summary>
     private static readonly (float Rough, int High)[] Levels = [(0.05f, 64), (0.14f, 48), (0.26f, 32), (0.38f, 24), (0.52f, 16), (0.75f, 12)];
@@ -20,13 +20,35 @@ public sealed class StudioLight
     private readonly Vector3[][] _rooms;
     private readonly float _room;
 
-    private StudioLight(float light)
+    private readonly Vector3 _toe;
+
+    private StudioLight(float light, int studio)
     {
         // A white model shows its shape by shadow, a black one by what it mirrors
         var dark = Math.Max(0, 1 - (light / 0.22f));
         var pale = Math.Min(1, light / 0.75f);
         _room = 0.13f + (0.09f * pale) + (0.06f * dark);
         var cold = new Vector3(0.90f, 0.95f, 1);
+        if (studio == 2)
+        {
+            // As product photographs are lit: one large cloth from above, two slim ones that draw the edges, and a dark room,
+            // so that black stays black and every curve shows by where the lamps end on it.
+            _room = 0.055f + (0.11f * pale);
+            _toe = new Vector3(0.012f * dark);
+            Lamps =
+            [
+                new(new(-8, -12, 12), new(0, 0, 0.5f), 10, 7, 2700 + (700 * pale) + (500 * dark), new(1, 0.98f, 0.95f), 4),
+                new(new(-13, -3, 2), default, 2.0f, 18, 420 + (420 * dark), Vector3.One, 2),
+                new(new(12.5f, -6.5f, 3), default, 2.6f, 18, 420 + (100 * pale) + (420 * dark), Vector3.One, 2),
+                new(new(1, 4, 14), default, 16, 5, 900 + (300 * dark), Vector3.One),
+                new(new(-11, 11, 5), default, 4, 16, 1700 + (900 * dark), cold, 2),
+                new(new(10, 11, 6), default, 5, 16, 1700 + (900 * dark), cold, 2),
+                new(new(2, -11, -8), default, 12, 5, 190 + (140 * pale), Vector3.One, 2) { Mirrored = false },
+            ];
+            _rooms = Mirrors();
+            return;
+        }
+
         Lamps =
         [
             new(new(-11, -11, 12), new(0, 0, 0.5f), 9, 9, 2500 + (900 * pale) + (900 * dark), new(1, 0.97f, 0.93f)),
@@ -43,11 +65,14 @@ public sealed class StudioLight
     public Lamp[] Lamps { get; }
 
     /// <summary>The studio for a model that is this light, from 0 (black) to 1 (white).</summary>
-    public static StudioLight For(float light)
+    public static StudioLight For(float light, int studio = 1)
     {
         var step = (int)MathF.Round(Math.Clamp(light, 0, 1) * 20);
-        return Made.GetOrAdd(step, s => new StudioLight(s / 20f));
+        return Made.GetOrAdd((step, studio), s => new StudioLight(s.Step / 20f, s.Studio));
     }
+
+    /// <summary>The film's answer to very little light: in the second studio a dark model keeps its depth.</summary>
+    public Vector3 Deepen(Vector3 light) => _toe == Vector3.Zero ? light : light * light / (light + _toe);
 
     /// <summary>What the room itself throws on a surface that faces <paramref name="up"/> (its z).</summary>
     public Vector3 Room(float up) => new Vector3(0.80f, 0.88f, 1) * _room * (0.869f + (0.69f * up));
