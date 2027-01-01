@@ -499,6 +499,8 @@ def front_case(k):
     inside = mat(k.get("lining") or ("#1b1c1e" if dark else tone(c, 0.93)), rough=0.38, coat=0.2)
     bars = k.get("bars")  # three slanting bars of light
     places = [on("~", ink([[(x - 0.7, zs - 5.4), (x + 0.3, zs - 3.4)] for x in (-3.2, 0.2, 3.6)], 1.3), glow("#f4f8ff", 1.0), -3)] if bars else [on("~", rod(k.get("lamp", (0, 0))[0], zs - k.get("lamp", (0, 5.5))[1], 0.55), glow(k.get("light", "#e8f2ff"), 0.9), -3)]
+    if k.get("badge"):  # a pill under the lid with a line of light in it
+        places = [on("+", ink([[(-4.6, zs - 4.6), (4.6, zs - 4.6)]], 4.4), mat(tone(c, 1.08), rough=0.3, coat=0.4), -3), on("~", ink([[(-3.9, zs - 4.6), (3.9, zs - 4.6)]], 1.0), glow("#f4f8ff", 1.0), -3)]
     if k.get("line"):
         places = [on("~", ink([[(-k["line"], zs - 4.2), (k["line"], zs - 4.2)]], 0.75), glow("#f4f8ff", 1.0), -3)]
     if k.get("name"):
@@ -556,12 +558,18 @@ def slab_bud(m, right=False):
     at = np.array((-1.4, 2.8, -0.6))
     back = blend(2.0, head, capsule(at, at + axis * 6.6, 5.4, 4.0))
     shine = mat(tone(c, 0.9), rough=0.24, coat=0.85)
+    end = tip(at + axis * 5.8, axis, m.get("tip") or (tone(c, 0.8) if dark else tone(c, 0.96)), 1.02)
+    mouth = []
+    if m.get("open_"):  # no tip: the sound comes out of a net in the side of the head
+        out = unit((-0.92, -0.10, -0.34))
+        back, end = blend(2.4, head, ellipsoid((-2.6, 2.2, -0.2), (7.0, 6.0, 6.6))), []
+        mouth = [("+", cylinder((-2.6, 2.2, -0.2), np.array((-2.6, 2.2, -0.2)) + out * 30, 3.5, 0.05), mat("#101113", rough=0.5, grain=0.5, skin="fabric"))]
     hole = mat("#020203", rough=0.9)
     if m.get("foil"):  # a strip of bright metal let into the bar
         strip = plate((x, -4.8, -8.0), (3.6, 0, 16.0), 9, 3.0, 0.1)
-        return [(blend(0.5, back, bar), mat(c, rough=0.40, coat=0.1, grain=0.05), [on("+", strip, mat(m["foil"], rough=0.30, metal=0.5, grain=0.03), -5.4), on("~", rod(x, 6.0, 0.5), hole, -5)])] + tip(at + axis * 5.8, axis, m.get("tip") or tone(c, 0.96), 1.02)
+        return [(blend(0.5, back, bar), mat(c, rough=0.40, coat=0.1, grain=0.05), [on("+", strip, mat(m["foil"], rough=0.30, metal=0.5, grain=0.03), -5.4), on("~", rod(x, 6.0, 0.5), hole, -5), *mouth])] + end
     return [(blend(0.5, back, bar), shine, [("~", half((0, 1, 0), -5.0), mat(tone(c, 1.12) if dark else c, **(dict(rough=0.24, coat=0.8, metal=0.3) if m.get("gloss") else dict(rough=0.42, metal=0.25, grain=0.05)))), on("~", rod(x, 6.6, 0.5), hole, -5) if not m.get("dial") else on("+", rod(x, 3.9, 3.7), mat(tone(c, 1.25) if dark else tone(c, 0.88), rough=0.3, metal=0.6), -5),
-        *([on("~", word(m["name"], (x, m.get("name_", (2.3, 11.5, -7.0))[2]), m.get("name_", (2.3, 11.5))[0], width=m.get("name_", (2.3, 11.5))[1], weight=0.18, down=True, mirrored=right), mat(tone(c, 0.62) if not dark else "#a9adb2", rough=0.3, metal=0.3), -5)] if m.get("name") else [])])] + tip(at + axis * 5.8, axis, m.get("tip") or (tone(c, 0.8) if dark else tone(c, 0.96)), 1.02)
+        *([on("~", word(m["name"], (x, m.get("name_", (2.3, 11.5, -7.0))[2]), m.get("name_", (2.3, 11.5))[0], width=m.get("name_", (2.3, 11.5))[1], weight=0.18, down=True, mirrored=right), mat(tone(c, 0.62) if not dark else "#a9adb2", rough=0.3, metal=0.3), -5)] if m.get("name") else []), *mouth])] + end
 
 
 # ---- a dull head under a bright stem ---------------------------------------------------------------------------------
