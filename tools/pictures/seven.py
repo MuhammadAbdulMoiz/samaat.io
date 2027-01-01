@@ -480,9 +480,13 @@ def square_case(k):
     dark = luminance(c) < 0.4
     shell_ = mat(tone(c, 1.2) if dark else c, rough=k.get("rough", 0.36), coat=0.25 if k.get("rough", 0.36) < 0.4 else 0.05, grain=0.03 if k.get("rough", 0.36) < 0.4 else 0.10)
     inside = mat(k.get("lining") or (("#1b1c1e" if dark else tone(c, 0.90))), rough=0.42, coat=0.15)
+    if k.get("cloth"):
+        shell_ = mat(tone(c, 1.25) if dark else c, rough=0.9, grain=0.5, skin="fabric")
     lamp = on("~", rod(0, zs - 4.2, 0.55), glow("#ff5a4a", 0.7), -15)
     if k.get("bar"):  # a lit bar in a dark badge under the lid
         lamp = on("+", ink([[(-5.0, zs - 5.0), (5.0, zs - 5.0)]], 3.0), mat("#151618", rough=0.3, coat=0.4), -12)
+    if k.get("line"):
+        lamp = on("~", ink([[(-k["line"], zs - 3.6), (k["line"], zs - 3.6)]], 0.8), glow("#f4f8ff", 1.0), -12)
     places = [lamp] + ([on("~", ink([[(-4.4, zs - 5.0), (4.4, zs - 5.0)]], 0.9), glow(k.get("light", "#eef6ff"), 1.0), -12)] if k.get("bar") else [])
     name = [(turn(both(word(k["name"], (0, 0), k["high"], width=k["wide"], weight=0.2), half((0, 1, 0), -(h - 2.4))), (1, 0, 0), -90), mat(k.get("print") or (tone(c, 0.55)), rough=0.35, coat=0.3))] if k.get("name") else []
     smoke = mat(k["smoke"], rough=0.14, coat=0.9) if k.get("smoke") else None
@@ -722,6 +726,20 @@ def ring_bud(m, right=False):
     return [(soft_cut(0.3, blend(1.4, ball, ring), bore), stone, [("~", well, mat("#2a2c2f", rough=0.22, metal=0.7)),
         on("~", word("SONY", (1.2, 4.6), 2.3, width=8.6, weight=0.17, mirrored=right), pale, 0), on("~", ink([[(7.0, 6.6), (7.6, 5.4)]], 1.1), mat("#050506", rough=0.9), 0)]),
         (fin, silicone(tone(c, 1.3) if dark else tone(c, 0.9)), [])]
+
+
+def clip_bud(m, right=False):
+    """A polished ball in front of the ear and a bean behind it, held together over the edge of the ear by a thin springy bridge."""
+    c = m["color"]
+    dark = luminance(c) < 0.3
+    c = tone(c, 1.15) if dark else c
+    shine = mat(tone(c, 1.1), rough=0.20, coat=0.9, metal=0.35)
+    ball = ellipsoid((-6.2, -0.6, -5.6), (5.7, 5.7, 5.9))
+    bean = capsule((6.6, 0.4, -1.8), (5.9, 0.6, -9.6), 4.6, 5.1)
+    bow = smooth_path([(-6.4, -0.4, -1.0), (-6.0, 0.0, 6.0), (-1.2, 0.4, 11.0), (4.0, 0.6, 8.8), (6.6, 0.6, 2.4)])
+    net = mat("#101113", rough=0.5, grain=0.4, skin="fabric")
+    return [(ball, shine, [on("+", ink([[(-7.6, -6.6), (-5.0, -5.8)]], 1.9), net, 0)]), (bean, shine, [on("~", rod(6.4, -4.0, 0.5), net, 0)]),
+            (path([tuple(q) for q in bow], 1.8), mat(c, rough=0.42, grain=0.05), [])]
 
 
 def bar_bud(m, right=False):
@@ -1056,8 +1074,8 @@ def amp_headset(m):
 
 
 BUD = {"paradox": paradox_bud, "quantum": quantum_bud, "cmf": cmf_bud, "nebula": nebula_bud, "realme": realme_bud,
-       "airpro": airpro_bud, "airfour": airfour_bud, "blade": blade_bud, "egg": egg_bud, "xm": xm_bud, "slab": slab_bud, "leaf": leaf_bud, "disc": disc_bud, "oval": oval_bud, "bar": bar_bud, "button": button_bud, "window": window_bud, "tablet": tablet_bud, "bean": bean_bud, "ring": ring_bud}
+       "airpro": airpro_bud, "airfour": airfour_bud, "blade": blade_bud, "egg": egg_bud, "xm": xm_bud, "slab": slab_bud, "leaf": leaf_bud, "disc": disc_bud, "oval": oval_bud, "bar": bar_bud, "button": button_bud, "window": window_bud, "tablet": tablet_bud, "bean": bean_bud, "ring": ring_bud, "clip": clip_bud}
 CASE = {"paradox": paradox_case, "quantum": quantum_case, "cmf": cmf_case, "nebula": nebula_case, "realme": realme_case,
-        "airpro": airpro_case, "airfour": airfour_case, "blade": blade_case, "egg": square_case, "xm": xm_case, "disc": xm_case, "slab": square_case, "leaf": square_case, "front": front_case, "oval": front_case, "bar": front_case, "button": xm_case, "window": square_case, "tablet": front_case, "bean": square_case, "ring": front_case}
+        "airpro": airpro_case, "airfour": airfour_case, "blade": blade_case, "egg": square_case, "xm": xm_case, "disc": xm_case, "slab": square_case, "leaf": square_case, "front": front_case, "oval": front_case, "bar": front_case, "button": xm_case, "window": square_case, "tablet": front_case, "bean": square_case, "ring": front_case, "clip": front_case}
 WORN = {"bose": bose_headset, "modern": modern_headset, "xm": xm_headset, "fork": fork_headset,
         "tongue": tongue_headset, "disc": disc_headset, "max": max_headset, "plate": plate_headset, "puck": puck_headset, "amp": amp_headset}

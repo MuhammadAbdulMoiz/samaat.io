@@ -24,8 +24,8 @@ turn 1 0 0 90 0 0 0 #13
 grow -2.05 #14
 half 0 0 1 1.8
 soft_both .7 #15 #16
-ellipsoid -10.8 -.3 1.98 9.2 12.5 9.5
-ellipsoid 10.8 -.3 1.98 9.2 12.5 9.5
+ellipsoid -10.75 -.3 1.98 9.25 12.5 9.5
+ellipsoid 10.75 -.3 1.98 9.25 12.5 9.5
 union #18 #19
 soft_cut .9 #17 #20
 half 0 0 1 1
