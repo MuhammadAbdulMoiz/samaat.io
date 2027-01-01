@@ -644,6 +644,22 @@ for id, made, more in (
     ("realme.buds-t200-lite", "realme", dict(stand=(14, -1, 28, 7, -8), seat=10)),
     ("bose.qc-headphones", "bose", dict(yaw=-50)),
     ("microsoft.modern-wireless-headset", "modern", dict(yaw=-46, fill=0.85)),
+    # the other ones people use most
+    ("apple.airpods-pro", "airpro", dict(stand=(13, -1, 28, 6, -8), seat=10)),
+    ("apple.airpods-4", "airfour", dict(stand=(12, -1, 28, 6, -8), seat=10)),
+    ("samsung.galaxy-buds3-pro", "blade", dict(stand=(13, -1, 28, 6, -8), seat=10)),
+    ("samsung.galaxy-buds-fe", "egg", dict(stand=(13, -1, 30, 6, -8), seat=5)),
+    ("sony.wf-1000xm5", "xm", dict(stand=(14, -1, 26, 6, -8), seat=7)),
+    ("sony.wh-1000xm5", "xm", dict(yaw=-46)),
+    ("sony.wh-1000xm4", "fork", dict(yaw=-46)),
+    ("sony.wh-1000xm3", "fork", dict(yaw=-46)),
+    ("sony.wh-ch520", "tongue", dict(yaw=-46)),
+    ("jbl.tune-520bt", "disc", dict(yaw=-50)),
+    ("jbl.tune-720bt", "disc", dict(yaw=-50, cups=(36, 40, 2.1))),
+    ("jbl.tune-770nc", "disc", dict(yaw=-50, cups=(36, 41, 2.15))),
+    ("apple.airpods-max", "max", dict(yaw=-40)),
+    ("samsung.galaxy-buds2", "egg", dict(stand=(13, -1, 30, 6, -8), seat=5)),
+    ("samsung.galaxy-buds2-pro", "egg", dict(stand=(13, -1, 30, 6, -8), seat=5, pro=True)),
 ):
     M[id].update(made=made, **more)
     if M[id]["case"]:
