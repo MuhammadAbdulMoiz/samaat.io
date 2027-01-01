@@ -40,6 +40,7 @@ LETTERS = {  # how wide, and its strokes: 1 is the height of a capital
     "c": (0.50, [[*_arc(0.29, 0.33, 0.29, 48, 312, 13, 0.33)]]),
     "d": (0.54, [[*_arc(0.27, 0.33, 0.27, 0, 360, 17, 0.33)], [(0.54, 1), (0.54, 0)]]),
     "e": (0.54, [[(0.02, 0.35), (0.54, 0.35), *_arc(0.28, 0.33, 0.27, 5, 315, 15, 0.33)]]),
+    "h": (0.46, [[(0, 0), (0, 1)], [(0, 0.40), *_arc(0.23, 0.43, 0.23, 170, 0, 8), (0.46, 0)]]),
     "i": (0.0, [[(0, 0), (0, 0.66)], [(0, 0.90), (0, 0.93)]]),
     "l": (0.0, [[(0, 0), (0, 1)]]),
     "m": (0.80, [[(0, 0), (0, 0.66)], [(0, 0.44), *_arc(0.20, 0.46, 0.20, 170, 0, 7), (0.40, 0)], [(0.40, 0.44), *_arc(0.60, 0.46, 0.20, 170, 0, 7), (0.80, 0)]]),
@@ -644,8 +645,8 @@ def button_bud(m, right=False):
     body = blend(2.4, ball, capsule(at, at + axis * 6.8, 5.7, 4.3))
     pale = mat("#b9bcc0" if dark else tone(c, 0.62), rough=0.4)
     hole = mat("#050506", rough=0.9)
-    return [(body, mat(c, rough=0.46, grain=0.12), [on("+", rod(2.0, 0.6, 6.2), mat(tone(c, 1.06), rough=0.36, coat=0.15), 0),
-        on("~", word("SONY", (-5.9, 1.4), 1.5, width=5.6, weight=0.18, down=True, mirrored=right), pale, 0), on("~", union(rod(4.2, 7.9, 0.5), rod(0.5, -7.3, 0.5)), hole, 0)])] + tip(
+    return [(body, mat(c, rough=0.46, grain=0.12), [on("+", rod(2.0, 0.6, 6.2), mat(tone(c, 1.06), rough=0.36, coat=0.15) if not m.get("steel") else mat(tone(c, 1.5) if dark else c, rough=0.30, metal=0.6), 0),
+        *([] if m.get("steel") else [on("~", word("SONY", (-5.9, 1.4), 1.5, width=5.6, weight=0.18, down=True, mirrored=right), pale, 0)]), on("~", union(rod(4.2, 7.9, 0.5), rod(0.5, -7.3, 0.5)), hole, 0)])] + tip(
         at + axis * 6.0, axis, m.get("tip") or tone(c, 0.85), 1.08)
 
 
@@ -689,6 +690,19 @@ def tablet_bud(m, right=False):
         ("~", both(grow(slab_, 0.06), half((0, 1, 0), -5.6)), mat(tone(c, 0.94), rough=0.20, coat=0.9, metal=0.2)),
         on("~", lean(word("BOSE", (1.8, -2.6), 2.7, width=11.0, weight=0.18, down=True, mirrored=right, slant=0.2)), pale, -5)]),
         (wing_, silicone(tone(c, 0.95)), [])] + tip(at + axis * 6.0, axis, m.get("tip") or tone(c, 0.9), 1.08)
+
+
+def bean_bud(m, right=False):
+    """A polished kidney bean that lies in the ear with nothing in the canal: two round ends, a waist, two small nets."""
+    c = m["color"]
+    line = smooth_path([(-5.4, 0.4, 7.2), (-0.6, -1.8, 5.4), (2.6, -2.4, 0.0), (0.4, -1.8, -5.8), (-4.4, 0.4, -8.0)])
+    body = path([tuple(q) for q in line], 6.2)
+    back = ellipsoid((-1.6, 3.0, 0.0), (6.0, 4.6, 9.6))
+    hole = mat("#08090a", rough=0.5, grain=0.4, skin="fabric")
+    return [(blend(4.5, body, back), mat(tone(c, 1.1) if luminance(c) < 0.3 else c, rough=0.17, coat=0.9, metal=0.4), [
+        on("+", ink([[(-3.2, 10.6), (-1.0, 9.8)]], 1.7), hole, 0), on("+", ink([[(-2.4, -11.2), (-0.4, -10.4)]], 1.5), hole, 0),
+        ("~", both(half((0, -1, 0), -4.6), half((0, 1, 0), 40)), mat(tone(c, 0.6), rough=0.4)),
+        ("+", ellipsoid((-1.0, 9.0, 0.5), (3.2, 3.0, 4.6)), hole)])]
 
 
 def bar_bud(m, right=False):
@@ -993,9 +1007,38 @@ def puck_headset(m):
     return parts
 
 
+def amp_headset(m):
+    """Square cups in leather like a guitar amplifier, hung in black wire loops that slide through a block on a stitched leather band."""
+    c = m["color"]
+    dark = luminance(c) < 0.3
+    c = tone(c, 1.2) if dark else c
+    gy, gz = m.get("cups", (29.5, 32.5))
+    X, Z = 52, -18 - gz
+    hide, soft = mat(c, rough=0.52, grain=0.5, skin="leather"), mat("#1c1c1e", rough=0.5, grain=0.13, skin="leather")
+    black, hard = mat("#17181a", rough=0.35, metal=0.5), mat(c, rough=0.44, grain=0.08)
+    name = mat("#e9e6de" if dark else "#1a1a1c", rough=0.4)
+    parts = [(strap(_arch(66, 79, 12, 0.96), 12.5, 2.6), hide, []), (strap(_arch(62.8, 75.6, 12, 0.94), 11.8, 2.6), soft, [])]
+    for s in (-1, 1):
+        x = s * X
+        put = lambda a, b, y, z, edge, n=4.2: earcup((x + s * (a + b) / 2, 0, Z), (b - a) / 2, y, z, edge, n)
+        tilt = lambda f: turn(f, (0, 1, 0), s * 3, (x, 0, Z + 20))
+        cup = put(1, 14.5, gy, gz, 3.2)
+        text = _sided(s, both(word("Marshall", (0, 0), 7.0, width=gy * 1.25, weight=0.17), half((0, 1, 0), -60)), 0, 0, Z + 1)
+        rim = put(13, 40, gy - 3.4, gz - 3.4, 0.2)
+        parts.append((tilt(cup), hard, [("+", tilt(rim), hide), ("~", tilt(text), name), ("~", tilt(put(4.0, 4.5, 90, 90, 0.1)), mat("#08080a", rough=0.8))]))
+        loop = [(x + s * 8, -gy - 2.2, Z + 2), (x + s * 9.5, -gy - 2.0, Z + 16), (x + s * 12, -gy * 0.52, Z + gz + 5), (s * 69.4, -7.0, Z + gz + 12), (s * 69.6, -6.4, 22)]
+        wire = smooth_path(loop + [(s * 69.4, 0, 25.5)] + [(a, -b, d) for a, b, d in loop[::-1]])
+        parts.append((path([tuple(q) for q in wire], 1.25), black, []))
+        knobs = union(*[cylinder((x + s * 8, y * (gy - 1), Z + 2), (x + s * 8, y * (gy + 4.4), Z + 2), 3.2, 0.8) for y in (-1, 1)])
+        parts.append((knobs, black, []))
+        parts.append((box((s * 67.8, 0, 3.0), (4.6, 13.2, 5.6), 1.4), hard, []))
+        _cups(parts, s, tilt, lambda a, b, y, z, edge, n=3.0: put(a, b, y, z, edge, n), soft, mat("#0d0e10", rough=0.9, grain=0.4, skin="fabric"), gy - 1, gz - 1, 3.0)
+    return parts
+
+
 BUD = {"paradox": paradox_bud, "quantum": quantum_bud, "cmf": cmf_bud, "nebula": nebula_bud, "realme": realme_bud,
-       "airpro": airpro_bud, "airfour": airfour_bud, "blade": blade_bud, "egg": egg_bud, "xm": xm_bud, "slab": slab_bud, "leaf": leaf_bud, "disc": disc_bud, "oval": oval_bud, "bar": bar_bud, "button": button_bud, "window": window_bud, "tablet": tablet_bud}
+       "airpro": airpro_bud, "airfour": airfour_bud, "blade": blade_bud, "egg": egg_bud, "xm": xm_bud, "slab": slab_bud, "leaf": leaf_bud, "disc": disc_bud, "oval": oval_bud, "bar": bar_bud, "button": button_bud, "window": window_bud, "tablet": tablet_bud, "bean": bean_bud}
 CASE = {"paradox": paradox_case, "quantum": quantum_case, "cmf": cmf_case, "nebula": nebula_case, "realme": realme_case,
-        "airpro": airpro_case, "airfour": airfour_case, "blade": blade_case, "egg": square_case, "xm": xm_case, "disc": xm_case, "slab": square_case, "leaf": square_case, "front": front_case, "oval": front_case, "bar": front_case, "button": xm_case, "window": square_case, "tablet": front_case}
+        "airpro": airpro_case, "airfour": airfour_case, "blade": blade_case, "egg": square_case, "xm": xm_case, "disc": xm_case, "slab": square_case, "leaf": square_case, "front": front_case, "oval": front_case, "bar": front_case, "button": xm_case, "window": square_case, "tablet": front_case, "bean": square_case}
 WORN = {"bose": bose_headset, "modern": modern_headset, "xm": xm_headset, "fork": fork_headset,
-        "tongue": tongue_headset, "disc": disc_headset, "max": max_headset, "plate": plate_headset, "puck": puck_headset}
+        "tongue": tongue_headset, "disc": disc_headset, "max": max_headset, "plate": plate_headset, "puck": puck_headset, "amp": amp_headset}
