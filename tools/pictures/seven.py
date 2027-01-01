@@ -165,12 +165,12 @@ def quantum_case(k):
     """A broad box, round below. Its front is a shield as wide as the rim at the top, that draws in over two lower flanks."""
     c = k["color"]
     w, h, d, zs = 30.5, 24, 12.6, 14.2
-    outline = lambda deep, edge: soft_both(5, slab2((0, 0, 0), (w, 0, h), deep, 5.0, edge), slab2((0, 0, 8.5), (w + 0.3, 0, 32.5), deep + 1, 3.3, edge))
-    core, full = outline(d - 3.4, 3.6), outline(d, 3.6)
-    shield = slab2((0, -d, 15), (22.8, 0, 35.2), d * 1.5, 4.2, 0.4)
-    shield = blend(15, shield, box((0, -d, zs + 3.0), (w + 2, d * 1.5, 4.2), 0.4))
+    outline = lambda deep, edge: soft_both(6, slab2((0, 0, 0), (w, 0, h), deep, 5.0, edge), slab2((0, 0, 9.5), (w + 0.9, 0, 33.5), deep + 1, 2.7, edge))
+    core, full = outline(d - 3.6, 5.0), outline(d, 4.2)
+    shield = slab2((0, -d, 14.5), (23.4, 0, 33.6), d * 1.5, 3.2, 0.4)
+    shield = blend(15, shield, box((0, -d, zs + 3.2), (w + 2, d * 1.5, 4.2), 2.4))
     low = half((0, 0, 1), zs)
-    body = blend(0.7, soft_both(0.9, core, low), soft_both(0.9, soft_both(2.0, full, shield), low))
+    body = blend(0.7, soft_both(0.9, core, low), soft_both(0.9, soft_both(3.6, full, shield), low))
     wells = union(*[ellipsoid((x * 11.6, -0.3, zs + 0.6), (10.2, 8.6, 12.0)) for x in (-1, 1)])
     body = soft_cut(0.6, body, soft_both(1.5, grow(full, -2.6), half((0, 0, -1), -(zs - 0.9))))
     body = soft_cut(0.8, body, wells)
@@ -179,11 +179,11 @@ def quantum_case(k):
     name = mat("#dfe2e5" if luminance(c) < 0.5 else "#3b3d41", rough=0.4, metal=0.1)
     parts = [(body, gloss, [("~", both(grow(full, -2.4), half((0, 0, -1), -(zs - 8))), inside), on("~", word("ZERO", (0, zs - 20.5), 3.4, width=17.0, weight=0.21), name)])]
     lw = 25.8
-    lid = soft_both(0.8, slab2((0, 0, 4), (lw, 0, h - 4), d - 0.8, 6.0, 3.6), half((0, 0, -1), -(zs + 0.3)))
-    hollow = soft_cut(0.8, lid, soft_both(2, slab2((0, 0, 4), (lw - 1.7, 0, h - 5.6), d - 2.5, 6.0, 3.0), half((0, 0, 1), h - 2.2)))
-    bed = union(*[ellipsoid((x * 11.5, -1.5, h - 2.0), (11.6, 7.2, 4.2)) for x in (-1, 1)])
-    hollow = blend(0.5, hollow, soft_cut(1.2, soft_both(0.5, grow(lid, -1.2), half((0, 0, -1), -(h - 4.4))), bed))  # where the heads lie
-    parts.append((hinge_lid(hollow, zs, d, 92), gloss, [("~", hinge_lid(slab2((0, 0, 4), (lw - 1.5, 0, h - 5.4), d - 2.3, 6.0, 3.0), zs, d, 92), inside)]))
+    lid = soft_both(0.8, slab2((0, 0, 4), (lw, 0, h - 3.0), d - 0.6, 4.6, 5.4), half((0, 0, -1), -(zs + 0.3)))
+    hollow = soft_cut(0.8, lid, soft_both(2, slab2((0, 0, 4), (lw - 1.8, 0, h - 4.8), d - 2.5, 4.6, 4.4), half((0, 0, 1), h - 1.2)))
+    bed = union(*[ellipsoid((x * 11.3, -1.2, h - 1.4), (11.4, 8.0, 4.8)) for x in (-1, 1)])
+    hollow = blend(0.5, hollow, soft_cut(1.2, soft_both(0.5, grow(lid, -1.2), half((0, 0, -1), -(h - 3.4))), bed))  # where the heads lie
+    parts.append((hinge_lid(hollow, zs, d, 92), gloss, [("~", hinge_lid(slab2((0, 0, 4), (lw - 1.6, 0, h - 4.6), d - 2.3, 4.6, 4.4), zs, d, 92), inside)]))
     return parts
 
 
@@ -335,15 +335,17 @@ def bose_headset(m):
         x = s * X
         tilt = lambda f: turn(f, (0, 1, 0), s * 6, (x, 0, Z + 30))
         put = lambda a, b, gy, gz, edge, n, dz=0.0: earcup((x + s * (a + b) / 2, 0, Z + dz), (b - a) / 2, gy, gz, edge, n)
-        cup = soft_both(7, put(1, 25, 38, 45.5, 8, 2.3), sphere((x + s * (23.5 - 96), 0, Z), 96))
+        cup = soft_both(6, put(1, 24, 38, 45.5, 9, 2.25), sphere((x + s * (22.0 - 100), 0, Z), 100))
+        face = soft_both(1.2, put(12, 27, 32.5, 38.5, 2.2, 2.25, -4.0), sphere((x + s * (24.6 - 100), 0, Z - 4), 100))
+        crown = soft_both(1.6, put(12, 30, 36.5, 43.6, 2.0, 2.25), sphere((x + s * (26.2 - 100), 0, Z), 100))
+        crown = soft_cut(1.0, soft_cut(1.4, crown, put(0, 60, 33.6, 39.6, 0.3, 2.25, -4.0)), half((0, 0.12, 1), Z + 13))
         seam = put(5.0, 5.7, 50, 50, 0.1, 2.3)
-        holes = union(*[cylinder((x + s * (10.0 + 2.4 * i), -60, Z + zz), (x + s * (10.0 + 2.4 * i), 0, Z + zz), 0.55, 0.05) for i in range(3) for zz in (-7.5, -5, -2.5, 0, 2.5, 5, 7.5)])
-        text = _sided(s, both(word("BOSE", (0, 0), 6.4, width=28, weight=0.21, slant=0.22), FRONT), x, 0, Z - 12)
-        tongue = soft_both(2.0, put(15, 27.2, 17.5, 21, 2.6, 2.6, 27), sphere((x + s * (26.0 - 96), 0, Z), 96))
-        over = put(9, 45, 17.9, 21.4, 0.2, 2.6, 27)
-        parts.append((tilt(blend(0.9, cup, tongue)), satin, [("~", tilt(seam), hole), ("~", tilt(holes), hole), ("~", tilt(text), name), ("~", tilt(over), shine)]))
-        neck = strap([(s * 73.5, 0, -12), (s * 71.4, 0, 4), (s * 69.2, 0, 22)], 7.5, 2.3)
-        parts += [(neck, mat("#85888d" if dark else tone(c, 0.9), rough=0.28, metal=0.9, grain=0.05, skin="metal"), [])]
+        holes = union(*[cylinder((x + s * (9.0 + 2.4 * i), -60, Z + zz), (x + s * (9.0 + 2.4 * i), 0, Z + zz), 0.55, 0.05) for i in range(3) for zz in (-7.5, -5, -2.5, 0, 2.5, 5, 7.5)])
+        text = _sided(s, both(word("BOSE", (0, 0), 6.0, width=27, weight=0.21, slant=0.25), FRONT), x, 0, Z - 9)
+        parts.append((tilt(blend(0.4, cup, face)), satin, [("~", tilt(seam), hole), ("~", tilt(holes), hole), ("~", tilt(text), name)]))
+        parts.append((tilt(crown), shine, []))
+        neck = blend(3, strap([(s * 74.5, 0, -6), (s * 71.8, 0, 6), (s * 69.2, 0, 22)], 6.6, 2.4), capsule((s * 73.6, -5, -9), (s * 73.6, 5, -9), 3.6))
+        parts.append((neck, shine, []))
         pad = soft_cut(4, put(-15, 1.6, 39, 46.5, 8, 2.3), put(-30, 0.5, 20, 28, 5, 2.4))
         parts.append((tilt(pad), soft, []))
         parts.append((tilt(put(-7, 0.4, 23, 31, 1, 2.3)), mat("#0d0e10" if dark else tone(c, 0.6), rough=0.9, grain=0.4, skin="fabric"), []))
@@ -358,12 +360,12 @@ def modern_headset(m):
     hole = mat("#050506", rough=0.8)
     bow = _arch(64, 82, 10, 0.93)
     bow = np.vstack([bow[0] * (1, 1, 0) + (0, 0, -6), bow, bow[-1] * (1, 1, 0) + (0, 0, -6)])  # and straight down at both ends
-    parts = [(strap(bow, 9.5, 2.3), matte, []), (strap(_arch(60.6, 78.6, 10, 0.93), 8.9, 2.9), soft, [])]
+    parts = [(strap(bow, 9.8, 2.7), matte, []), (strap(_arch(60.6, 78.6, 10, 0.93), 8.9, 2.9), soft, [])]
     for s in (-1, 1):
         x = s * X
         tilt = lambda f: turn(f, (0, 1, 0), s * 5, (x, 0, Z + 20))
         put = lambda a, b, g, edge: earcup((x + s * (a + b) / 2, 0, Z), (b - a) / 2, g, g, edge, 2.0)
-        cup = blend(1.2, put(1, 14, 31.5, 3.0), put(8, 18.5, 27.0, 2.6))
+        cup = blend(7, put(1, 13, 31.5, 3.0), put(8, 19.0, 23.5, 1.6))
         arm = blend(3, capsule((s * 63.9, 0, -5.5), (s * 64.0, 0, Z + 32), 2.0), tilt(box((x + s * 10, 0, Z + 31), (5, 6, 3.4), 2)))
         parts.append((tilt(cup), matte, [("~", tilt(put(4.4, 5.0, 60, 0.1)), hole)]))
         parts.append((arm, mat(tone(c, 0.9), rough=0.36, coat=0.15, grain=0.04), []))
@@ -372,7 +374,7 @@ def modern_headset(m):
         parts.append((tilt(put(-6, 0.4, 19, 1)), mat("#0d0e10", rough=0.9, grain=0.4, skin="fabric"), []))
         if s == -1:  # the microphone arm: turned down in front of the mouth, thicker where it hangs
             at, end = np.array((x + s * 20.0, 0, Z)), np.array((x + s * 11.0, -64, Z - 30))
-            boom = blend(3, cylinder(at - (s * 3, 0, 0), at + (s * 2.6, 0, 0), 7.5, 1.4), capsule(at + (s * 1.0, -4, -2), end, 4.0, 4.6))
+            boom = blend(3, cylinder(at - (s * 3, 0, 0), at + (s * 2.2, 0, 0), 6.4, 1.6), capsule(at + (s * 1.0, -4, -2), end, 4.0, 4.6))
             slots = union(*[sphere(end + np.array((s * 4.0, 2.0 + 3.4 * i, 1.4 * i)), 0.75) for i in range(3)])
             parts.append((boom, mat(m.get("boom", c), rough=0.40, grain=0.07), [("~", slots, hole)]))
     return parts
