@@ -44,6 +44,7 @@ LETTERS = {  # how wide, and its strokes: 1 is the height of a capital
     "m": (0.80, [[(0, 0), (0, 0.66)], [(0, 0.44), *_arc(0.20, 0.46, 0.20, 170, 0, 7), (0.40, 0)], [(0.40, 0.44), *_arc(0.60, 0.46, 0.20, 170, 0, 7), (0.80, 0)]]),
     "n": (0.46, [[(0, 0), (0, 0.66)], [(0, 0.40), *_arc(0.23, 0.43, 0.23, 170, 0, 8), (0.46, 0)]]),
     "o": (0.56, [[*_arc(0.28, 0.33, 0.28, 0, 360, 17, 0.33)]]),
+    "p": (0.54, [[(0, 0.66), (0, -0.30)], [*_arc(0.27, 0.33, 0.27, 0, 360, 17, 0.33)]]),
     "r": (0.28, [[(0, 0), (0, 0.66)], [(0, 0.38), *_arc(0.26, 0.38, 0.26, 170, 80, 5)]]),
     "s": (0.42, [[*_arc(0.21, 0.495, 0.165, 35, 270, 8, 0.165), *_arc(0.20, 0.165, 0.18, 90, -145, 8, 0.165)]]),
     "t": (0.30, [[(0.12, 0.90), (0.12, 0.10), (0.30, 0)], [(0, 0.66), (0.30, 0.66)]]),
@@ -477,7 +478,7 @@ def square_case(k):
     lamp = on("~", rod(0, zs - 4.2, 0.55), glow("#ff5a4a", 0.7), -15)
     if k.get("bar"):  # a lit bar in a dark badge under the lid
         lamp = on("+", ink([[(-5.0, zs - 5.0), (5.0, zs - 5.0)]], 3.0), mat("#151618", rough=0.3, coat=0.4), -12)
-    places = [lamp] + ([on("~", ink([[(-4.4, zs - 5.0), (4.4, zs - 5.0)]], 0.9), glow("#eef6ff", 1.0), -12)] if k.get("bar") else [])
+    places = [lamp] + ([on("~", ink([[(-4.4, zs - 5.0), (4.4, zs - 5.0)]], 0.9), glow(k.get("light", "#eef6ff"), 1.0), -12)] if k.get("bar") else [])
     name = [(turn(both(word(k["name"], (0, 0), k["high"], width=k["wide"], weight=0.2), half((0, 1, 0), -zs)), (1, 0, 0), -90), mat(k.get("print") or (tone(c, 0.55)), rough=0.35, coat=0.3))] if k.get("name") else []
     smoke = mat(k["smoke"], rough=0.14, coat=0.9) if k.get("smoke") else None
     return clam(s, (w, d, h), zs, shell_, inside, places, k.get("open", 72), (w * 0.43, w * 0.37, d * 0.5, 9.5), 2.0, 0.8, lid_=smoke, lid_marks=name)
@@ -525,7 +526,7 @@ def xm_case(k):
     """A dull pill of a case, its lid a third of it, with a thin line of light under the lid."""
     c = k["color"]
     dark = luminance(c) < 0.4
-    w, h, d, zs = 32.3, 20.0, 13.2, 5.6
+    w, h, d, zs = k.get("pill", (32.3, 20.0, 13.2, 5.6))
     s = plate((0, 0, 0), (w, 0, h), d, 20.0, 11.5)
     shell_ = mat(tone(c, 1.25) if dark else c, rough=0.48, grain=0.14)
     inside = mat("#141517" if dark else tone(c, 0.90), rough=0.5, grain=0.06)
@@ -541,7 +542,10 @@ def slab_bud(m, right=False):
     c = tone(c, 1.3) if dark else c
     x = 4.0
     bar = both(plate((x, -4.8, -8.4), (4.9, 0, 17.6), 2.9, 4.2, 1.0), both(half(unit((1, 0, -0.055)), x + 4.9), half(unit((-1, 0, -0.055)), -x + 4.9)))
-    bar = soft_both(0.3, bar, both(half(unit((0.62, -0.78, 0)), 0.62 * (x + 2.7) + 0.78 * 7.7), half(unit((-0.62, -0.78, 0)), 0.62 * (2.7 - x) + 0.78 * 7.7)))
+    if m.get("round"):
+        bar = soft_both(0.9, plate((x, -4.8, -8.0), (4.7, 0, 15.6), 3.0, 4.7, 1.5), sphere((x, 18.0, -8.0), 25.8 + 4.0))
+    else:
+        bar = soft_both(0.3, bar, both(half(unit((0.62, -0.78, 0)), 0.62 * (x + 2.7) + 0.78 * 7.7), half(unit((-0.62, -0.78, 0)), 0.62 * (2.7 - x) + 0.78 * 7.7)))
     head = ellipsoid((1.8, 1.8, 0.8), (8.4, 7.2, 8.4))
     axis = unit((-0.84, 0.46, -0.26))
     at = np.array((-1.4, 2.8, -0.6))
@@ -569,6 +573,8 @@ def leaf_bud(m, right=False):
     shine = mat(m.get("leaf") or tone(c, 1.1), rough=0.22, coat=0.8, metal=m.get("steel", 0.4))
     hole = mat("#050506", rough=0.9)
     places = [on("~", ink([[(2.6, 5.4), (4.4, 5.8)]], 0.9), hole, 0)]
+    if m.get("dip"):  # dull as the head, and only the lower stem polished
+        shine, places = mat(c, rough=0.44, grain=0.08, coat=0.05), [("+", half((0, 0, 1), -7.0), mat(m["dip"], rough=0.24, metal=0.55, coat=0.3))]
     if m.get("cap"):
         places.append(("+", half((0, 0, 1), -20.2), mat(m["cap"], rough=0.32, metal=0.55)))
     return [(head, mat(c, rough=0.44, grain=0.08, coat=0.05), []), (leaf, shine, places)] + tip(at + axis * 5.8, axis, m.get("tip") or (tone(c, 0.8) if dark else tone(c, 0.96)), 1.04)
@@ -608,6 +614,22 @@ def oval_bud(m, right=False):
     name = word(m.get("name", "JBL"), (0, 0.4), 4.3, width=9.2, weight=0.22, mirrored=right)
     return [(blend(0.5, back, face), mat(c, rough=0.40, grain=0.07, coat=0.08), [on("~", name, shine, -4), on("~", ink([[(4.0, 6.6), (5.2, 5.9)]], 0.8), mat("#050506", rough=0.9), -3)])] + tip(
         at + axis * 6.0, axis, m.get("tip") or tone(c, 0.9), 1.06)
+
+
+def button_bud(m, right=False):
+    """A dull ball with a round flat button let into its face, and the maker's name small beside it."""
+    c = m["color"]
+    dark = luminance(c) < 0.3
+    c = tone(c, 1.25) if dark else c
+    axis = unit((-0.74, 0.56, -0.38))
+    at = np.array((-2.2, 3.0, -1.6))
+    ball = soft_both(3.0, ellipsoid((0.4, 0.6, 0.2), (9.2, 8.0, 9.2)), half((0, -1, 0), 6.4))
+    body = blend(2.4, ball, capsule(at, at + axis * 6.8, 5.7, 4.3))
+    pale = mat("#b9bcc0" if dark else tone(c, 0.62), rough=0.4)
+    hole = mat("#050506", rough=0.9)
+    return [(body, mat(c, rough=0.46, grain=0.12), [on("+", rod(2.0, 0.6, 6.2), mat(tone(c, 1.06), rough=0.36, coat=0.15), 0),
+        on("~", word("SONY", (-5.9, 1.4), 1.5, width=5.6, weight=0.18, down=True, mirrored=right), pale, 0), on("~", union(rod(4.2, 7.9, 0.5), rod(0.5, -7.3, 0.5)), hole, 0)])] + tip(
+        at + axis * 6.0, axis, m.get("tip") or tone(c, 0.85), 1.08)
 
 
 def bar_bud(m, right=False):
@@ -767,7 +789,9 @@ def tongue_headset(m):
     c = m["color"]
     dark = luminance(c) < 0.3
     c = tone(c, 1.3) if dark else c
-    X, Z = 53, -46
+    ky, kz = m.get("cups", (1.0, 1.0))  # how much wider and taller than a round cup of 30 mm
+    X, Z = 53, -46 - (kz - 1) * 26
+    up = 19 + (kz - 1) * 30
     dull, soft = mat(c, rough=0.50, grain=0.16), mat(tone(c, 0.92), rough=0.5, grain=0.13, skin="leather")
     hole = mat("#050506" if dark else tone(c, 0.5), rough=0.8)
     inner = mat("#0d0e10" if dark else tone(c, 0.6), rough=0.9, grain=0.4, skin="fabric")
@@ -777,14 +801,14 @@ def tongue_headset(m):
     for s in (-1, 1):
         half_ = bow[bow[:, 0] * s >= 0]
         half_ = half_ if s < 0 else half_[::-1]
-        down = np.vstack([half_[::-1], [(s * 67.0, 0, 4), (s * 68.0, 0, -12), (s * 68.6, 0, Z + 20)]])
-        band = blend(0.3, strap(down, 9.6, 2.4), cylinder((s * 66.2, 0, Z + 19), (s * 71.0, 0, Z + 19), 9.6, 1.6))
+        down = np.vstack([half_[::-1], [(s * 67.0, 0, 4), (s * 68.0, 0, -12), (s * 68.6, 0, Z + up + 1)]])
+        band = blend(0.3, strap(down, 9.6, 2.4), cylinder((s * 66.2, 0, Z + up), (s * 71.0, 0, Z + up), 9.6, 1.6))
         x = s * X
         tilt = lambda f: turn(f, (0, 1, 0), s * 4, (x, 0, Z + 20))
-        put = lambda a, b, g, edge: earcup((x + s * (a + b) / 2, 0, Z), (b - a) / 2, g, g, edge, 2.0)
+        put = lambda a, b, g, edge: earcup((x + s * (a + b) / 2, 0, Z), (b - a) / 2, g * ky, g * kz, edge, 2.0 + (kz - 1) * 0.4)
         cup = blend(0.8, put(1, 11, 30.5, 3.0), put(8, 15.6, 29.0, 2.0))
-        cup = soft_cut(0.5, tilt(cup), cylinder((s * 64.6, 0, Z + 19), (s * 90, 0, Z + 19), 10.5, 0.3))
-        name = _sided(s, both(word("SONY", (0, 0), 4.3, width=16.5, weight=0.17, down=True), half((0, 1, 0), -67.5)), 0, 0, Z + 26)
+        cup = soft_cut(0.5, tilt(cup), cylinder((s * 64.6, 0, Z + up), (s * 90, 0, Z + up), 10.5, 0.3))
+        name = _sided(s, both(word("SONY", (0, 0), 4.3, width=16.5, weight=0.17, down=True), half((0, 1, 0), -67.5)), 0, 0, Z + up + 7)
         parts.append((band, dull, [("~", name, white), ("~", box((s * 64, 0, 30), (30, 30, 0.25), 0.05), hole)]))
         parts.append((cup, dull, [("~", tilt(put(4.0, 4.5, 60, 0.1)), hole)]))
         _cups(parts, s, tilt, put_oval(put), soft, inner, 29, 29, 2.0)
@@ -812,7 +836,7 @@ def disc_headset(m):
         tilt = lambda f: turn(f, (0, 1, 0), s * 4, (x, 0, Z + 20))
         put = lambda a, b, y, z, edge, n_=n: earcup((x + s * (a + b) / 2, 0, Z), (b - a) / 2, y, z, edge, n_)
         ring = soft_cut(0.6, put(1, 15.5, gy, gz, 3.6), put(13.4, 40, gy * 0.845, gz * 0.845, 0.3))
-        shoulder = soft_both(6, box((x + s * 9.5, 0, Z + gz + 2), (5.6, 15.5, 11), 3.5), both(half(unit((0, 0.62, 0.78)), 0.78 * (Z + gz + 7.0) + 4.4), half(unit((0, -0.62, 0.78)), 0.78 * (Z + gz + 7.0) + 4.4)))
+        shoulder = ellipsoid((x + s * 9.0, 0, Z + gz - 1.5), (5.8, 16.5, 12.0))
         body = soft_cut(0.6, blend(3, ring, shoulder), put(13.4, 40, gy * 0.845, gz * 0.845, 0.3))
         face = soft_both(0.9, put(8, 17.5, gy * 0.825, gz * 0.825, 1.2), sphere((x - s * 83.0, 0, Z), 100))
         arm = strap([(s * 67.0, 0, 20), (s * 66.4, 0, 4), (x + s * 11, 0, Z + gz + 3)], m.get("arm_", 7.0), 2.6)
@@ -860,9 +884,36 @@ def max_headset(m):
     return parts
 
 
+def plate_headset(m):
+    """Square metal cups with round corners; a clear oval lies on each, with two grey discs, a red mark and fine dots under it."""
+    c = m["color"]
+    dark = luminance(c) < 0.4
+    X, Z = 51, -50
+    body = mat(tone(c, 1.3) if dark else tone(c, 0.94), rough=0.36, metal=0.35, grain=0.05)
+    black, soft = mat("#1b1c1e", rough=0.45, grain=0.08), mat("#1d1e20", rough=0.5, grain=0.13, skin="leather")
+    pane = mat("#26282b" if dark else "#eceef0", rough=0.16, coat=0.9)
+    grey, red, ink_ = mat("#8f9499", rough=0.35, metal=0.3), mat("#d8262c", rough=0.4), mat("#8f9499" if dark else "#3a3c40", rough=0.5)
+    dot = lambda y, z, q: cylinder((y, -90, z), (y, 40, z), q, 0.02)
+    parts = [(strap(_arch(67, 77, 16, 0.95), 7.0, 2.8), body, []), (strap(_arch(65.0, 75.0, 16, 0.62), 8.4, 4.4), soft, [])]
+    for s in (-1, 1):
+        x = s * X
+        tilt = lambda f: turn(f, (0, 1, 0), s * 5, (x, 0, Z + 24))
+        put = lambda a, b, gy, gz, edge, n=4.0: earcup((x + s * (a + b) / 2, 0, Z), (b - a) / 2, gy, gz, edge, n)
+        cup = soft_both(0.8, put(1, 15, 36.5, 42.0, 2.4), put(-4, 19, 42, 48, 9, 2.6))
+        lens = put(12, 20.5, 27.0, 35.0, 3.2, 2.15)
+        side = lambda f: tilt(_sided(s, both(f, half((0, 1, 0), -62)), 0, 0, Z))
+        marks = [("~", side(union(dot(-3.0, 8.0, 6.4), dot(5.0, -9.0, 6.4))), grey), ("~", side(box((17.5, 0, 0), (2.4, 90, 2.0), 0.3)), red),
+                 ("~", side(union(*[dot(a, b, 0.7) for a, b in ((-15, 12), (-13, 15), (-16, -6), (-13, -9), (13, 18), (15, 15), (-8, -22), (-5, -24), (9, -24))], ink([[(-18, 0), (-12, 0), (-12, 4)]], 0.5))), ink_)]
+        parts.append((tilt(cup), body, [("~", tilt(put(5.0, 5.5, 60, 60, 0.1)), mat("#1b1c1e", rough=0.8))]))
+        parts.append((tilt(lens), pane, marks))
+        parts.append((blend(1.0, strap([(s * 66.6, 0, 24), (s * 66.4, 0, 4), (x + s * 10, 0, Z + 40)], 5.0, 2.6), box((s * 65.0, 0, Z + 43), (4.2, 8.0, 4.0), 1.5)), black, []))
+        _cups(parts, s, tilt, lambda a, b, gy, gz, edge, n=2.6: put(a, b, gy, gz, edge, n), soft, mat("#0d0e10", rough=0.9, grain=0.4, skin="fabric"), 33, 39, 2.6)
+    return parts
+
+
 BUD = {"paradox": paradox_bud, "quantum": quantum_bud, "cmf": cmf_bud, "nebula": nebula_bud, "realme": realme_bud,
-       "airpro": airpro_bud, "airfour": airfour_bud, "blade": blade_bud, "egg": egg_bud, "xm": xm_bud, "slab": slab_bud, "leaf": leaf_bud, "disc": disc_bud, "oval": oval_bud, "bar": bar_bud}
+       "airpro": airpro_bud, "airfour": airfour_bud, "blade": blade_bud, "egg": egg_bud, "xm": xm_bud, "slab": slab_bud, "leaf": leaf_bud, "disc": disc_bud, "oval": oval_bud, "bar": bar_bud, "button": button_bud}
 CASE = {"paradox": paradox_case, "quantum": quantum_case, "cmf": cmf_case, "nebula": nebula_case, "realme": realme_case,
-        "airpro": airpro_case, "airfour": airfour_case, "blade": blade_case, "egg": square_case, "xm": xm_case, "disc": xm_case, "slab": square_case, "leaf": square_case, "front": front_case, "oval": front_case, "bar": front_case}
+        "airpro": airpro_case, "airfour": airfour_case, "blade": blade_case, "egg": square_case, "xm": xm_case, "disc": xm_case, "slab": square_case, "leaf": square_case, "front": front_case, "oval": front_case, "bar": front_case, "button": xm_case}
 WORN = {"bose": bose_headset, "modern": modern_headset, "xm": xm_headset, "fork": fork_headset,
-        "tongue": tongue_headset, "disc": disc_headset, "max": max_headset}
+        "tongue": tongue_headset, "disc": disc_headset, "max": max_headset, "plate": plate_headset}
