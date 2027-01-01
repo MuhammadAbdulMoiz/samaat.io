@@ -51,6 +51,7 @@ LETTERS = {  # how wide, and its strokes: 1 is the height of a capital
     "s": (0.42, [[*_arc(0.21, 0.495, 0.165, 35, 270, 8, 0.165), *_arc(0.20, 0.165, 0.18, 90, -145, 8, 0.165)]]),
     "t": (0.30, [[(0.12, 0.90), (0.12, 0.10), (0.30, 0)], [(0, 0.66), (0.30, 0.66)]]),
     "b": (0.54, [[(0, 1), (0, 0)], [*_arc(0.27, 0.33, 0.27, 0, 360, 17, 0.33)]]),
+    "x": (0.46, [[(0, 0.66), (0.46, 0)], [(0.46, 0.66), (0, 0)]]),
     "u": (0.46, [[(0, 0.66), (0, 0.25), *_arc(0.23, 0.24, 0.23, 190, 350, 8), (0.46, 0.66)], [(0.46, 0.66), (0.46, 0)]]),
 }
 
@@ -483,7 +484,7 @@ def square_case(k):
     if k.get("bar"):  # a lit bar in a dark badge under the lid
         lamp = on("+", ink([[(-5.0, zs - 5.0), (5.0, zs - 5.0)]], 3.0), mat("#151618", rough=0.3, coat=0.4), -12)
     places = [lamp] + ([on("~", ink([[(-4.4, zs - 5.0), (4.4, zs - 5.0)]], 0.9), glow(k.get("light", "#eef6ff"), 1.0), -12)] if k.get("bar") else [])
-    name = [(turn(both(word(k["name"], (0, 0), k["high"], width=k["wide"], weight=0.2), half((0, 1, 0), -zs)), (1, 0, 0), -90), mat(k.get("print") or (tone(c, 0.55)), rough=0.35, coat=0.3))] if k.get("name") else []
+    name = [(turn(both(word(k["name"], (0, 0), k["high"], width=k["wide"], weight=0.2), half((0, 1, 0), -(h - 2.4))), (1, 0, 0), -90), mat(k.get("print") or (tone(c, 0.55)), rough=0.35, coat=0.3))] if k.get("name") else []
     smoke = mat(k["smoke"], rough=0.14, coat=0.9) if k.get("smoke") else None
     return clam(s, (w, d, h), zs, shell_, inside, places, k.get("open", 72), (w * 0.43, w * 0.37, d * 0.5, 9.5), 2.0, 0.8, lid_=smoke, lid_marks=name)
 
@@ -703,6 +704,24 @@ def bean_bud(m, right=False):
         on("+", ink([[(-3.2, 10.6), (-1.0, 9.8)]], 1.7), hole, 0), on("+", ink([[(-2.4, -11.2), (-0.4, -10.4)]], 1.5), hole, 0),
         ("~", both(half((0, -1, 0), -4.6), half((0, 1, 0), 40)), mat(tone(c, 0.6), rough=0.4)),
         ("+", ellipsoid((-1.0, 9.0, 0.5), (3.2, 3.0, 4.6)), hole)])]
+
+
+def ring_bud(m, right=False):
+    """A ball that stays in the shell of the ear, and under it an open ring that lets the world in: you see right through it."""
+    c = m["color"]
+    dark = luminance(c) < 0.4
+    c = tone(c, 1.2) if dark else c
+    stone = mat(c, rough=0.52, grain=0.30)
+    at, axis = np.array((-3.4, 1.6, -7.2)), unit((-0.42, 0.90, -0.10))
+    ball = blend(2.0, ellipsoid((2.0, -0.6, 3.6), (8.4, 6.6, 8.2)), ellipsoid((0.4, 2.4, 1.0), (6.6, 4.4, 6.4)))
+    ring = torus(at, axis, 5.9, 3.5)
+    bore = capsule(at - axis * 20, at + axis * 20, 2.9)
+    well = capsule(at - axis * 20, at + axis * 20, 5.0)
+    pale = mat("#b9bcc0" if dark else tone(c, 0.55), rough=0.4)
+    fin = path([tuple(q) for q in smooth_path([(-4.2, 3.0, 8.4), (-2.0, 3.0, 12.6), (3.0, 2.8, 13.2), (6.4, 2.4, 9.6)], 6)], 1.05)
+    return [(soft_cut(0.3, blend(1.4, ball, ring), bore), stone, [("~", well, mat("#2a2c2f", rough=0.22, metal=0.7)),
+        on("~", word("SONY", (1.2, 4.6), 2.3, width=8.6, weight=0.17, mirrored=right), pale, 0), on("~", ink([[(7.0, 6.6), (7.6, 5.4)]], 1.1), mat("#050506", rough=0.9), 0)]),
+        (fin, silicone(tone(c, 1.3) if dark else tone(c, 0.9)), [])]
 
 
 def bar_bud(m, right=False):
@@ -1037,8 +1056,8 @@ def amp_headset(m):
 
 
 BUD = {"paradox": paradox_bud, "quantum": quantum_bud, "cmf": cmf_bud, "nebula": nebula_bud, "realme": realme_bud,
-       "airpro": airpro_bud, "airfour": airfour_bud, "blade": blade_bud, "egg": egg_bud, "xm": xm_bud, "slab": slab_bud, "leaf": leaf_bud, "disc": disc_bud, "oval": oval_bud, "bar": bar_bud, "button": button_bud, "window": window_bud, "tablet": tablet_bud, "bean": bean_bud}
+       "airpro": airpro_bud, "airfour": airfour_bud, "blade": blade_bud, "egg": egg_bud, "xm": xm_bud, "slab": slab_bud, "leaf": leaf_bud, "disc": disc_bud, "oval": oval_bud, "bar": bar_bud, "button": button_bud, "window": window_bud, "tablet": tablet_bud, "bean": bean_bud, "ring": ring_bud}
 CASE = {"paradox": paradox_case, "quantum": quantum_case, "cmf": cmf_case, "nebula": nebula_case, "realme": realme_case,
-        "airpro": airpro_case, "airfour": airfour_case, "blade": blade_case, "egg": square_case, "xm": xm_case, "disc": xm_case, "slab": square_case, "leaf": square_case, "front": front_case, "oval": front_case, "bar": front_case, "button": xm_case, "window": square_case, "tablet": front_case, "bean": square_case}
+        "airpro": airpro_case, "airfour": airfour_case, "blade": blade_case, "egg": square_case, "xm": xm_case, "disc": xm_case, "slab": square_case, "leaf": square_case, "front": front_case, "oval": front_case, "bar": front_case, "button": xm_case, "window": square_case, "tablet": front_case, "bean": square_case, "ring": front_case}
 WORN = {"bose": bose_headset, "modern": modern_headset, "xm": xm_headset, "fork": fork_headset,
         "tongue": tongue_headset, "disc": disc_headset, "max": max_headset, "plate": plate_headset, "puck": puck_headset, "amp": amp_headset}
