@@ -134,6 +134,33 @@ public sealed class TurntableTests : IAsyncLifetime
         Assert.Equal(0, Table.Angle); // close enough: it settles facing the front
     }
 
+    /// <summary>
+    /// Every model someone only passed used to be built to the end, and the one they stopped at waited for all of them: many
+    /// seconds with the old picture's drawing missing, and a busy computer.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task LookingThroughModels_BuildsOnlyTheOneThatStays()
+    {
+        await ShowAsync(Paradox);
+        var passed = new List<Samaat.UI.Solids.SolidPiece>();
+        foreach (var look in new[] { "sony.wf-1000xm5", "nothing.cmf-buds-pro-2" })
+        {
+            _vm.SelectedDevice!.ChangeLookCommand.Execute(look);
+            Tick();
+            passed.AddRange(Pieces.Select(p => p.Solid!));
+        }
+
+        Assert.Equal(6, passed.Distinct().Count());
+        await PickAsync("bose.qc-headphones");
+        await Task.Delay(4000); // longer than building both of them takes
+        Assert.Equal("qc-headphones", Path.GetFileNameWithoutExtension(Pieces.Single().Solid!.File));
+        Assert.DoesNotContain(passed, p => p.IsReady);
+
+        // One that was given up is built from the start when it's asked for again
+        await PickAsync("sony.wf-1000xm5");
+        Assert.All(Pieces, p => Assert.True(p.Solid!.IsReady));
+    }
+
     [AvaloniaFact]
     public async Task LetGoWhileMoving_ItGlidesOn_AndComesToRest_AndCanBeCaught()
     {

@@ -39,6 +39,7 @@ public sealed class StandingImage : Image
     private static double _movingShare = 1;
 
     private readonly WriteableBitmap?[] _canvases = new WriteableBitmap?[2];
+    private CancellationTokenSource _wanted = new(); // ends when another model, or none, is asked for
     private Turntable? _table;
     private ModelPainter? _painter;
     private IImage? _still;
@@ -124,9 +125,18 @@ public sealed class StandingImage : Image
         Paint();
     }
 
+    /// <summary>Whatever is being built for this control isn't wanted any more.</summary>
+    private CancellationToken Anew()
+    {
+        _wanted.Cancel();
+        _wanted = new CancellationTokenSource();
+        return _wanted.Token;
+    }
+
     private void Forget()
     {
         _version++;
+        Anew();
         _painter = null;
         _shown = -1;
         _again = false;
@@ -156,7 +166,7 @@ public sealed class StandingImage : Image
         if (_painter is null)
         {
             var version = _version;
-            var painter = await solid.PainterAsync();
+            var painter = await solid.PainterAsync(_wanted.Token);
             if (version != _version)
             {
                 return; // another model by now, or the page is gone
@@ -171,7 +181,7 @@ public sealed class StandingImage : Image
     private async void Refill(SolidPiece solid)
     {
         var version = _version;
-        var painter = await solid.PainterAsync();
+        var painter = await solid.PainterAsync(Anew());
         if (painter is not null && version == _version && Solid == solid)
         {
             _painter = painter;
@@ -218,9 +228,16 @@ public sealed class StandingImage : Image
 
         var pixels = _pixels;
         var from = Stopwatch.GetTimestamp();
-        await Task.Run(() => painter.Paint(pixels, frame, (float)angle, fine ? 3 : 2));
+        try
+        {
+            await Task.Run(() => painter.Paint(pixels, frame, (float)angle, fine ? 3 : 2));
+        }
+        finally
+        {
+            _painting = false; // also when it fails: one bad drawing mustn't hold up every model after it
+        }
+
         var took = Stopwatch.GetElapsedTime(from).TotalMilliseconds;
-        _painting = false;
         if (version != _version)
         {
             _again = false;
