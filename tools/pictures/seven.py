@@ -155,7 +155,7 @@ def quantum_bud(m, right=False):
     mark = mat("#b4b8bd" if luminance(c) < 0.5 else "#3b3d41", rough=0.35, metal=0.6)
     ring = cut(rod(4.9, -2.7, 2.0), rod(4.9, -2.7, 1.66))
     hole = mat("#020203", rough=0.9)
-    return [(body, mat(c, rough=0.22, coat=1.0, grain=0.0), [
+    return [(body, mat(c, rough=0.25, coat=0.75, grain=0.0), [
         on("~", ring, mark), on("+", rod(5.9, -14.6, 0.55), hole), on("~", rod(5.6, 5.0, 0.28), hole),
     ])] + tip(at + axis * 5.6, axis, m.get("tip") or (tone(c, 0.9) if luminance(c) > 0.1 else "#101113"), 1.06)
 
@@ -190,7 +190,7 @@ def quantum_case(k):
 
 def cmf_bud(m, right=False):
     """A ball behind a broad flat bar: round at the top, nearly square at the end. Low on it a ring and a filled dot."""
-    c = m["color"]
+    c = tone(m["color"], 1.25) if luminance(m["color"]) < 0.1 else m["color"]
     x = 3.6
     bar = both(plate((x, -5.4, -11.5), (4.3, 0, 20.0), 2.5, 4.29, 0.9), plate((x, -5.4, -0.2), (4.3, 0, 20.0), 2.5, 2.0, 0.9))
     head = ellipsoid((2.2, 2.2, 0.6), (8.3, 7.0, 8.3))
@@ -206,7 +206,7 @@ def cmf_bud(m, right=False):
 
 def cmf_case(k):
     """A flat square with a large metal dial set into its corner; the corner is cut round for it. Low on the right a ring, a field of dots and a disc."""
-    c = k["color"]
+    c = tone(k["color"], 1.25) if luminance(k["color"]) < 0.1 else k["color"]
     w, h, d = 27.3, 27.3, 11.6
     r, at = 12.9, np.array((-w + 14.4, 0, h - 12.7))
     s = plate((0, 0, 0), (w, 0, h), d, 7.0, 2.6)
@@ -321,51 +321,54 @@ def bose_headset(m):
     """Two deep oval cups under broad tongues that come down from a padded band; the name in the middle of each cup."""
     c = m["color"]
     dark = luminance(c) < 0.45
-    X, Z = 60, -49
-    satin, soft = mat(tone(c, 1.15) if dark else c, rough=0.34, coat=0.12, grain=0.06), mat(tone(c, 0.9), rough=0.5, grain=0.13, skin="leather")
-    shine = mat(tone(c, 1.35) if dark else tone(c, 0.92), rough=0.22, metal=0.6, coat=0.6)
+    if luminance(c) < 0.16:
+        c = "#262325"  # its black is a warm one
+    X, Z = 51, -50
+    satin, soft = mat(tone(c, 1.35) if dark else c, rough=0.32, coat=0.14, grain=0.06), mat(tone(c, 0.9), rough=0.5, grain=0.13, skin="leather")
+    shine = mat(tone(c, 2.1) if dark else tone(c, 0.92), rough=0.32, metal=0.7, coat=0.2)
     hole = mat("#050506" if dark else tone(c, 0.35), rough=0.8)
     name = mat("#d5d8dc" if dark else tone(c, 0.45), rough=0.4, metal=0.2)
-    parts = [(strap(_arch(77, 74, 14, 0.97), 14.0, 3.9), satin, []),
-             (strap(_arch(72.4, 69.4, 14, 0.84), 12.6, 4.2), soft, [])]
+    parts = [(strap(_arch(69, 76, 18, 0.97), 14.0, 3.9), satin, []),
+             (strap(_arch(64.0, 71.0, 18, 0.955), 13.2, 4.6), soft, [])]
     for s in (-1, 1):
         x = s * X
         tilt = lambda f: turn(f, (0, 1, 0), s * 6, (x, 0, Z + 30))
         put = lambda a, b, gy, gz, edge, n, dz=0.0: earcup((x + s * (a + b) / 2, 0, Z + dz), (b - a) / 2, gy, gz, edge, n)
-        cup = soft_both(7, put(1, 25, 35, 42.5, 8, 2.3), sphere((x + s * (23.5 - 96), 0, Z), 96))
+        cup = soft_both(7, put(1, 25, 38, 45.5, 8, 2.3), sphere((x + s * (23.5 - 96), 0, Z), 96))
         seam = put(5.0, 5.7, 50, 50, 0.1, 2.3)
         holes = union(*[cylinder((x + s * (10.0 + 2.4 * i), -60, Z + zz), (x + s * (10.0 + 2.4 * i), 0, Z + zz), 0.55, 0.05) for i in range(3) for zz in (-7.5, -5, -2.5, 0, 2.5, 5, 7.5)])
         text = _sided(s, both(word("BOSE", (0, 0), 6.4, width=28, weight=0.21, slant=0.22), FRONT), x, 0, Z - 12)
         tongue = soft_both(2.0, put(15, 27.2, 17.5, 21, 2.6, 2.6, 27), sphere((x + s * (26.0 - 96), 0, Z), 96))
         over = put(9, 45, 17.9, 21.4, 0.2, 2.6, 27)
         parts.append((tilt(blend(0.9, cup, tongue)), satin, [("~", tilt(seam), hole), ("~", tilt(holes), hole), ("~", tilt(text), name), ("~", tilt(over), shine)]))
-        neck = strap([(s * 80.5, 0, -12), (s * 79.0, 0, 2), (s * 77.2, 0, 18)], 7.5, 2.3)
+        neck = strap([(s * 73.5, 0, -12), (s * 71.4, 0, 4), (s * 69.2, 0, 22)], 7.5, 2.3)
         parts += [(neck, mat("#85888d" if dark else tone(c, 0.9), rough=0.28, metal=0.9, grain=0.05, skin="metal"), [])]
-        pad = soft_cut(4, put(-17, 1.6, 36, 43.5, 8, 2.3), put(-30, 0.5, 18, 26, 5, 2.4))
+        pad = soft_cut(4, put(-15, 1.6, 39, 46.5, 8, 2.3), put(-30, 0.5, 20, 28, 5, 2.4))
         parts.append((tilt(pad), soft, []))
-        parts.append((tilt(put(-7, 0.4, 20, 27, 1, 2.3)), mat("#0d0e10" if dark else tone(c, 0.6), rough=0.9, grain=0.4, skin="fabric"), []))
+        parts.append((tilt(put(-7, 0.4, 23, 31, 1, 2.3)), mat("#0d0e10" if dark else tone(c, 0.6), rough=0.9, grain=0.4, skin="fabric"), []))
     return parts
 
 
 def modern_headset(m):
     """A light office headset: a slim flat band, small round cups on flat arms, and a broad flat microphone arm."""
     c = m["color"]
-    X, Z = 64, -40
+    X, Z = 53, -44
     matte, soft = mat(c, rough=0.44, grain=0.10), mat("#1a1b1d", rough=0.5, grain=0.13, skin="leather")
     hole = mat("#050506", rough=0.8)
-    sides = [strap([(s * 73.9, 0, -4), (s * 74.0, 0, 8), (s * 73.2, 0, 20)], 9.5, 2.3) for s in (-1, 1)]
-    parts = [(blend(0.5, strap(_arch(74, 76, 8, 0.95), 9.5, 2.3), *sides), matte, []), (strap(_arch(70.8, 72.8, 8, 0.72), 8.8, 2.8), soft, [])]
+    bow = _arch(64, 82, 10, 0.93)
+    bow = np.vstack([bow[0] * (1, 1, 0) + (0, 0, -6), bow, bow[-1] * (1, 1, 0) + (0, 0, -6)])  # and straight down at both ends
+    parts = [(strap(bow, 9.5, 2.3), matte, []), (strap(_arch(60.6, 78.6, 10, 0.93), 8.9, 2.9), soft, [])]
     for s in (-1, 1):
         x = s * X
         tilt = lambda f: turn(f, (0, 1, 0), s * 5, (x, 0, Z + 20))
         put = lambda a, b, g, edge: earcup((x + s * (a + b) / 2, 0, Z), (b - a) / 2, g, g, edge, 2.0)
-        cup = blend(1.2, put(1, 14, 28.5, 3.0), put(8, 18.5, 24.0, 2.6))
-        arm = blend(3, capsule((s * 74.2, 0, 0), (s * 75.0, 0, Z + 29), 2.6), tilt(box((x + s * 9, 0, Z + 28), (5, 6, 3.4), 2)))
+        cup = blend(1.2, put(1, 14, 31.5, 3.0), put(8, 18.5, 27.0, 2.6))
+        arm = blend(3, capsule((s * 63.9, 0, -5.5), (s * 64.0, 0, Z + 32), 2.0), tilt(box((x + s * 10, 0, Z + 31), (5, 6, 3.4), 2)))
         parts.append((tilt(cup), matte, [("~", tilt(put(4.4, 5.0, 60, 0.1)), hole)]))
         parts.append((arm, mat(tone(c, 0.9), rough=0.36, coat=0.15, grain=0.04), []))
-        pad = soft_cut(4, put(-15, 1.6, 28.5, 7.5), put(-30, 0.5, 13.5, 5))
+        pad = soft_cut(4, put(-15, 1.6, 31.5, 8), put(-30, 0.5, 15, 5))
         parts.append((tilt(pad), soft, []))
-        parts.append((tilt(put(-6, 0.4, 17, 1)), mat("#0d0e10", rough=0.9, grain=0.4, skin="fabric"), []))
+        parts.append((tilt(put(-6, 0.4, 19, 1)), mat("#0d0e10", rough=0.9, grain=0.4, skin="fabric"), []))
         if s == -1:  # the microphone arm: turned down in front of the mouth, thicker where it hangs
             at, end = np.array((x + s * 20.0, 0, Z)), np.array((x + s * 11.0, -64, Z - 30))
             boom = blend(3, cylinder(at - (s * 3, 0, 0), at + (s * 2.6, 0, 0), 7.5, 1.4), capsule(at + (s * 1.0, -4, -2), end, 4.0, 4.6))

@@ -637,7 +637,7 @@ def repainted(m, body, changes):
 
 # Measured one by one from pictures of the real thing (seven.py), not put together from a few words
 for id, made, more in (
-    ("audionic.paradox-e", "paradox", dict(stand=(13.5, -1, 27, 6, -8), seat=11.5)),
+    ("audionic.paradox-e", "paradox", dict(stand=(13.5, -1, 27, 6, -8), seat=13.5)),
     ("zero-lifestyle.quantum-zbuds", "quantum", dict(stand=(13.0, -1, 39, 8, -4), seat=17)),
     ("nothing.cmf-buds", "cmf", dict(stand=(15, -1, 48, 3, -10))),
     ("zero-lifestyle.nebula", "nebula", dict(stand=(13, -1, 31, 7, -8), seat=12)),

@@ -196,7 +196,12 @@ def path(points, radius, radii=None, flat=None):
 
 @shape
 def ink(lines, width):
-    """Lettering seen from the front: lines of (x, z) points, each drawn this wide, and as deep as one likes."""
+    """Lettering seen from the front: lines of (x, z) points, each drawn this wide, and as deep as one likes.
+
+    Further than 1.5 from the box around them it's the way to that box: the app doesn't ask every line there."""
+    every = np.concatenate([np.asarray(line, float) for line in lines])
+    low, high = _v(every.min(0)), _v(every.max(0))
+
     def f(p):
         best = np.full(len(p), 1e9, F)
         for line in lines:
@@ -206,7 +211,8 @@ def ink(lines, width):
                 pa = p[:, [0, 2]] - a
                 t = np.clip(pa @ ab / F(max(float(ab @ ab), 1e-9)), 0, 1)
                 best = np.minimum(best, _len(pa - t[:, None] * ab))
-        return best - F(width / 2)
+        out = np.maximum(np.maximum(low - p[:, [0, 2]], p[:, [0, 2]] - high), 0)
+        return np.where((out < 1.5).all(1), best - F(width / 2), _len(out))
     return f
 
 

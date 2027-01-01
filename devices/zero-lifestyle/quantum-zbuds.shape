@@ -75,7 +75,7 @@ turn 1 0 0 -92 0 10.836 14.2 #64
 slab2 0 0 4 24.3 0 18.6 10.3 6 3
 turn 1 0 0 -92 0 10.836 14.2 #66
 materials
-#17181b plastic .22 0 1 0 0 0 0
+#17181b plastic .25 0 .75 0 0 0 0
 #b4b8bd plastic .35 .6 0 0 0 0 0
 #020203 plastic .9 0 0 0 0 0 0
 #101113 rubber .46 0 0 .2 0 .05 0
@@ -83,21 +83,21 @@ materials
 #17181b plastic .2 0 1 0 0 0 0
 #121315 plastic .3 0 .5 0 0 0 0
 #dfe2e5 plastic .4 .1 0 0 0 0 0
-#2f6b57 plastic .22 0 1 0 0 0 0
+#2f6b57 plastic .25 0 .75 0 0 0 0
 #2a604e rubber .46 0 0 .2 0 .05 0
 #2f6b57 plastic .2 0 1 0 0 0 0
 #255545 plastic .3 0 .5 0 0 0 0
-#b0272d plastic .22 0 1 0 0 0 0
+#b0272d plastic .25 0 .75 0 0 0 0
 #9e2328 rubber .46 0 0 .2 0 .05 0
 #b0272d plastic .2 0 1 0 0 0 0
 #8c1f24 plastic .3 0 .5 0 0 0 0
-#8fb3cd plastic .22 0 1 0 0 0 0
+#8fb3cd plastic .25 0 .75 0 0 0 0
 #3b3d41 plastic .35 .6 0 0 0 0 0
 #80a1b8 rubber .46 0 0 .55 0 .05 0
 #8fb3cd plastic .2 0 1 0 0 0 0
 #728fa4 plastic .3 0 .5 0 0 0 0
 #3b3d41 plastic .4 .1 0 0 0 0 0
-#d8c6aa plastic .22 0 1 0 0 0 0
+#d8c6aa plastic .25 0 .75 0 0 0 0
 #c2b299 rubber .46 0 0 .55 0 .05 0
 #d8c6aa plastic .2 0 1 0 0 0 0
 #ac9e88 plastic .3 0 .5 0 0 0 0

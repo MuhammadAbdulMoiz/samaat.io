@@ -3,7 +3,7 @@ view bud -20 9 .94
 view case -24 20 .94
 view whole -20 14 .92
 stand 13.5 -1 27 6 -8
-seat 11.5
+seat 13.5
 studio 2
 cells 100
 ellipsoid 3.2 1.6 .2 8.7 7 8.9
