@@ -742,6 +742,22 @@ def clip_bud(m, right=False):
             (path([tuple(q) for q in bow], 1.8), mat(c, rough=0.42, grain=0.05), [])]
 
 
+def pill_bud(m, right=False):
+    """A long pill worn slantwise: a bright round touch face at one end, a copper ring beside it, and the name."""
+    c = m["color"]
+    dark = luminance(c) < 0.4
+    c = tone(c, 1.15) if dark else c
+    axis = unit((-0.66, 0.62, -0.42))
+    at = np.array((-3.2, 2.6, -2.8))
+    lean = lambda f: turn(f, (0, 1, 0), -28)
+    body = lean(plate((0, 0, 0), (13.4, 0, 7.9), 6.4, 7.9, 3.4))
+    back = blend(2.4, body, capsule(at, at + axis * 7.4, 5.8, 4.3))
+    gold = mat("#c79a6b", rough=0.3, metal=0.7)
+    name = word("SONY", (-3.6, 0), 2.1, width=8.0, weight=0.18, mirrored=right)
+    return [(back, mat(c, rough=0.44, grain=0.08), [("~", lean(both(rod(7.3, 0, 5.3), half((0, 1, 0), 0))), mat(tone(c, 1.3) if dark else tone(c, 1.02), rough=0.24, coat=0.6, metal=0.2)),
+        on("~", lean(cut(rod(1.9, 2.6, 1.25), rod(1.9, 2.6, 0.75))), gold, 0), on("~", lean(name), gold, 0)])] + tip(at + axis * 6.6, axis, m.get("tip") or "#1a1b1d", 1.08)
+
+
 def bar_bud(m, right=False):
     """A dull ball with a polished bar lying slantwise over its face, which is its button; the maker's letter stands at the bar's end."""
     c = m["color"]
@@ -1074,8 +1090,8 @@ def amp_headset(m):
 
 
 BUD = {"paradox": paradox_bud, "quantum": quantum_bud, "cmf": cmf_bud, "nebula": nebula_bud, "realme": realme_bud,
-       "airpro": airpro_bud, "airfour": airfour_bud, "blade": blade_bud, "egg": egg_bud, "xm": xm_bud, "slab": slab_bud, "leaf": leaf_bud, "disc": disc_bud, "oval": oval_bud, "bar": bar_bud, "button": button_bud, "window": window_bud, "tablet": tablet_bud, "bean": bean_bud, "ring": ring_bud, "clip": clip_bud}
+       "airpro": airpro_bud, "airfour": airfour_bud, "blade": blade_bud, "egg": egg_bud, "xm": xm_bud, "slab": slab_bud, "leaf": leaf_bud, "disc": disc_bud, "oval": oval_bud, "bar": bar_bud, "button": button_bud, "window": window_bud, "tablet": tablet_bud, "bean": bean_bud, "ring": ring_bud, "clip": clip_bud, "pill": pill_bud}
 CASE = {"paradox": paradox_case, "quantum": quantum_case, "cmf": cmf_case, "nebula": nebula_case, "realme": realme_case,
-        "airpro": airpro_case, "airfour": airfour_case, "blade": blade_case, "egg": square_case, "xm": xm_case, "disc": xm_case, "slab": square_case, "leaf": square_case, "front": front_case, "oval": front_case, "bar": front_case, "button": xm_case, "window": square_case, "tablet": front_case, "bean": square_case, "ring": front_case, "clip": front_case}
+        "airpro": airpro_case, "airfour": airfour_case, "blade": blade_case, "egg": square_case, "xm": xm_case, "disc": xm_case, "slab": square_case, "leaf": square_case, "front": front_case, "oval": front_case, "bar": front_case, "button": xm_case, "window": square_case, "tablet": front_case, "bean": square_case, "ring": front_case, "clip": front_case, "pill": xm_case}
 WORN = {"bose": bose_headset, "modern": modern_headset, "xm": xm_headset, "fork": fork_headset,
         "tongue": tongue_headset, "disc": disc_headset, "max": max_headset, "plate": plate_headset, "puck": puck_headset, "amp": amp_headset}
