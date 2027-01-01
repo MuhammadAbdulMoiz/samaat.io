@@ -119,7 +119,7 @@ public sealed class ShapeRecipe
                     seat = Numbers(words, 1, 1)[0];
                     break;
                 case ["studio", ..] when part == 0:
-                    studio = (int)Math.Clamp(Numbers(words, 1, 1)[0], 1, 2);
+                    studio = (int)Math.Clamp(Numbers(words, 1, 1)[0], 1, 3);
                     break;
                 case ["cells", ..] when part == 0:
                     cells = (int)Math.Clamp(Numbers(words, 1, 1)[0], 24, 128);

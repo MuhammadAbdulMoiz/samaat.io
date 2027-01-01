@@ -158,50 +158,65 @@ def paradox_case(k):
 
 # ---- Zero Lifestyle Quantum ZBuds ----------------------------------------------------------------------------------
 
+def _kite(r, *corners):
+    """A prism along y over a convex outline of (x, z) corners, clockwise, its edges rounded."""
+    sides = []
+    for (x, z), (u, w) in zip(corners, corners[1:] + corners[:1]):
+        n = unit((-(w - z), 0, u - x))
+        sides.append(half(n, n[0] * x + n[2] * z))
+    f = sides[0]
+    for g in sides[1:]:
+        f = soft_both(r, f, g)
+    return f
+
+
 def quantum_bud(m, right=False):
-    """A broad drop that narrows to its end, flat in front, standing before a large round head."""
+    """A long kite: a blunt top, a shoulder on the side of the ear, and a slim end, cut in facets, before a large round head."""
     c = m["color"]
-    pin = capsule((4.4, 0, 3.4), (6.1, 0, -20.8), 5.3, 3.0)
-    pin = squash(pin, 0.86)
-    for n, deep in (((0, -1, -0.03), 2.5), ((0, 1, 0), 2.7)):
+    kite = _kite(2.6, (4.4, 12.8), (8.6, 11.8), (10.2, 5.0), (10.0, -17.6), (4.7, -17.6), (-1.2, 2.0))
+    for n, at, k in (((0, -1, 0), (0, -8.4, 0), 1.2), ((0, 1, 0), (0, -2.6, 0), 2.4),
+                     ((-0.56, -0.82, -0.12), (4.6, -8.4, -4.0), 1.4), ((0.46, -0.88, 0.0), (7.6, -8.4, 0), 1.4),
+                     ((0.0, -0.84, 0.54), (6.0, -8.4, 8.0), 2.2)):
         n = unit(n)
-        pin = soft_both(1.7, pin, half(n, deep))
-    pin = move(pin, (0, -5.2, 0))
-    head = ellipsoid((0.0, 2.0, -1.0), (8.1, 7.0, 8.3))
-    axis = unit((-0.88, 0.36, -0.26))
-    at = np.array((-3.0, 2.8, -2.0))
-    body = blend(1.8, head, capsule(at, at + axis * 6.4, 5.6, 4.1), pin)
-    mark = mat("#b4b8bd" if luminance(c) < 0.5 else "#3b3d41", rough=0.35, metal=0.6)
-    ring = cut(rod(4.9, -2.7, 2.0), rod(4.9, -2.7, 1.66))
+        kite = soft_both(k, kite, half(n, float(np.dot(n, at))))
+    head = ellipsoid((-0.6, 2.0, 0.6), (8.0, 7.2, 8.0))
+    axis = unit((-0.90, 0.34, -0.26))
+    at = np.array((-3.4, 2.8, -0.4))
+    body = blend(1.5, blend(2.0, head, capsule(at, at + axis * 6.4, 5.6, 4.3)), kite)
+    mark = mat("#c4c8cc" if luminance(c) < 0.5 else "#3b3d41", rough=0.35, metal=0.6)
+    ring = cut(rod(5.5, 1.8, 2.0), rod(5.5, 1.8, 1.64))
     hole = mat("#020203", rough=0.9)
-    return [(body, mat(c, rough=0.25, coat=0.75, grain=0.0), [
-        on("~", ring, mark, -5.2), on("+", rod(5.9, -14.6, 0.55), hole, -5.2), on("~", rod(5.6, 5.0, 0.28), hole, -5.2),
-    ])] + tip(at + axis * 5.6, axis, m.get("tip") or (tone(c, 0.9) if luminance(c) > 0.1 else "#101113"), 1.06)
+    return [(body, mat(c, rough=0.20, coat=0.85, grain=0.0), [
+        on("~", ring, mark, -5.2), on("+", rod(8.0, -11.0, 0.5), hole, -5.2), on("~", rod(6.6, 9.4, 0.28), hole, -4.2),
+    ])] + tip(at + axis * 5.9, axis, m.get("tip") or (tone(c, 0.9) if luminance(c) > 0.1 else "#101113"), 1.14)
 
 
 def quantum_case(k):
-    """A broad box, round below. Its front is a shield as wide as the rim at the top, that draws in over two lower flanks."""
+    """A broad box, round below. Its front is a raised panel as wide as the rim at the top, that sweeps in to both sides and
+    is round below; beside it lie two deep scoops, which carry the light."""
     c = k["color"]
-    w, h, d, zs = 30.5, 24, 12.6, 14.2
-    outline = lambda deep, edge: soft_both(6, slab2((0, 0, 0), (w, 0, h), deep, 5.0, edge), slab2((0, 0, 9.5), (w + 0.9, 0, 33.5), deep + 1, 2.7, edge))
-    core, full = outline(d - 3.6, 5.0), outline(d, 4.2)
-    shield = slab2((0, -d, 14.5), (23.4, 0, 33.6), d * 1.5, 3.2, 0.4)
-    shield = blend(15, shield, box((0, -d, zs + 3.2), (w + 2, d * 1.5, 4.2), 2.4))
+    w, h, d, zs = 30.5, 23.5, 12.6, 13.6
+    outline = lambda deep, edge: soft_both(6, slab2((0, 0, 0), (w, 0, h), deep, 5.0, edge), slab2((0, 0, 9.5), (w + 0.9, 0, 33.0), deep + 1, 2.7, edge))
+    full, core = outline(d, 2.4), outline(d - 2.2, 4.0)
+    scoops = union(*[path([(x * 35.2, -16.4, zs + 2), (x * 34.8, -16.4, -3.0), (x * 32.2, -17.0, -10.0), (x * 26.0, -18.0, -16.0)], 13.0, [13.0, 13.0, 12.6, 10.0]) for x in (-1, 1)])
+    core = soft_cut(2.4, core, scoops)
+    panel = plate((0, -d, 11.5), (23.0, 0, 29.4), d - 2, 11.5, 0.4)
+    panel = blend(13, panel, box((0, 0, zs + 3.2), (w + 3, d * 2, 4.2), 1.0))
     low = half((0, 0, 1), zs)
-    body = blend(0.7, soft_both(0.9, core, low), soft_both(0.9, soft_both(3.6, full, shield), low))
+    body = blend(0.35, soft_both(0.8, core, low), soft_both(0.8, soft_both(1.2, full, panel), low))
     wells = union(*[ellipsoid((x * 11.6, -0.3, zs + 0.6), (10.2, 8.6, 12.0)) for x in (-1, 1)])
     body = soft_cut(0.6, body, soft_both(1.5, grow(full, -2.6), half((0, 0, -1), -(zs - 0.9))))
     body = soft_cut(0.8, body, wells)
-    gloss = mat(c, rough=0.20, coat=1.0, grain=0.0)
-    inside = mat(tone(c, 0.8), rough=0.30, coat=0.5)
+    gloss = mat(c, rough=0.18, coat=0.85, grain=0.0)
+    inside = mat(tone(c, 0.8), rough=0.24, coat=0.8)
     name = mat("#dfe2e5" if luminance(c) < 0.5 else "#3b3d41", rough=0.4, metal=0.1)
-    parts = [(body, gloss, [("~", both(grow(full, -2.4), half((0, 0, -1), -(zs - 8))), inside), on("~", word("ZERO", (0, zs - 20.5), 3.4, width=17.0, weight=0.21), name)])]
-    lw = 25.8
-    lid = soft_both(0.8, slab2((0, 0, 4), (lw, 0, h - 3.0), d - 0.6, 4.6, 5.4), half((0, 0, -1), -(zs + 0.3)))
-    hollow = soft_cut(0.8, lid, soft_both(2, slab2((0, 0, 4), (lw - 1.8, 0, h - 4.8), d - 2.5, 4.6, 4.4), half((0, 0, 1), h - 1.2)))
-    bed = union(*[ellipsoid((x * 11.3, -1.2, h - 1.4), (11.4, 8.0, 4.8)) for x in (-1, 1)])
-    hollow = blend(0.5, hollow, soft_cut(1.2, soft_both(0.5, grow(lid, -1.2), half((0, 0, -1), -(h - 3.4))), bed))  # where the heads lie
-    parts.append((hinge_lid(hollow, zs, d, 92), gloss, [("~", hinge_lid(slab2((0, 0, 4), (lw - 1.6, 0, h - 4.6), d - 2.3, 4.6, 4.4), zs, d, 92), inside)]))
+    parts = [(body, gloss, [("~", both(grow(full, -2.4), half((0, 0, -1), -(zs - 8))), inside), on("~", word("ZERO", (0, zs - 19.6), 3.4, width=17.6, weight=0.21), name)])]
+    lw = 26.0
+    lid = soft_both(0.8, slab2((0, 0, 4), (lw, 0, h - 3.0), d - 0.6, 4.0, 4.4), half((0, 0, -1), -(zs + 0.3)))
+    hollow = soft_cut(1.0, lid, soft_both(2, slab2((0, 0, 4), (lw - 1.5, 0, h - 4.4), d - 2.3, 4.0, 3.6), half((0, 0, 1), h - 1.0)))
+    bed = union(*[ellipsoid((x * 10.6, -1.0, h - 1.0), (11.8, 9.0, 6.4)) for x in (-1, 1)])
+    hollow = blend(0.8, hollow, soft_cut(1.6, soft_both(0.5, grow(lid, -1.2), half((0, 0, -1), -(h - 4.6))), bed))  # where the heads lie
+    parts.append((hinge_lid(hollow, zs, d, 92), gloss, [("~", hinge_lid(slab2((0, 0, 4), (lw - 1.3, 0, h - 4.2), d - 2.1, 4.0, 3.6), zs, d, 92), inside)]))
     return parts
 
 

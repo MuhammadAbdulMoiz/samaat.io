@@ -16,6 +16,8 @@ The ParadoX-E, Quantum ZBuds, CMF Buds, Nebula, Buds T200 Lite, Bose QuietComfor
 | Texture | The same fine grain and leather, set per model. |
 | Shape | Most of the gain. Proportions, how parts meet, the tips that point into the ear, and a finer cut (`cells 100`, not 72). |
 
+Polished black is all mirror, so its hollows stay dark under slim lamps. The Quantum has a third studio (`studio 3`), where those two are wide soft cloths, as on its own pictures.
+
 A recipe asks for the new studio and cut itself (`studio 2`, `cells 100`), so a model that isn't in `seven.py` doesn't change. The still pictures of the models in it are drawn by the app's own painter (`stills.py`): what one sees first is exactly what then turns.
 
 ## The maker's name

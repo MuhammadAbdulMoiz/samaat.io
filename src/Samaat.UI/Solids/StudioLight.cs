@@ -29,17 +29,20 @@ public sealed class StudioLight
         var pale = Math.Min(1, light / 0.75f);
         _room = 0.13f + (0.09f * pale) + (0.06f * dark);
         var cold = new Vector3(0.90f, 0.95f, 1);
-        if (studio == 2)
+        if (studio >= 2)
         {
             // As product photographs are lit: one large cloth from above, two slim ones that draw the edges, and a dark room,
             // so that black stays black and every curve shows by where the lamps end on it.
             _room = 0.055f + (0.11f * pale);
             _toe = new Vector3(0.012f * dark);
+
+            // Polished black is all mirror: for it (studio 3) the two slim lamps are wide soft cloths, or its hollows stay dark
+            var (wide, soft, low) = studio == 3 ? (4.5f, 2f, 6f) : (1f, 1f, 0f);
             Lamps =
             [
                 new(new(-8, -12, 12), new(0, 0, 0.5f), 10, 7, 2700 + (700 * pale) + (500 * dark), new(1, 0.98f, 0.95f), 4),
-                new(new(-13, -3, 2), default, 2.0f, 18, 420 + (420 * dark), Vector3.One, 2),
-                new(new(12.5f, -6.5f, 3), default, 2.6f, 18, 420 + (100 * pale) + (420 * dark), Vector3.One, 2),
+                new(new(-13, -3, 2 - low), default, 2.0f * wide, 18, (420 + (420 * dark)) * soft, Vector3.One, 2),
+                new(new(12.5f, -6.5f + (low / 2), 3 - low), default, 2.6f * wide, 18, (420 + (100 * pale) + (420 * dark)) * soft, Vector3.One, 2),
                 new(new(1, 4, 14), default, 16, 5, 900 + (300 * dark), Vector3.One),
                 new(new(-11, 11, 5), default, 4, 16, 1700 + (900 * dark), cold, 2),
                 new(new(10, 11, 6), default, 5, 16, 1700 + (900 * dark), cold, 2),

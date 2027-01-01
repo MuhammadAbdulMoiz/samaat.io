@@ -103,7 +103,10 @@ public sealed class TurntableTests : IAsyncLifetime
         {
             await Task.Delay(milliseconds / steps);
             _window.MouseMove(from + new Point(pixels * i / steps, 0));
-            Tick();
+            if (i < steps)
+            {
+                Tick(); // not after the last one: on a slow computer a drawing takes so long that the hand seems to rest
+            }
         }
 
         if (rest)

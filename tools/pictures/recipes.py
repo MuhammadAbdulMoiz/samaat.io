@@ -136,12 +136,12 @@ def recipe(id):
         views.append(f"stand {number(x)} -1 {number(up)} 7 -9")
         if seat(seen) is not None:  # and where it sits while it isn't in use
             views.append(f"seat {number(seat(seen))}")
-    if seen.get("made"):  # its own measures of how it stands, a finer cut, and the second studio
+    if seen.get("made"):  # its own measures of how it stands, a finer cut, and its studio
         views = [v if not v.startswith("stand") or "stand" not in seen else "stand " + " ".join(map(number, seen["stand"])) for v in views]
         views = [v if not v.startswith("seat") or "seat" not in seen else f"seat {number(seen['seat'])}" for v in views]
         if "yaw" in seen:
             views[0] = f"view whole {number(seen['yaw'])} 10 {number(seen.get('fill', .92))}"
-        views += ["studio 2", f"cells {seen.get('cells', 100)}"]
+        views += [f"studio {seen.get('studio', 2)}", f"cells {seen.get('cells', 100)}"]
     return "\n".join([f"samaat-shape {VERSION}", *views, *steps.lines, "materials", *materials, "pieces", *pieces]) + "\n"
 
 
