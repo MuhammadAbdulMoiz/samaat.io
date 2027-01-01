@@ -642,8 +642,8 @@ for id, made, more in (
     ("nothing.cmf-buds", "cmf", dict(stand=(15, -1, 48, 3, -10))),
     ("zero-lifestyle.nebula", "nebula", dict(stand=(13, -1, 29, 6, -8), seat=12)),
     ("realme.buds-t200-lite", "realme", dict(stand=(14, -1, 28, 7, -8), seat=10)),
-    ("bose.qc-headphones", "bose", {}),
-    ("microsoft.modern-wireless-headset", "modern", {}),
+    ("bose.qc-headphones", "bose", dict(yaw=-50)),
+    ("microsoft.modern-wireless-headset", "modern", dict(yaw=-46)),
 ):
     M[id].update(made=made, **more)
     if M[id]["case"]:

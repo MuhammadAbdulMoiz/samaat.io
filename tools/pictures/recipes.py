@@ -139,6 +139,8 @@ def recipe(id):
     if seen.get("made"):  # its own measures of how it stands, a finer cut, and the second studio
         views = [v if not v.startswith("stand") or "stand" not in seen else "stand " + " ".join(map(number, seen["stand"])) for v in views]
         views = [v if not v.startswith("seat") or "seat" not in seen else f"seat {number(seen['seat'])}" for v in views]
+        if "yaw" in seen:
+            views[0] = f"view whole {number(seen['yaw'])} 10 .92"
         views += ["studio 2", f"cells {seen.get('cells', 100)}"]
     return "\n".join([f"samaat-shape {VERSION}", *views, *steps.lines, "materials", *materials, "pieces", *pieces]) + "\n"
 
